@@ -26,8 +26,8 @@ import web.html.HTMLElement
  */
 class Row : CustomElementAdapter() {
     /**
-     * The layout inside the host. `internal` because the deprecated `Blocks.row` still hands it back
-     * to pages written before [Row] existed; nothing new should reach for it.
+     * The layout inside the host. `internal` because the tests assert the `spacing` variant and the
+     * `.row` class on it; nothing outside should reach for it — [add] is the way in.
      */
     internal val layout: HorizontalLayoutElement = createHorizontalLayout {
         addTheme(HorizontalLayoutVariants.spacing)

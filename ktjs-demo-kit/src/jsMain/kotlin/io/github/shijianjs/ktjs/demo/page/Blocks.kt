@@ -4,11 +4,7 @@ import io.github.shijianjs.ktjs.dom.element.inlineStyle
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.element.unaryPlus
 import io.github.shijianjs.ktjs.iconify.createDecorativeIcon
-import io.github.shijianjs.ktjs.vaadin.card.CardElement
-import io.github.shijianjs.ktjs.vaadin.horizontallayout.HorizontalLayoutElement
-import io.github.shijianjs.ktjs.vaadin.verticallayout.VerticalLayoutElement
 import web.cssom.px
-import web.dom.Node
 import web.html.HTMLAnchorElement
 import web.html.HTMLHeadingElement
 import web.html.HTMLElement
@@ -97,33 +93,6 @@ object Blocks {
         classList.add(EXAMPLE_CAPTION)
         textContent = text
     }
-
-    /**
-     * One example box, in the shape pages used before [ExampleBox] existed.
-     *
-     * Kept only while the ~70 pages written this way are migrated: it returns the *card*, so a caller
-     * keeps appending into it exactly as before. A new page writes
-     * `ExampleBox.NAME { show(caption); add(…) }` — the same box, said as one element.
-     */
-    fun exampleBox(caption: String? = null, vararg children: Node): CardElement =
-        ExampleBox.NAME {
-            if (!caption.isNullOrEmpty()) show(caption)
-            add(*children)
-        }.card
-
-    /**
-     * One horizontal group, in the shape pages used before [Row] existed — the same transition as
-     * [exampleBox]. A new page writes `Row.NAME { add(…) }`.
-     */
-    fun row(vararg children: Node): HorizontalLayoutElement =
-        Row.NAME { add(*children) }.layout
-
-    /**
-     * One vertical group, in the shape pages used before [Col] existed. A new page writes
-     * `Col.NAME { add(…) }`.
-     */
-    fun col(vararg children: Node): VerticalLayoutElement =
-        Col.NAME { add(*children) }.layout
 
     /**
      * An `<iconify-icon>` as a plain node, for marking a heading the way the drawer marks its group.

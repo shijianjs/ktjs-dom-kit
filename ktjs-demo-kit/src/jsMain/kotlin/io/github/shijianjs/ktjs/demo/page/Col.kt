@@ -25,8 +25,8 @@ import web.html.HTMLElement
  */
 class Col : CustomElementAdapter() {
     /**
-     * The layout inside the host. `internal` because the deprecated `Blocks.col` still hands it back
-     * to pages written before [Col] existed; nothing new should reach for it.
+     * The layout inside the host. `internal` because the tests assert the `spacing` variant on it;
+     * nothing outside should reach for it — [add] is the way in.
      */
     internal val layout: VerticalLayoutElement = createVerticalLayout {
         addTheme(VerticalLayoutVariants.spacing)
