@@ -44,10 +44,12 @@ page.body.append(section.root)              // 页面往里填的 body 槽
 ## 区块
 
 区块覆盖文档页真正会说的话：一段正文、一个标题、一段代码、一组列表项、一个示例框、一个有标题的小节。
+`paragraph()` 与 `heading(level)` **故意不收文本参数**——文案是翻译的，所以节点建好之后再由
+`Texts.bind` 或 `textContent` 填进去，而不是在构造时把字符串焊死。
 
 ```kotlin
-fun paragraph(text: String = ""): HTMLElement
-fun heading(level: Int, text: String = ""): HTMLHeadingElement
+fun paragraph(): HTMLElement                                  // 空 <p>，文本随后绑定
+fun heading(level: Int): HTMLHeadingElement                   // h1–h4，level 越界夹到这段范围
 fun anchor(text: String, href: String, external: Boolean = false): HTMLAnchorElement
 fun codeText(text: String): HTMLElement
 fun bulletList(items: List<String>): HTMLElement
@@ -65,7 +67,8 @@ class Readout(initial: String = "")                          // 就地更新的�
 ```kotlin
 val section = sectionBlock()
 section.setText(current.sectionTitle, current.sectionHint)   // 提示为空就隐藏整行
-section.body.append(paragraph(current.explanation), exampleBox(current.caption, chip))
+val explanation = paragraph().apply { textContent = current.explanation }
+section.body.append(explanation, exampleBox(current.caption, chip))
 page.body.append(section.root)
 ```
 

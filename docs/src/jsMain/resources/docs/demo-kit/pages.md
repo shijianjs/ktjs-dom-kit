@@ -47,11 +47,13 @@ strings. Nothing extends it.
 ## Blocks
 
 The blocks cover what a documentation page actually says: a paragraph of prose, a heading, a code
-fragment, a bullet list, an example box, and a titled section.
+fragment, a bullet list, an example box, and a titled section. `paragraph()` and `heading(level)` take
+no text on purpose — the copy is the translation's, so it is bound into the node afterwards (a
+`Texts.bind`, or `textContent` on the node you just got), never baked in at construction.
 
 ```kotlin
-fun paragraph(text: String = ""): HTMLElement
-fun heading(level: Int, text: String = ""): HTMLHeadingElement
+fun paragraph(): HTMLElement                                  // an empty <p>, text bound in afterwards
+fun heading(level: Int): HTMLHeadingElement                   // h1–h4, level clamped to that range
 fun anchor(text: String, href: String, external: Boolean = false): HTMLAnchorElement
 fun codeText(text: String): HTMLElement
 fun bulletList(items: List<String>): HTMLElement
@@ -70,7 +72,8 @@ the component library's business, and the site styles only typography and the fe
 ```kotlin
 val section = sectionBlock()
 section.setText(current.sectionTitle, current.sectionHint)   // empty hint hides the line
-section.body.append(paragraph(current.explanation), exampleBox(current.caption, chip))
+val explanation = paragraph().apply { textContent = current.explanation }
+section.body.append(explanation, exampleBox(current.caption, chip))
 page.body.append(section.root)
 ```
 

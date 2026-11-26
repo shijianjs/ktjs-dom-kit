@@ -34,13 +34,15 @@ import web.window._blank
  * is the case where the thing really is **one native tag or one component**:
  *
  * - [paragraph] / [heading] / [anchor] / [codeText] / [bulletList] / [exampleCaption] / [icon] return
- *   `<p>`, `<h2>`, `<a>`, `<code>`, `<ul>`, a caption `<p>` or `<iconify-icon>`. Wrapping `<h2>` in a
- *   custom element would cost the document outline, wrapping `<a>` the link semantics.
+ *   `<p>`, `<h1>`–`<h4>`, `<a>`, `<code>`, `<ul>`, a caption `<p>` or `<iconify-icon>`. Wrapping `<h2>`
+ *   in a custom element would cost the document outline, wrapping `<a>` the link semantics. None of
+ *   them takes a text argument: the copy arrives later through [Texts.bind], so the caller sets
+ *   `textContent` (or appends) on the node it gets.
  * - [row] / [col] / [exampleBox] return `vaadin-horizontal-layout` / `vaadin-vertical-layout` /
  *   `vaadin-card` with a theme variant, which is the "must be that component, because it reads its own
  *   children or slots" case (`vaadin-card` only styles direct `::slotted` children).
  *
- * Members are importable one by one (`import …page.Blocks.paragraph`), so a page writes `paragraph(…)`
+ * Members are importable one by one (`import …page.Blocks.paragraph`), so a page writes `paragraph()`
  * while the declaration still belongs to a class rather than to the package.
  *
  * Boxes and groups come from Vaadin's layout components, so gaps, padding and the card surface are the
@@ -51,18 +53,29 @@ import web.window._blank
  */
 object Blocks {
 
-    /** Creates a `<p>` with [text]. */
-    fun paragraph(text: String = ""): HTMLElement = HtmlTagName.p { textContent = text }
+    /**
+     * An empty `<p>` — the node that [Texts.bind] fills once the copy for this page is chosen.
+     *
+     * Why it exists at all: a page should import one vocabulary (this object), not `HtmlTagName` plus
+     * `dom.element.invoke` on every page. What it must not do is carry a text argument — the text is
+     * the translation's, and it arrives through a binding, so no node is ever built with copy baked in.
+     */
+    fun paragraph(): HTMLElement = HtmlTagName.p {}
 
-    /** Creates a heading of [level] (1-4 coerced). */
-    fun heading(level: Int, text: String = ""): HTMLHeadingElement {
+    /**
+     * A heading of [level]; `1`–`4` are the levels this site uses, anything else is clamped to that
+     * range so a bad call cannot produce an `<h5>` that the page sheet does not style.
+     *
+     * No text argument: the copy is bound later (`heading(3).apply { textContent = … }` / `Texts.bind`).
+     */
+    fun heading(level: Int): HTMLHeadingElement {
         val tag = when (level.coerceIn(1, 4)) {
             1 -> HtmlTagName.h1
             2 -> HtmlTagName.h2
             3 -> HtmlTagName.h3
             else -> HtmlTagName.h4
         }
-        return tag { textContent = text }
+        return tag {}
     }
 
     /** Creates an `<a>` pointing at [href]; external links open in a new tab. */
