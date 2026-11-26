@@ -74,6 +74,28 @@ class Card : CustomElementAdapter() {
 `<style>` 节点：一个四百个单元格的页面会背上四百份同样的文本，并付四百次解析成本。adopt 是一种**共享**
 机制，上表那两个层级都用它。
 
+### 以文件形式发布的样式表
+
+来自别人的样式表 —— 一个库把 `theme.css` 和 JS 一起发布 —— 不是拿来复制的文本，而是拿来链接的：
+
+```kotlin
+shadow.linkSheets("themes/classic/theme.css")   // 每棵树一个 link，其余交给浏览器
+document.installSheets("lumo.css")              // 文档层：token、@font-face、@property
+shadow.rehostLinkedSheet("themes/classic/")     // 页面已经链过、按片段找不到完整 URL 的表
+```
+
+浏览器按 link 的 href 解析表内所有 `url(…)`、跟随它的 `@import`，并让链同一份文件的所有树共用
+一份底层 sheet。反过来把规则文本复制进 `new CSSStyleSheet().replaceSync(…)`，会丢掉这个 base URL、
+丢掉所有 `@import`（规范在构造 sheet 里直接忽略）、并把 `url(…)` 留给手写重写 —— 这三件事平台已经
+替你做完了。
+
+`installSheets` 是主题里 `:root` 块能生效的前提：自定义属性继承穿过 shadow 边界，所以在文档根上
+声明的 token 在它下面的每棵树里都能解析。shadow 树没法替页面注册属性，`@property` 写在 shadow
+树的 sheet 里根本不注册 —— 这些都属于文档层。
+
+`rehostLinkedSheet` 针对的是"页面已经加载过、但 URL 组件拼不出来（被哈希或被挂到别的路径）"的表：
+按 href 片段找到它，把绝对 href 链进这棵树，并返回那个 link。每棵树一次，不是每次渲染一次。
+
 ## 为什么默认 shadow
 
 shadow root 让页面样式表进不来、组件的规则出不去。主题变化从另一侧穿过来，靠的是可继承的自定义属性

@@ -26,8 +26,10 @@
   `dom.loadjs`——从上游 `loadjs` 翻译成 Kotlin 的加载器，不再解析 npm 包），加上**写自定义元素**那一半
   （`dom.webcomponent` 的 `CustomElementAdapter` 与 shadow
   root、`dom.element` 的 `createElement` / `invoke` / `unaryPlus` 与 `inlineStyle`、`dom.webcomponent.attr`
-  里的 `attr` 委托与 `AttributeChange`）。包按关注点分：`dom.css`（只剩 `cssSheet`，语法糖全在
-  `dom.css.dsl`：伪类、at-rule、渐变、`@supports`、以及拼选择器的 `Selector` 引擎）、
+  里的 `attr` 委托与 `AttributeChange`）。包按关注点分：`dom.css`（`cssSheet` 与把外部样式表搬进
+  shadow 树的那几个函数：`ShadowRoot.adoptSheets` / `linkSheets` / `rehostLinkedSheet`、
+  `Document.installSheets` / `stylesheetHref`；语法糖全在 `dom.css.dsl`：伪类、at-rule、渐变、
+  `@supports`、以及拼选择器的 `Selector` 引擎）、
   `dom.loadjs`、`dom.element`、`dom.webcomponent`（`attr` 委托是它的子包：只给自定义元素作者用，对外的
   公开面基本就是 `attr`）。
   它用 `api(project(":ktjs-wrapper-kit"))` 把 wrapper 那一半也交给页面代码，所以对外 API 仍是完整的一份。

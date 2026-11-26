@@ -3,6 +3,7 @@ package io.github.shijianjs.ktjs.demo.page
 import io.github.shijianjs.ktjs.demo.i18n.Lang
 import io.github.shijianjs.ktjs.demo.nav.Page
 import io.github.shijianjs.ktjs.demo.style.RESET
+import io.github.shijianjs.ktjs.dom.css.rehostLinkedSheet
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.webcomponent.CustomElementAdapter
 import io.github.shijianjs.ktjs.dom.webcomponent.attachStyledShadow
@@ -19,7 +20,6 @@ import web.html.HTMLHeadingElement
 import web.html.HTMLParagraphElement
 import web.html.HTMLElement
 import web.html.HtmlTagName
-import web.url.URL
 
 /**
  * The frame of one page — title, summary, the links row and the [body] the page fills with sections.
@@ -97,87 +97,19 @@ open class DemoPage : CustomElementAdapter(), Page {
      *
      * A wrapper around a library that ships its own CSS (`index.html` links `lf/index.css`, a
      * calendar theme, a grid theme) has a problem the library cannot solve: document styles never
-     * cross a shadow boundary, so the canvas renders unstyled — usually with no error at all. This
-     * copies the rule text of the linked sheet into a sheet the page adopts, which is the only way
-     * to keep both the `<link>` (that is how the file is shipped) and the shadow tree.
+     * cross a shadow boundary, so the canvas renders unstyled — usually with no error at all.
+     *
+     * The sheet is found by [hrefFragment] and its absolute href is linked into the shadow tree, which
+     * is how the file gets here: the browser resolves that file's `url(…)` values against the link,
+     * follows its `@import`s, and shares one underlying sheet across the pages that link it. Copying
+     * the rule text instead would lose the base URL, drop every `@import` (the spec ignores them in a
+     * constructed sheet) and leave `url(…)` to be rewritten by hand. Tokens the sheet defines on
+     * `:root` keep resolving through inheritance from the document root.
      *
      * Returns whether a sheet matched, so a page can say so in its status line instead of failing
      * silently.
      */
-    fun addLinkedSheet(hrefFragment: String): Boolean {
-        val list = document.styleSheets
-        for (index in 0 until list.length) {
-            val sheet = list.item(index) ?: continue
-            val href = sheet.href ?: continue
-            if (!href.contains(hrefFragment)) continue
-            val text = StringBuilder()
-            val rules = sheet.cssRules
-            for (ruleIndex in 0 until rules.length) {
-                val rule = rules.item(ruleIndex) ?: continue
-                // Two things a copied rule loses. First, `:root` never matches inside a shadow tree,
-                // so a theme that defines its tokens there (`--fc-classic-*`, `--pswp-*`) contributes
-                // nothing and every `var(...)` in the rest of the sheet resolves to nothing — the
-                // library renders uncoloured and borderless, with no error. Re-point it at `:host`.
-                // Second, the sheet's base URL: `url(../fonts/x.woff)` would resolve against the page.
-                text.append(absolutizeUrls(hostScoped(rule.cssText), href))
-            }
-            val copy = CSSStyleSheet()
-            copy.replaceSync(text.toString())
-            addSheet(copy)
-            return true
-        }
-        return false
-    }
+    fun addLinkedSheet(hrefFragment: String): Boolean = frame.rehostLinkedSheet(hrefFragment) != null
 
-    companion object : DemoPageDefaultReference() {
-        /** `new URL(value, base).href`: the browser's own resolver, so a relative path stays correct. */
-        private val resolveUrl: (String, String) -> String = { value, base -> URL(value, base).href }
-
-        /**
-         * Re-points `:root` at `:host` in one rule.
-         *
-         * A library's theme declares its design tokens on `:root`; inside a shadow tree that selector
-         * matches nothing, so the tokens never exist and every `var(--token)` in the rest of the sheet
-         * is invalid at computed-value time — the widget renders uncoloured, without borders, and
-         * without an error. `:host` is the same element as far as the page is concerned, and the tokens
-         * inherit down the tree.
-         *
-         * `:root` only ever appears as a selector here, so a plain replacement is exact.
-         */
-        private fun hostScoped(css: String): String =
-            if (css.contains(":root")) css.replace(":root", ":host") else css
-
-        /**
-         * Rewrites every relative `url(...)` in one rule to an absolute one, resolved against [base].
-         *
-         * Only values the browser would resolve relative to the stylesheet are rewritten: `data:` URIs,
-         * fragment references and absolute URLs stay as they are.
-         */
-        private fun absolutizeUrls(css: String, base: String): String {
-            if (!css.contains("url(")) return css
-            val out = StringBuilder(css.length + 64)
-            var index = 0
-            while (index < css.length) {
-                val start = css.indexOf("url(", index)
-                if (start < 0) {
-                    out.append(css, index, css.length)
-                    break
-                }
-                val end = css.indexOf(')', start)
-                if (end < 0) {
-                    out.append(css, index, css.length)
-                    break
-                }
-                out.append(css, index, start)
-                val raw = css.substring(start + 4, end).trim().trim('"', '\'')
-                val absolute = when {
-                    raw.startsWith("data:") || raw.startsWith("#") || raw.contains("://") -> raw
-                    else -> resolveUrl(raw, base)
-                }
-                out.append("url(\"").append(absolute).append("\")")
-                index = end + 1
-            }
-            return out.toString()
-        }
-    }
+    companion object : DemoPageDefaultReference()
 }

@@ -77,6 +77,32 @@ Kotlin keeps a class's statics. Never create a `<style>` node per instance: a pa
 cells would carry four hundred copies of the same text and pay the parse cost four hundred times.
 Adoption is a sharing mechanism, and it works at both levels in the table above.
 
+### Stylesheets that ship as files
+
+A sheet that comes from another project — a library that ships `theme.css` next to its JS — is not
+text to copy. Link it:
+
+```kotlin
+shadow.linkSheets("themes/classic/theme.css")   // one link per tree; the browser does the rest
+document.installSheets("lumo.css")              // document layer: tokens, @font-face, @property
+shadow.rehostLinkedSheet("themes/classic/")     // a sheet the page already links, found by fragment
+```
+
+The browser resolves the file's `url(…)` values against the link, follows its `@import`s, and shares
+one underlying sheet between every tree that links it. Copying the rule text into
+`new CSSStyleSheet().replaceSync(…)` instead loses that base URL, drops every `@import` (the spec
+ignores them in a constructed sheet), and leaves `url(…)` to be rewritten by hand — three problems
+the platform already solves.
+
+`installSheets` is what makes a theme's `:root` block work: custom properties inherit across a
+shadow boundary, so a token declared on the document root resolves inside every tree below it. A
+shadow tree cannot register a property for the page, and `@property` in a shadow tree's sheet does
+not register at all — those belong to the document layer.
+
+`rehostLinkedSheet` covers a sheet the page has already loaded under a URL the component cannot spell
+(a hashed or mounted path): it finds the sheet by a fragment of its href, links the absolute href into
+the tree, and returns that link — once per tree, not once per render.
+
 ## Why shadow by default
 
 A shadow root keeps the page stylesheet out and the component's rules in. Theme changes cross the
