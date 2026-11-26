@@ -1,11 +1,13 @@
 package io.github.shijianjs.ktjs.demo.page
 
+import io.github.shijianjs.ktjs.dom.element.inlineStyle
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.webcomponent.CustomElementAdapter
 import io.github.shijianjs.ktjs.vaadin.themablemixin.addTheme
 import io.github.shijianjs.ktjs.vaadin.verticallayout.VerticalLayoutElement
 import io.github.shijianjs.ktjs.vaadin.verticallayout.VerticalLayoutVariants
 import io.github.shijianjs.ktjs.vaadin.verticallayout.createVerticalLayout
+import web.cssom.pct
 import web.html.HTMLElement
 import web.html.HtmlTagName
 
@@ -41,11 +43,11 @@ class SectionBlock : CustomElementAdapter() {
     /** Fills the section: the width, the three nodes and their text. */
     fun show(heading: String = "", hintText: String = "") {
         classList.add(SECTION)
-        style.setProperty("width", "100%")
+        inlineStyle.width = 100.pct
         // A vertical layout sizes its children to their content and aligns them to the start, so a
         // section would otherwise be as wide as its widest child — a grid or a row would then pick its
         // column count from that width instead of the page's. Sections always span the page.
-        body.style.setProperty("width", "100%")
+        body.inlineStyle.width = 100.pct
         append(this.heading, this.hint, body)
         setText(heading, hintText)
     }

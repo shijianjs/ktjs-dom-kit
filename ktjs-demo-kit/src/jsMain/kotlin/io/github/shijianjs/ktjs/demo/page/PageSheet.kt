@@ -74,7 +74,8 @@ val PAGE_SHEET: CSSStyleSheet = cssSheet {
 
     ROW { alignItems = AlignItems.center }
 
-    // The gap is a function-free length per grid; the block sets it inline (style.setProperty).
+    // The tracks and gap depend on the instance (how many columns fit, the 12px gap), so the block
+    // writes them as typed inline style; this rule is only what every grid shares.
     GRID {
         display = Display.grid
         width = 100.pct

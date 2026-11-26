@@ -1,15 +1,21 @@
 package io.github.shijianjs.ktjs.demo.page
 
+import io.github.shijianjs.ktjs.dom.element.inlineStyle
 import io.github.shijianjs.ktjs.dom.webcomponent.CustomElementAdapter
+import web.cssom.AutoRepeat
+import web.cssom.fr
+import web.cssom.minmax
+import web.cssom.pct
+import web.cssom.px
+import web.cssom.repeat
 import web.dom.Node
 
 /**
  * A responsive grid of its children, **as an element**.
  *
  * The host is the grid: children are appended straight into it, so they stay in the page's light DOM
- * and keep the page's sheet. The track function (`repeat(auto-fill, minmax(…)`) has no typed
- * counterpart in the CSS vocabulary, so it stays one declaration; the rest of the block is the
- * `.grid` rule in [PAGE_SHEET].
+ * and keep the page's sheet. The track function is the typed one from `web.cssom`
+ * (`repeat(AutoRepeat.autoFill, minmax(…))`), so the whole block is declarations, not strings.
  *
  * The block spans its container. A section body is a vertical layout, which sizes children to their
  * content and aligns them to the start; without the width a grid would pick its column count from
@@ -25,9 +31,11 @@ class Grid : CustomElementAdapter() {
     /** Sizes the tracks; the children are already the element's own children. */
     fun show(minColumnWidth: Int) {
         classList.add(GRID)
-        style.setProperty("grid-template-columns", "repeat(auto-fill, minmax(${minColumnWidth}px, 1fr))")
-        style.setProperty("gap", "12px")
-        style.setProperty("width", "100%")
+        inlineStyle.apply {
+            gridTemplateColumns = repeat(AutoRepeat.autoFill, minmax(minColumnWidth.px, 1.fr))
+            gap = 12.px
+            width = 100.pct
+        }
     }
 
     /** Adds one cell; the element keeps the order they arrive in. */

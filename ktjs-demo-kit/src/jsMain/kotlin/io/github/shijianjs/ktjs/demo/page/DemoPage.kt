@@ -4,6 +4,7 @@ import io.github.shijianjs.ktjs.demo.i18n.Lang
 import io.github.shijianjs.ktjs.demo.nav.Page
 import io.github.shijianjs.ktjs.demo.style.RESET
 import io.github.shijianjs.ktjs.dom.css.rehostLinkedSheet
+import io.github.shijianjs.ktjs.dom.element.inlineStyle
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.webcomponent.CustomElementAdapter
 import io.github.shijianjs.ktjs.dom.webcomponent.attachStyledShadow
@@ -14,6 +15,7 @@ import io.github.shijianjs.ktjs.vaadin.verticallayout.createVerticalLayout
 import js.array.jsArrayOf
 import web.components.ShadowRoot
 import web.cssom.CSSStyleSheet
+import web.cssom.pct
 import web.dom.Node
 import web.dom.document
 import web.html.HTMLHeadingElement
@@ -46,7 +48,7 @@ open class DemoPage : CustomElementAdapter(), Page {
      */
     val body: VerticalLayoutElement = createVerticalLayout { addTheme(VerticalLayoutVariants.spacing) }.apply {
         // The page is the column: its body spans the frame instead of hugging its widest section.
-        style.setProperty("width", "100%")
+        inlineStyle.width = 100.pct
     }
 
     /** The layout mounts the page itself; a page is its own root node. */
