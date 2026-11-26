@@ -69,6 +69,17 @@ cssSheet { cardClass { … } }
 坑：`ClassName("card") { … }` **编译不过**——会被解析成「调用工厂 + 尾随 lambda 当第二个实参」。一次性用
 可以加括号 `(ClassName("card")) { … }`；要复用就存成 `val` 再 `cardClass { … }`。
 
+标签本来就是 `TagName` 时同理：wrapper 导出的常量（`VaadinTagName.card`、`HtmlTagName.div`，或某个
+自定义元素自己导出的 tag）可以直接当规则键：
+
+```kotlin
+cssSheet { VaadinTagName.card { width = 100.pct } }
+```
+
+这是本模块 `css/dsl` 里的外挂（`context(RuleBuilder<T>)` + `operator TagName<*>.invoke`），与
+`Pseudos.hover { … }` 同一机制，调用点要 `import …css.dsl.invoke`。`tag(…)` 留给「标签是拼装出来的选择器
+的一个零件」；当规则键时取常量、别写字面量（`"vaadin-card" { … }`）。
+
 伪类、伪元素用本模块自建的 `css/dsl/Pseudos.kt`：它列全 `csstype.SimplePseudosRuleBuilder` 的 64 个选择器，
 外加 Web Components 的 `:host`。每个常量**就是伪类/伪元素本身的文本**——`Pseudos.hover` 是 `":hover"`、
 `Pseudos.before` 是 `"::before"`：
@@ -157,7 +168,7 @@ flowchart TB
 
 | 节点类型 | 工厂 |
 | --- | --- |
-| 类型选择器 | `tag(HtmlTagName.div)` / `tag(BUTTON)`——收 `TagName`，不收字符串 |
+| 类型选择器 | `tag(HtmlTagName.div)` / `tag(BUTTON)`——收 `TagName`，不收字符串；整条规则以它为键时直接用常量（`VaadinTagName.card { … }`） |
 | class、id | `className(ClassName("x"))`、`id("main")` |
 | 属性 | `attributeSelector(HtmlAttributes.disabled)` / `attributeSelector(HtmlAttributes.type, "text")`——走生成的属性目录；字符串形式只留给目录外的名字（`aria-current`、`data-*`） |
 | 伪类、伪元素 | `pseudo(Pseudos.hover)`、`pseudo(Pseudos.before)`、`pseudo(pseudoElement("part"), ident("label"))`、`pseudo(pseudoClass("not"), className(HIDDEN))` |

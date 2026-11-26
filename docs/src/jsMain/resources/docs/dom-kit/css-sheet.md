@@ -78,6 +78,18 @@ Trap: `ClassName("card") { … }` **does not compile** — Kotlin reads it as "c
 trailing lambda as a second argument". Use parentheses for a one-off (`(ClassName("card")) { … }`),
 or store it in a `val` and call `cardClass { … }`.
 
+A type selector works the same way when the tag is already a `TagName` — the wrapper's own constant,
+`VaadinTagName.card`, `HtmlTagName.div`, or a component's exported tag:
+
+```kotlin
+cssSheet { VaadinTagName.card { width = 100.pct } }
+```
+
+This is the module's `css/dsl` extension (`context(RuleBuilder<T>)` + `operator TagName<*>.invoke`),
+the mechanism `Pseudos.hover { … }` uses, so the call site imports `…css.dsl.invoke`. `tag(…)` stays
+for a tag that is a *part* of a composed selector; as a rule key, keep the constant and skip the string
+(`"vaadin-card" { … }`).
+
 Pseudo-classes and pseudo-elements come from the module's own `css/dsl/Pseudos.kt`, which lists all 64 of
 `csstype.SimplePseudosRuleBuilder`'s selectors plus the Web Components `:host`. Each constant **is the
 pseudo text alone** — `Pseudos.hover` is `":hover"`, `Pseudos.before` is `"::before"`:
@@ -173,7 +185,7 @@ flowchart TB
 ```
 | Node kind | Factory |
 | --- | --- |
-| type selector | `tag(HtmlTagName.div)` / `tag(BUTTON)` — a `TagName`, never a string |
+| type selector | `tag(HtmlTagName.div)` / `tag(BUTTON)` — a `TagName`, never a string; when the whole rule is keyed by that tag, use the constant alone (`VaadinTagName.card { … }`) |
 | class, id | `className(ClassName("x"))`, `id("main")` |
 | attribute | `attributeSelector(HtmlAttributes.disabled)` / `attributeSelector(HtmlAttributes.type, "text")` — the generated catalogue; the string form is only for names outside it (`aria-current`, `data-*`) |
 | pseudo-class, pseudo-element | `pseudo(Pseudos.hover)`, `pseudo(Pseudos.before)`, `pseudo(pseudoElement("part"), ident("label"))`, `pseudo(pseudoClass("not"), className(HIDDEN))` |
