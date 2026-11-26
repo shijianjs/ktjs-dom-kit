@@ -3,7 +3,7 @@ package io.github.shijianjs.ktjs.demo.layout
 import io.github.shijianjs.ktjs.demo.style.Palette
 import io.github.shijianjs.ktjs.demo.style.RESET
 import io.github.shijianjs.ktjs.demo.style.Theme
-import io.github.shijianjs.ktjs.demo.style.ThemeMode
+import io.github.shijianjs.ktjs.vaadin.theme.PageTheme
 import io.github.shijianjs.ktjs.vaadin.VaadinTagName
 import io.github.shijianjs.ktjs.vaadin.themablemixin.addTheme
 import io.github.shijianjs.ktjs.vaadin.themablemixin.setTheme
@@ -516,25 +516,25 @@ class DemoLayout : CustomElementAdapter() {
     private fun rebuildThemeMenu() {
         val current = textsFor(language.current)
         val topIcon = when (theme.mode) {
-            ThemeMode.LIGHT -> "lucide:sun"
-            ThemeMode.DARK -> "lucide:moon"
-            ThemeMode.SYSTEM -> "lucide:monitor"
+            PageTheme.LIGHT -> "lucide:sun"
+            PageTheme.DARK -> "lucide:moon"
+            PageTheme.SYSTEM -> "lucide:monitor"
         }
         val entries = arrayOf(
-            menuEntry("theme:light", "lucide:sun", current.lightLabel, theme.mode == ThemeMode.LIGHT) {
-                applyTheme(ThemeMode.LIGHT)
+            menuEntry("theme:light", "lucide:sun", current.lightLabel, theme.mode == PageTheme.LIGHT) {
+                applyTheme(PageTheme.LIGHT)
             },
-            menuEntry("theme:dark", "lucide:moon", current.darkLabel, theme.mode == ThemeMode.DARK) {
-                applyTheme(ThemeMode.DARK)
+            menuEntry("theme:dark", "lucide:moon", current.darkLabel, theme.mode == PageTheme.DARK) {
+                applyTheme(PageTheme.DARK)
             },
-            menuEntry("theme:system", "lucide:monitor", current.systemLabel, theme.mode == ThemeMode.SYSTEM) {
-                applyTheme(ThemeMode.SYSTEM)
+            menuEntry("theme:system", "lucide:monitor", current.systemLabel, theme.mode == PageTheme.SYSTEM) {
+                applyTheme(PageTheme.SYSTEM)
             },
         )
         themeMenu.items = arrayOf(menuButton("theme", topIcon, current.themeLabel, entries))
     }
 
-    private fun applyTheme(mode: ThemeMode) {
+    private fun applyTheme(mode: PageTheme) {
         theme.apply(mode)
         rebuildThemeMenu()
     }

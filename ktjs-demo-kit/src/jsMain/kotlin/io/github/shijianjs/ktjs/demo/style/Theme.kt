@@ -1,20 +1,21 @@
 package io.github.shijianjs.ktjs.demo.style
 
+import io.github.shijianjs.ktjs.vaadin.theme.PageTheme
+import io.github.shijianjs.ktjs.vaadin.theme.pageTheme
 import web.dom.document
 import web.storage.localStorage
 
 /**
- * Light / dark / follow-the-browser theme of the site.
+ * Light / dark / follow-the-browser theme of the site, remembered between visits.
  *
- * Lumo 25 resolves its colours through `light-dark()`, so the switch is the document's `color-scheme`:
- * `theme="dark"` for dark, `theme="light-dark"` lets the CSS follow `prefers-color-scheme`, and no
- * attribute at all is the plain light theme. The attribute lives on the document element, so custom
- * properties are inherited into every shadow tree — no component carries its own `[data-theme]`
- * selector, and no component needs a change when the user's preference flips.
+ * The switching itself belongs to the Vaadin wrapper: [PageTheme] names the three states of Lumo's
+ * `color-scheme.css`, and `documentElement.pageTheme` writes the `theme` attribute they key off. This
+ * class adds the one thing a page needs on top of that — the choice survives a reload — and the site
+ * shares no other theme state: the attribute lives on the document element, so custom properties are
+ * inherited into every shadow tree, and no component carries its own `[data-theme]` selector.
  */
-
 class Theme(private val storageKey: String = "ktjs-demo-theme") {
-    var mode: ThemeMode = readStored() ?: ThemeMode.SYSTEM
+    var mode: PageTheme = readStored() ?: PageTheme.SYSTEM
         private set
 
     /** Applies the stored mode; call once before building the layout. */
@@ -23,17 +24,12 @@ class Theme(private val storageKey: String = "ktjs-demo-theme") {
     }
 
     /** Applies [mode] and persists it. */
-    fun apply(mode: ThemeMode) {
+    fun apply(mode: PageTheme) {
         this.mode = mode
-        val root = document.documentElement
-        when (mode) {
-            ThemeMode.LIGHT -> root.removeAttribute("theme")
-            ThemeMode.DARK -> root.setAttribute("theme", "dark")
-            ThemeMode.SYSTEM -> root.setAttribute("theme", "light-dark")
-        }
+        document.documentElement.pageTheme = mode
         runCatching { localStorage.setItem(storageKey, mode.name.lowercase()) }
     }
 
-    private fun readStored(): ThemeMode? = runCatching { localStorage.getItem(storageKey) }.getOrNull()
-        ?.let { stored -> ThemeMode.entries.firstOrNull { it.name.lowercase() == stored } }
+    private fun readStored(): PageTheme? = runCatching { localStorage.getItem(storageKey) }.getOrNull()
+        ?.let { stored -> PageTheme.entries.firstOrNull { it.name.lowercase() == stored } }
 }
