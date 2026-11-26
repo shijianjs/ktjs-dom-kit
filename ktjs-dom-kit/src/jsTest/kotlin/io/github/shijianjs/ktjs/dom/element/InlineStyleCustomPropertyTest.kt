@@ -13,40 +13,67 @@ import kotlin.test.assertNull
 private val PROBE: CustomPropertyName<Length> = CustomPropertyName("--probe-length")
 
 /**
- * `web.cssom.CustomProperties` gives a custom property a typed `get`/`set` pair, and both
- * operations compile to an index access on the `CSSStyleDeclaration`. Chromium's
- * `CSSStyleDeclaration` only performs index access for its *supported* property names, and `--*`
- * is not one of them: the write is a silent no-op and the read is `undefined`.
- *
- * So the typed pair exists, but it does not reach the declaration. `style.setProperty("--name",
- * value)` is the only call that does, and it takes two strings — see the exception noted in the
- * `AGENTS.md` section on inline styles. These tests pin the actual behaviour down instead of
- * leaving the next reader to rediscover it.
+ * `web.cssom` models a custom property as an index access, and a `CSSStyleDeclaration` ignores
+ * index access for `--*`: the write lands as an own property on the object instead of a
+ * declaration, so the style never applies and never serialises, while a read of the same index
+ * still sees that value. [setCustomProperty] / [getCustomProperty] go through
+ * `setProperty` / `getPropertyValue`, which is the path that reaches the declaration.
  */
 class InlineStyleCustomPropertyTest {
     @Test
-    fun typedCustomPropertyIndexWriteIsIgnoredByTheDeclaration() {
+    fun theTypedIndexWritesTheObjectButNotTheDeclaration() {
         val element = HtmlTagName.div.createElement()
         element.inlineStyle[PROBE] = 10.px
         assertEquals("", element.style.getPropertyValue("--probe-length"))
         assertNull(element.getAttribute("style"))
+        assertEquals("10px", element.inlineStyle[PROBE]?.toString())
+        assertNull(element.getCustomProperty(PROBE))
     }
 
     @Test
-    fun typedCustomPropertyIndexReadIsUndefinedEvenAfterSetProperty() {
+    fun setCustomPropertyReachesTheDeclaration() {
+        val element = HtmlTagName.div.createElement()
+        element.setCustomProperty(PROBE, 10.px)
+        assertEquals("10px", element.style.getPropertyValue("--probe-length"))
+        assertEquals("--probe-length: 10px;", element.getAttribute("style"))
+    }
+
+    @Test
+    fun getCustomPropertyReadsTheDeclaredValue() {
         val element = HtmlTagName.div.createElement()
         element.style.setProperty("--probe-length", "12px")
-        assertEquals("12px", element.style.getPropertyValue("--probe-length"))
-        assertNull(element.inlineStyle[PROBE])
+        assertEquals("12px", element.getCustomProperty(PROBE)?.toString())
     }
 
     @Test
-    fun setPropertyIsThePathThatDoesReachTheDeclaration() {
+    fun getCustomPropertyReadsNullWhenAbsent() {
         val element = HtmlTagName.div.createElement()
-        document.body?.append(element)
-        element.style.setProperty("--probe-length", "14px")
-        assertEquals("14px", element.style.getPropertyValue("--probe-length"))
-        assertEquals("--probe-length: 14px;", element.getAttribute("style"))
-        assertEquals("14px", getComputedStyle(element).getPropertyValue("--probe-length"))
+        assertNull(element.getCustomProperty(PROBE))
+    }
+
+    @Test
+    fun aNullValueRemovesTheCustomProperty() {
+        val element = HtmlTagName.div.createElement()
+        element.setCustomProperty(PROBE, 10.px)
+        element.setCustomProperty(PROBE, null)
+        assertEquals("", element.style.getPropertyValue("--probe-length"))
+        assertNull(element.getCustomProperty(PROBE))
+    }
+
+    @Test
+    fun aCustomPropertyInheritsFromAnAncestor() {
+        val host = HtmlTagName.div.createElement()
+        val child = HtmlTagName.span.createElement()
+        host.append(child)
+        document.body?.append(host)
+        host.setCustomProperty(PROBE, 14.px)
+        assertEquals("14px", getComputedStyle(child).getPropertyValue("--probe-length"))
+    }
+
+    @Test
+    fun ordinaryDeclarationsStillGoThroughInlineStyle() {
+        val element = HtmlTagName.div.createElement()
+        element.inlineStyle.width = 40.px
+        assertEquals("40px", element.style.width)
     }
 }
