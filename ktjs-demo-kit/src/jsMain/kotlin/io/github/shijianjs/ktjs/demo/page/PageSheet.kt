@@ -2,6 +2,8 @@ package io.github.shijianjs.ktjs.demo.page
 
 import io.github.shijianjs.ktjs.demo.style.Palette
 import io.github.shijianjs.ktjs.dom.css.cssSheet
+import io.github.shijianjs.ktjs.dom.css.dsl.invoke
+import io.github.shijianjs.ktjs.vaadin.VaadinTagName
 import web.cssom.AlignItems
 import web.cssom.CSSStyleSheet
 import web.cssom.Display
@@ -106,7 +108,7 @@ val PAGE_SHEET: CSSStyleSheet = cssSheet {
     }
 
     // A card is the page's box: it fills the column, the surface itself stays the component's.
-    "vaadin-card" { width = 100.pct }
+    VaadinTagName.card { width = 100.pct }
 
     CODE {
         backgroundColor = Palette.surfaceRaised

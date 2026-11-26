@@ -14,6 +14,7 @@ import io.github.shijianjs.ktjs.dom.css.dsl.supportsDeclaration
 import io.github.shijianjs.ktjs.dom.css.dsl.tag
 import io.github.shijianjs.ktjs.dom.css.dsl.webkitBackgroundClip
 import io.github.shijianjs.ktjs.dom.css.dsl.webkitBackgroundClipName
+import io.github.shijianjs.ktjs.vaadin.VaadinTagName
 import io.github.shijianjs.ktjs.vaadin.applayout.AppLayoutCustomProperties
 import io.github.shijianjs.ktjs.vaadin.lumostyles.LumoCustomProperties
 import io.github.shijianjs.ktjs.vaadin.lumoutility.LumoUtility
@@ -48,8 +49,6 @@ import web.cssom.rgb
 import web.cssom.unaryMinus
 import web.cssom.`var`
 import web.cssom.vh
-import web.dom.TagName
-import web.html.HTMLElement
 
 /**
  * The space between the window edge and a card.
@@ -118,12 +117,12 @@ private val CARD_SCROLLBAR_THUMB: Selector = cardScrollbarPart("-thumb")
 /**
  * `vaadin-app-layout` as a selector target, for the three `::part()` rules below.
  *
- * The wrapper's tag catalog is not reachable from this module's API surface (it exposes element
- * *classes*, not tag names), and the only thing needed here is a type selector: no element is created
- * through it. The parts are the component's public styling contract, so the rules live in this sheet
- * instead of a `Flow`-style theme override.
+ * The tag is the wrapper's own `VaadinTagName.appLayout`, the same constant the component is built
+ * from — only a type selector is needed here, no element is created through it. The parts are the
+ * component's public styling contract, so the rules live in this sheet instead of a `Flow`-style
+ * theme override.
  */
-private val APP_LAYOUT: TagName<HTMLElement> = TagName("vaadin-app-layout")
+private val APP_LAYOUT = VaadinTagName.appLayout
 
 /** `vaadin-app-layout::part(navbar)` — the fixed bar, seen from outside the component. */
 private val NAVBAR_PART: Selector =

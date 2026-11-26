@@ -1,5 +1,6 @@
 package io.github.shijianjs.ktjs.dom.css.dsl
 
+import csstype.RuleBuilder
 import web.cssom.ClassName
 import web.cssom.HtmlAttributes
 import web.cssom.Ident
@@ -16,6 +17,32 @@ import web.dom.TagName
 
 /** `vaadin-button` — a type selector. The name has to be a [TagName], not a string. */
 fun tag(tagName: TagName<*>): Selector = Selector("$tagName")
+
+/**
+ * `vaadin-card { … }` — the same type selector as a rule key, the shorthand `ClassName` and
+ * `Selector` already have on [RuleBuilder].
+ *
+ * [tag] builds the value for a selector that is composed into something else; this is the call-site
+ * form for a constant that is already a [TagName] — `VaadinTagName.card`, `HtmlTagName.div`, a
+ * component's own tag:
+ *
+ * ```kotlin
+ * cssSheet {
+ *     VaadinTagName.card { width = 100.pct }
+ * }
+ * ```
+ *
+ * Like `Pseudos.hover { … }`, this needs Kotlin 2.2+ context parameters and an
+ * `import …css.dsl.invoke` at the call site.
+ */
+context(builder: RuleBuilder<T>)
+operator fun <T : Any> TagName<*>.invoke(
+    block: T.() -> Unit,
+) {
+    builder.apply {
+        tag(this@invoke)(block)
+    }
+}
 
 /** `.card` — a class selector; pass the constant the sheet and the DOM both use. */
 fun className(className: ClassName): Selector = Selector(".$className")

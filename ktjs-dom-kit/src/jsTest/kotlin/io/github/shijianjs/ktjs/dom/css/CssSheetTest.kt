@@ -36,6 +36,7 @@ import web.cssom.px
 import web.cssom.stop
 import web.cssom.`var`
 import web.cssom.CustomPropertyName
+import web.html.HtmlTagName
 
 /**
  * The serializer contract: what goes into the rules object, and what has to come out of it.
@@ -223,5 +224,28 @@ class CssSheetTest {
         // `NamedColor.red` is serialised by emotion as `#FF0000`, not as `red`; the key itself is
         // untouched, which is the point.
         assertEquals(".card{--glow:#FF0000;color:var(--glow);}", text)
+    }
+
+    @Test
+    fun aTagNameIsARuleKey() {
+        // A `TagName` constant used as a rule key: the same type `tag(…)` takes, without the wrapper
+        // call — `VaadinTagName.card { … }` is what component sheets write.
+        val text = cssText {
+            HtmlTagName.div { display = Display.block }
+        }
+
+        assertEquals("div{display:block;}", text)
+    }
+
+    @Test
+    fun aTagNameRuleKeyComposesWithStateVariants() {
+        val text = cssText {
+            HtmlTagName.div {
+                display = Display.block
+                Pseudos.hover { display = Display.flex }
+            }
+        }
+
+        assertEquals("div{display:block;}div:hover{display:flex;}", text)
     }
 }
