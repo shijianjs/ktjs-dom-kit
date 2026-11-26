@@ -207,4 +207,21 @@ class CssSheetTest {
 
         assertEquals(".card{display:block;}", text)
     }
+
+    @Test
+    fun aCustomPropertyIsDeclaredByItsOwnName() {
+        // A sheet is text, not a `CSSStyleDeclaration`: the rules object is a plain object, so the
+        // typed index simply becomes a key, and stylis emits `--glow:red;` as written. The
+        // no-op that bites `inlineStyle` does not exist on this path.
+        val text = cssText {
+            cardClass {
+                this[CustomPropertyName<Color>("--glow")] = NamedColor.red
+                color = `var`(CustomPropertyName<Color>("--glow"))
+            }
+        }
+
+        // `NamedColor.red` is serialised by emotion as `#FF0000`, not as `red`; the key itself is
+        // untouched, which is the point.
+        assertEquals(".card{--glow:#FF0000;color:var(--glow);}", text)
+    }
 }
