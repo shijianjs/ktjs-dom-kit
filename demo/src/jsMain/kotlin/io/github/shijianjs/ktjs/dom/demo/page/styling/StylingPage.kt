@@ -7,9 +7,9 @@ import io.github.shijianjs.ktjs.demo.page.DemoPage
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.demo.i18n.Translations
 import io.github.shijianjs.ktjs.demo.page.Blocks.codeText
-import io.github.shijianjs.ktjs.demo.page.Blocks.exampleBox
 import io.github.shijianjs.ktjs.demo.page.Blocks.paragraph
-import io.github.shijianjs.ktjs.demo.page.Blocks.row
+import io.github.shijianjs.ktjs.demo.page.ExampleBox
+import io.github.shijianjs.ktjs.demo.page.Row
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
 import io.github.shijianjs.ktjs.demo.i18n.texts
 
@@ -30,27 +30,27 @@ internal class StylingPage : DemoPage() {
         texts.bind(adopted.heading, { it.adoptedHeading })
         texts.bind(adopted.hint, { it.adoptedHint })
         adopted.body.append(
-            exampleBox(null, hoverBox),
+            ExampleBox.NAME { add(hoverBox) },
             texts.bind(paragraph(), { it.adoptedNote }),
-            row(codeText("attachStyledShadow(RESET, BOX_SHEET)")),
+            Row.NAME { add(codeText("attachStyledShadow(RESET, BOX_SHEET)")) },
         )
 
         val ladder = SectionBlock.NAME { show() }
         texts.bind(ladder.heading, { it.ladderHeading })
         ladder.body.append(
-            exampleBox(null, texts.bind(paragraph(), { it.inlineStep })),
-            exampleBox(null, texts.bind(paragraph(), { it.sheetStep })),
-            exampleBox(null, texts.bind(paragraph(), { it.sharedStep })),
+            ExampleBox.NAME { add(texts.bind(paragraph(), { it.inlineStep })) },
+            ExampleBox.NAME { add(texts.bind(paragraph(), { it.sheetStep })) },
+            ExampleBox.NAME { add(texts.bind(paragraph(), { it.sharedStep })) },
         )
 
         val selector = SectionBlock.NAME { show() }
         texts.bind(selector.heading, { it.selectorHeading })
         texts.bind(selector.hint, { it.selectorHint })
         selector.body.append(
-            exampleBox(null, selectorStrip),
+            ExampleBox.NAME { add(selectorStrip) },
             texts.bind(paragraph(), { it.selectorNote }),
-            row(codeText("compound(className(CHIP), className(SELECTED))")),
-            row(codeText("className(ROW) child attributeSelector(\"aria-current\")")),
+            Row.NAME { add(codeText("compound(className(CHIP), className(SELECTED))")) },
+            Row.NAME { add(codeText("className(ROW) child attributeSelector(\"aria-current\")")) },
         )
 
         body.append(adopted.root, ladder.root, selector.root)

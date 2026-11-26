@@ -9,10 +9,10 @@ import io.github.shijianjs.ktjs.demo.page.DemoPage
 import web.dom.TagName
 import io.github.shijianjs.ktjs.demo.i18n.Translations
 import io.github.shijianjs.ktjs.demo.page.Blocks.codeText
-import io.github.shijianjs.ktjs.demo.page.Blocks.exampleBox
 import io.github.shijianjs.ktjs.demo.page.Blocks.heading
 import io.github.shijianjs.ktjs.demo.page.Blocks.paragraph
-import io.github.shijianjs.ktjs.demo.page.Blocks.row
+import io.github.shijianjs.ktjs.demo.page.ExampleBox
+import io.github.shijianjs.ktjs.demo.page.Row
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
 import io.github.shijianjs.ktjs.demo.i18n.texts
 import io.github.shijianjs.ktjs.vaadin.button.createButton
@@ -45,13 +45,14 @@ internal class ElementsPage : DemoPage() {
         texts.bind(typed.heading, { it.typedHeading })
         texts.bind(typed.hint, { it.typedHint })
         typed.body.append(
-            exampleBox(null, texts.bind(paragraph(), { it.typedExample })),
-            exampleBox(
-                null,
-                texts.bind(heading(3), { it.typedNode }),
-                texts.bind(paragraph(), { it.typedNote }),
-                row(codeText("HtmlTagName.a { href = … }")),
-            ),
+            ExampleBox.NAME { add(texts.bind(paragraph(), { it.typedExample })) },
+            ExampleBox.NAME {
+                add(
+                    texts.bind(heading(3), { it.typedNode }),
+                    texts.bind(paragraph(), { it.typedNote }),
+                    Row.NAME { add(codeText("HtmlTagName.a { href = … }")) },
+                )
+            },
         )
 
         val collection = SectionBlock.NAME { show() }
@@ -61,7 +62,9 @@ internal class ElementsPage : DemoPage() {
         val addButton = texts.bind(createButton(), { it.addLabel }).addTheme(ButtonVariants.primary)
         addButton.clickEvent.addHandler { appendEntry() }
 
-        collection.body.append(exampleBox(null, addButton, list, texts.bind(paragraph(), { it.collectionNote })))
+        collection.body.append(
+            ExampleBox.NAME { add(addButton, list, texts.bind(paragraph(), { it.collectionNote })) },
+        )
 
         val subtree = SectionBlock.NAME { show() }
         texts.bind(subtree.heading, { it.subtreeHeading })
@@ -77,7 +80,9 @@ internal class ElementsPage : DemoPage() {
         }
 
         subtree.body.append(
-            exampleBox(null, built, row(texts.bind(codeText(""), { it.subtreeCode }))),
+            ExampleBox.NAME {
+                add(built, Row.NAME { add(texts.bind(codeText(""), { it.subtreeCode })) })
+            },
         )
 
         body.append(typed.root, collection.root, subtree.root)

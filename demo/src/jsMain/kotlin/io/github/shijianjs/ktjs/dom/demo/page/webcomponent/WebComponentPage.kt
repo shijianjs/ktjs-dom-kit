@@ -7,9 +7,9 @@ import io.github.shijianjs.ktjs.demo.i18n.Langs
 import io.github.shijianjs.ktjs.demo.page.DemoPage
 import io.github.shijianjs.ktjs.demo.i18n.Translations
 import io.github.shijianjs.ktjs.demo.page.Blocks.codeText
-import io.github.shijianjs.ktjs.demo.page.Blocks.exampleBox
 import io.github.shijianjs.ktjs.demo.page.Blocks.paragraph
-import io.github.shijianjs.ktjs.demo.page.Blocks.row
+import io.github.shijianjs.ktjs.demo.page.ExampleBox
+import io.github.shijianjs.ktjs.demo.page.Row
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
 import io.github.shijianjs.ktjs.demo.i18n.texts
 import io.github.shijianjs.ktjs.dom.demo.page.DemoCustomElements
@@ -42,16 +42,16 @@ internal class WebComponentPage : DemoPage() {
 
         appendCounter()
         instances.body.append(
-            exampleBox(null, addInstance, instanceHost, texts.bind(paragraph(), { it.instancesNote })),
+            ExampleBox.NAME { add(addInstance, instanceHost, texts.bind(paragraph(), { it.instancesNote })) },
         )
 
         val definition = SectionBlock.NAME { show() }
         texts.bind(definition.heading, { it.definitionHeading })
         texts.bind(definition.hint, { it.definitionHint })
         definition.body.append(
-            row(codeText("js { compilerOptions { target = \"es2015\" } }")),
-            row(codeText("companion object : DemoCounterDefaultReference() // generated: demo-counter")),
-            row(codeText("val counter: DemoCounter = DemoCounter.NAME() // registers, then creates")),
+            Row.NAME { add(codeText("js { compilerOptions { target = \"es2015\" } }")) },
+            Row.NAME { add(codeText("companion object : DemoCounterDefaultReference() // generated: demo-counter")) },
+            Row.NAME { add(codeText("val counter: DemoCounter = DemoCounter.NAME() // registers, then creates")) },
             texts.bind(paragraph(), { it.definitionNote }),
         )
 
@@ -86,8 +86,8 @@ internal class WebComponentPage : DemoPage() {
         texts.bind(section.hint, { it.registryHint })
 
         section.body.append(
-            row(codeText("DemoCustomElements.TAGS.size // ${DemoCustomElements.TAGS.size}")),
-            row(codeText(DemoCustomElements.TAGS.joinToString(" ") { "<$it>" })),
+            Row.NAME { add(codeText("DemoCustomElements.TAGS.size // ${DemoCustomElements.TAGS.size}")) },
+            Row.NAME { add(codeText(DemoCustomElements.TAGS.joinToString(" ") { "<$it>" })) },
             texts.bind(paragraph(), { it.registryNote }),
         )
         return section

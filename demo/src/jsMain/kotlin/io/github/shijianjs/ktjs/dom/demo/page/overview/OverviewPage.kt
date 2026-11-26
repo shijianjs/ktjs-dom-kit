@@ -10,7 +10,7 @@ import io.github.shijianjs.ktjs.demo.i18n.Translations
 import io.github.shijianjs.ktjs.demo.page.Blocks.anchor
 import io.github.shijianjs.ktjs.demo.page.Blocks.codeText
 import io.github.shijianjs.ktjs.demo.page.Blocks.paragraph
-import io.github.shijianjs.ktjs.demo.page.Blocks.row
+import io.github.shijianjs.ktjs.demo.page.Row
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
 import io.github.shijianjs.ktjs.demo.i18n.texts
 import io.github.shijianjs.ktjs.dom.demo.API_URL
@@ -45,8 +45,8 @@ internal class OverviewPage : DemoPage() {
         texts.bind(coordinates.heading, { it.coordinatesHeading })
         texts.bind(coordinates.hint, { it.coordinatesNote })
         coordinates.body.append(
-            row(codeText("implementation(\"io.github.shijianjs:ktjs-dom-kit:0.1.0\")")),
-            row(texts.bind(anchor("", "https://github.com/shijianjs/ktjs-dom-kit", external = true), { it.sourceLabel })),
+            Row.NAME { add(codeText("implementation(\"io.github.shijianjs:ktjs-dom-kit:0.1.0\")")) },
+            Row.NAME { add(texts.bind(anchor("", "https://github.com/shijianjs/ktjs-dom-kit", external = true), { it.sourceLabel })) },
         )
 
         val next = SectionBlock.NAME { show() }

@@ -14,9 +14,9 @@ import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.demo.page.Readout
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
 import io.github.shijianjs.ktjs.demo.page.Blocks.codeText
-import io.github.shijianjs.ktjs.demo.page.Blocks.exampleBox
 import io.github.shijianjs.ktjs.demo.page.Blocks.paragraph
-import io.github.shijianjs.ktjs.demo.page.Blocks.row
+import io.github.shijianjs.ktjs.demo.page.ExampleBox
+import io.github.shijianjs.ktjs.demo.page.Row
 import io.github.shijianjs.ktjs.dom.demo.wrapper.themeAttr
 import io.github.shijianjs.ktjs.vaadin.button.createButton
 import io.github.shijianjs.ktjs.vaadin.themablemixin.ThemePropertyMixin
@@ -68,19 +68,21 @@ internal class AttributePage : DemoPage() {
         }
 
         demo.body.append(
-            exampleBox(
-                null,
-                row(badge, increment, external),
-                texts.bind(paragraph(), { it.demoNote }),
-                readout.root,
-            ),
+            ExampleBox.NAME {
+                add(Row.NAME { add(badge, increment, external) }, texts.bind(paragraph(), { it.demoNote }), readout.root)
+            },
         )
 
         val declared = SectionBlock.NAME { show() }
         texts.bind(declared.heading, { it.declaredHeading })
         texts.bind(declared.hint, { it.declaredHint })
         declared.body.append(
-            exampleBox(null, row(codeText("var step: Int by attr(default = 1) { change -> /* repaint */ }")), texts.bind(paragraph(), { it.declaredNote })),
+            ExampleBox.NAME {
+                add(
+                    Row.NAME { add(codeText("var step: Int by attr(default = 1) { change -> /* repaint */ }")) },
+                    texts.bind(paragraph(), { it.declaredNote }),
+                )
+            },
         )
 
         val wrapper = wrapperSection()
@@ -129,12 +131,9 @@ internal class AttributePage : DemoPage() {
         }
 
         section.body.append(
-            exampleBox(
-                null,
-                row(target, toggle, raw),
-                texts.bind(paragraph(), { it.wrapperNote }),
-                wrapperReadout.root,
-            ),
+            ExampleBox.NAME {
+                add(Row.NAME { add(target, toggle, raw) }, texts.bind(paragraph(), { it.wrapperNote }), wrapperReadout.root)
+            },
         )
         showWrapper(target)
         return section
@@ -180,12 +179,9 @@ internal class AttributePage : DemoPage() {
         }
 
         section.body.append(
-            exampleBox(
-                null,
-                row(target, setLabel, clearLabel, density),
-                texts.bind(paragraph(), { it.typedNote }),
-                typedReadout.root,
-            ),
+            ExampleBox.NAME {
+                add(Row.NAME { add(target, setLabel, clearLabel, density) }, texts.bind(paragraph(), { it.typedNote }), typedReadout.root)
+            },
         )
         showTyped(target, observed)
         return section
