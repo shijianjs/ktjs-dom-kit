@@ -14,7 +14,10 @@ import io.github.shijianjs.ktjs.dom.css.dsl.supportsDeclaration
 import io.github.shijianjs.ktjs.dom.css.dsl.tag
 import io.github.shijianjs.ktjs.dom.css.dsl.webkitBackgroundClip
 import io.github.shijianjs.ktjs.dom.css.dsl.webkitBackgroundClipName
+import io.github.shijianjs.ktjs.vaadin.applayout.AppLayoutCustomProperties
+import io.github.shijianjs.ktjs.vaadin.lumostyles.LumoCustomProperties
 import io.github.shijianjs.ktjs.vaadin.lumoutility.LumoUtility
+import io.github.shijianjs.ktjs.vaadin.verticallayout.VerticalLayoutCustomProperties
 import web.cssom.AlignItems
 import web.cssom.Auto
 import web.cssom.BackgroundClip
@@ -22,7 +25,6 @@ import web.cssom.Border
 import web.cssom.BoxShadow
 import web.cssom.CSSStyleSheet
 import web.cssom.Color
-import web.cssom.CustomPropertyName
 import web.cssom.Display
 import web.cssom.JustifyContent
 import web.cssom.Length
@@ -75,7 +77,7 @@ private val CARD_RADIUS: Length = 16.px
  * Lumo's 20 % shade is a *translucent* dark in both themes, so one value works for both without a
  * `light-dark()` pair of its own.
  */
-private val CARD_SHADOW: Color = `var`(CustomPropertyName<Color>("--lumo-shade-20pct"), rgb(207, 214, 224))
+private val CARD_SHADOW: Color = `var`(LumoCustomProperties.SHADE_20PCT, rgb(207, 214, 224))
 
 /**
  * A card's scrollbar thumb: Lumo's 30 % contrast, translucent in both themes like the shadow.
@@ -85,7 +87,7 @@ private val CARD_SHADOW: Color = `var`(CustomPropertyName<Color>("--lumo-shade-2
  * below replace it with a thin, inset pill on a transparent track, which is the one way to keep both
  * the card's shape and a visible scroll affordance.
  */
-private val CARD_THUMB: Color = `var`(CustomPropertyName<Color>("--lumo-contrast-30pct"), rgb(151, 158, 168))
+private val CARD_THUMB: Color = `var`(LumoCustomProperties.CONTRAST_30PCT, rgb(151, 158, 168))
 
 /** The width of a card's own scrollbar: thin enough to read as part of the card's inset. */
 private val SCROLLBAR_WIDTH: Length = 10.px
@@ -184,8 +186,8 @@ val LAYOUT_SHEET: CSSStyleSheet = cssSheet {
         color = Palette.text
         fontSize = 14.px
         // The app layout's own knobs: a fixed drawer width and the denser Lumo body size.
-        set(CustomPropertyName<Length>("--vaadin-app-layout-drawer-width"), 264.px)
-        set(CustomPropertyName<Length>("--lumo-font-size-m"), 14.px)
+        set(AppLayoutCustomProperties.DRAWER_WIDTH, 264.px)
+        set(LumoCustomProperties.FONT_SIZE_M, 14.px)
         // The bar's inset and paint are *not* set through the component's custom properties
         // (`--vaadin-app-layout-navbar-padding-*`, `--vaadin-app-layout-navbar-background`): the Lumo
         // theme for the component overrides those with safe-area padding and `--lumo-base-color`, and
@@ -199,10 +201,10 @@ val LAYOUT_SHEET: CSSStyleSheet = cssSheet {
         // components redeclare `--lumo-border-radius-m` on their own `:host`, so inheriting only the
         // base left those corners at the old value. `s` is deliberately kept smaller than `m` — three
         // distinct steps, not two aliases of one value.
-        set(CustomPropertyName<Length>("--lumo-border-radius-s"), 0.25.em)
-        set(CustomPropertyName<Length>("--lumo-border-radius"), 0.5.em)
-        set(CustomPropertyName<Length>("--lumo-border-radius-m"), 0.5.em)
-        set(CustomPropertyName<Length>("--lumo-border-radius-l"), 1.em)
+        set(LumoCustomProperties.BORDER_RADIUS_S, 0.25.em)
+        set(LumoCustomProperties.BORDER_RADIUS, 0.5.em)
+        set(LumoCustomProperties.BORDER_RADIUS_M, 0.5.em)
+        set(LumoCustomProperties.BORDER_RADIUS_L, 1.em)
     }
 
     // `utility.css` is a document-level sheet of `@vaadin/vaadin-lumo-styles`, so its rules cannot
@@ -266,7 +268,7 @@ val LAYOUT_SHEET: CSSStyleSheet = cssSheet {
         LAYOUT_TITLE {
             backgroundImage = linearGradient(
                 100.deg,
-                colorStop(`var`(CustomPropertyName<Color>("--lumo-primary-color"))),
+                colorStop(`var`(LumoCustomProperties.PRIMARY_COLOR)),
                 colorStop(Color("#2ec4b6")),
             )
             webkitBackgroundClip(BackgroundClip.text)
@@ -315,7 +317,7 @@ val LAYOUT_SHEET: CSSStyleSheet = cssSheet {
     LAYOUT_CONTENT {
         height = 100.pct
         overflow = Auto.auto
-        set(CustomPropertyName<Length>("--vaadin-vertical-layout-padding"), 16.px)
+        set(VerticalLayoutCustomProperties.PADDING, 16.px)
     }
 
     // The cards are their own scroll viewports, and the platform's classic scrollbar would be painted

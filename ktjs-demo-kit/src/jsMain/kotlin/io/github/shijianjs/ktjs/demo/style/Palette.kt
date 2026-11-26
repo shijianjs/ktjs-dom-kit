@@ -1,7 +1,7 @@
 package io.github.shijianjs.ktjs.demo.style
 
+import io.github.shijianjs.ktjs.vaadin.lumostyles.LumoCustomProperties
 import web.cssom.Color
-import web.cssom.CustomPropertyName
 import web.cssom.`var`
 import web.cssom.rgb
 
@@ -29,23 +29,23 @@ object Palette {
     val page: Color = Color("light-dark(#e9edf2, #14181c)")
 
     /** A card's surface: the base colour, i.e. white in the light theme and the slate base in the dark one. */
-    val background: Color = `var`(CustomPropertyName<Color>("--lumo-base-color"), rgb(255, 255, 255))
+    val background: Color = `var`(LumoCustomProperties.BASE_COLOR, rgb(255, 255, 255))
 
     /** A block inside a card, one step above its surface: a nested panel, a selected row, a badge's fill. */
-    val surface: Color = `var`(CustomPropertyName<Color>("--lumo-contrast-5pct"), rgb(246, 247, 251))
+    val surface: Color = `var`(LumoCustomProperties.CONTRAST_5PCT, rgb(246, 247, 251))
 
     /** A raised block inside a card, e.g. a code fragment. */
-    val surfaceRaised: Color = `var`(CustomPropertyName<Color>("--lumo-contrast-10pct"), rgb(236, 239, 244))
+    val surfaceRaised: Color = `var`(LumoCustomProperties.CONTRAST_10PCT, rgb(236, 239, 244))
 
     /** Hairlines. */
-    val border: Color = `var`(CustomPropertyName<Color>("--lumo-contrast-20pct"), rgb(223, 228, 234))
+    val border: Color = `var`(LumoCustomProperties.CONTRAST_20PCT, rgb(223, 228, 234))
 
     /** Body text. */
-    val text: Color = `var`(CustomPropertyName<Color>("--lumo-body-text-color"), rgb(35, 39, 45))
+    val text: Color = `var`(LumoCustomProperties.BODY_TEXT_COLOR, rgb(35, 39, 45))
 
     /** Secondary text: hints, captions, breadcrumb. */
-    val muted: Color = `var`(CustomPropertyName<Color>("--lumo-secondary-text-color"), rgb(87, 98, 110))
+    val muted: Color = `var`(LumoCustomProperties.SECONDARY_TEXT_COLOR, rgb(87, 98, 110))
 
     /** Links and the active route. */
-    val accent: Color = `var`(CustomPropertyName<Color>("--lumo-primary-text-color"), rgb(0, 92, 207))
+    val accent: Color = `var`(LumoCustomProperties.PRIMARY_TEXT_COLOR, rgb(0, 92, 207))
 }
