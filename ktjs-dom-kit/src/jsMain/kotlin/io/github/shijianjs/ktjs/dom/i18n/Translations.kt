@@ -46,15 +46,11 @@ import web.dom.document
  * creates or configures the node. Import it at the call site:
  * `import io.github.shijianjs.ktjs.dom.i18n.invoke`.
  *
- * **A table holds no state but its copy.** Which language is active is a fact about the page, not
- * about this object ([Bindings.lang]), and so is every registration: one node, one block. That makes
- * [current] a lookup rather than a stored value, so text composed by hand
- * (`"Error: " + overviewTexts.current.msg`) can never lag behind a switch. Switching is one call for
- * the whole page, and it is not handed down:
- *
- * ```kotlin
- * Translations.applyTranslation(Langs.ZH_HANS)   // every node, every component, however deep
- * ```
+ * **A table holds no state but its copy.** Which language is active is a fact about the page
+ * (`I18n.lang`), and so is every registration: one node, the blocks that write it. That makes [current]
+ * a lookup rather than a stored value, so text composed by hand (`"Error: " + overviewTexts.current.msg`)
+ * can never lag behind a switch. Switching is a site action — `LanguageState.set(lang)` — which rewrites
+ * every node on the page in one walk and hands nothing down.
  */
 class Translations<T : Any> internal constructor(private val byLanguage: Map<Lang, T>) {
     /** The languages this object has copy for, in declaration order. */
@@ -72,15 +68,15 @@ class Translations<T : Any> internal constructor(private val byLanguage: Map<Lan
      * page can hold a copy that disagrees with the active language.
      */
     val current: T
-        get() = this[Bindings.lang]
+        get() = this[I18n.lang]
 
     /**
      * Registers [node] and returns it, still typed as the concrete node.
      *
      * [block] runs **before** it is registered, with [current]: a node built now already carries the
      * copy of the language in force, so nothing on screen waits for a switch that may never come. Then
-     * it is stored — a block plus this table, nothing else — and runs again on every
-     * [applyTranslation].
+     * it is stored — a block plus this table, nothing else — and runs again whenever the page switches
+     * language (`LanguageState.set`).
      *
      * The same node may be registered more than once — a card whose title comes from one field and
      * whose `name` from another — and every block runs, in registration order.
@@ -90,10 +86,9 @@ class Translations<T : Any> internal constructor(private val byLanguage: Map<Lan
      */
     fun <E : Node> bind(node: E, block: E.(T) -> Unit): E {
         node.block(current)
-        Bindings.register(node) { target ->
-            @Suppress("UNCHECKED_CAST")
-            (block as Node.(T) -> Unit)(target, this[Bindings.lang] as T)
-        }
+        @Suppress("UNCHECKED_CAST")
+        val write = block as Node.(T) -> Unit
+        I18n.register(node) { target -> write(target, this[I18n.lang]) }
         return node
     }
 
@@ -114,22 +109,6 @@ class Translations<T : Any> internal constructor(private val byLanguage: Map<Lan
      * that wants to reach it later keeps the return value in a field.
      */
     fun createTextNode(block: Text.(T) -> Unit): Text = bind(document.createTextNode(""), block)
-
-    companion object {
-        /**
-         * Switches **the page** to [lang]: every registration, from every table, in every component,
-         * however deep it sits — and every [current] resolves to [lang] from then on.
-         *
-         * One call replaces the walk a container used to write by hand: a page iterating the children
-         * it happens to remember, a layout looping over its page cache. Registrations are a page-wide
-         * fact ([Bindings]), so the answer to "who has copy" is not a list someone maintains — it is
-         * the registry itself. `LanguageState` calls this too, so a site that owns a language menu
-         * never calls it directly.
-         */
-        fun applyTranslation(lang: Lang) {
-            Bindings.switch(lang)
-        }
-    }
 }
 
 /** Declares a translation table: `texts(Langs.EN to english, Langs.ZH_HANS to chinese)`. */

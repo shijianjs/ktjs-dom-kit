@@ -196,7 +196,8 @@ class DemoLayout : CustomElementAdapter() {
 
     private lateinit var config: LayoutConfig
 
-    private lateinit var texts: Translations<SiteTexts>
+    /** 应用交来的文案表：布局自己的字符串（导航、菜单、面包屑）都从它取。 */
+    private lateinit var siteCopy: Translations<SiteTexts>
 
     private lateinit var router: Router
 
@@ -253,7 +254,7 @@ class DemoLayout : CustomElementAdapter() {
         this.language = config.language
         this.theme = config.theme
         this.config = config
-        this.texts = config.texts
+        this.siteCopy = config.texts
 
         registerLumoIcons()
         buildLogo()
@@ -284,9 +285,11 @@ class DemoLayout : CustomElementAdapter() {
         router.navigate(route)
     }
 
-    private fun textsFor(lang: Lang): SiteTexts = texts[lang]
+    /** 当前语言的文案：以前要传 `language.current`，那本来就是本对象自己的状态，收成属性，调用点不再传参。 */
+    private val copy: SiteTexts get() = siteCopy[language.current]
 
-    private fun titleOf(entry: Entry, lang: Lang): String = textsFor(lang).pageTitles[entry.id] ?: entry.id
+    /** 页面标题：`Entry.id` 在文案里没有对应时就是 id 本身，所以新页面在译文到位前也显示得出来。 */
+    private fun titleOf(entry: Entry): String = copy.pageTitles[entry.id] ?: entry.id
 
     /** The mark sits immediately left of the name inside the home link, so it reads as one lock-up. */
     private fun buildLogo() {
@@ -303,7 +306,6 @@ class DemoLayout : CustomElementAdapter() {
     }
 
     private fun buildGroups() {
-        val current = textsFor(language.current)
         menu.groups.forEach { group ->
             val entries = menu.entriesOf(group)
 
@@ -321,7 +323,7 @@ class DemoLayout : CustomElementAdapter() {
             // stays one click away, the same as the old always-visible group heading.
             val groupItem = VaadinTagName.sideNavItem { expanded = true }
             val groupLabel = HtmlTagName.span()
-            groupLabel.textContent = current.groupTitles[group.id] ?: group.id
+            groupLabel.textContent = copy.groupTitles[group.id] ?: group.id
             group.icon?.let { groupItem.append(navIcon(it)) }
             groupItem.append(groupLabel)
 
@@ -349,7 +351,7 @@ class DemoLayout : CustomElementAdapter() {
      */
     private fun pageRow(entry: Entry, nested: Boolean, icon: String? = null): SideNavItemElement {
         val item = VaadinTagName.sideNavItem()
-        val label = HtmlTagName.span { textContent = titleOf(entry, language.current) }
+        val label = HtmlTagName.span { textContent = titleOf(entry) }
         (icon ?: entry.icon.takeIf { !nested })?.let { item.append(navIcon(it)) }
         item.append(label)
         item.dataset["route"] = entry.id
@@ -472,58 +474,55 @@ class DemoLayout : CustomElementAdapter() {
     }
 
     private fun rebuildDocsMenu() {
-        val current = textsFor(language.current)
         val entries = mutableListOf<SubMenuItem>()
 
         config.docsUrl?.let { url ->
-            entries += menuEntry("docs:site", "lucide:book", current.siteDocsLabel) { openLink(url) }
+            entries += menuEntry("docs:site", "lucide:book", copy.siteDocsLabel) { openLink(url) }
         }
         config.apiUrl?.let { url ->
-            entries += menuEntry("docs:api", "lucide:file-code", current.apiLabel) { openLink(url) }
+            entries += menuEntry("docs:api", "lucide:file-code", copy.apiLabel) { openLink(url) }
         }
         config.sourceUrl?.let { url ->
-            entries += menuEntry("docs:source", "lucide:github", current.sourceLabel) { openLink(url) }
+            entries += menuEntry("docs:source", "lucide:github", copy.sourceLabel) { openLink(url) }
         }
 
         docsMenu.toggleAttribute("hidden", entries.isEmpty())
         if (entries.isEmpty()) return
 
         docsMenu.items = arrayOf(
-            menuButton("docs", "lucide:book-open", current.docsLabel, entries.toTypedArray()),
+            menuButton("docs", "lucide:book-open", copy.docsLabel, entries.toTypedArray()),
         )
     }
 
     private fun rebuildLanguageMenu() {
-        val current = textsFor(language.current)
         val entries = language.languages.map { lang ->
-            menuEntry("lang:${lang.code}", "lucide:languages", textsFor(lang).langLabel, lang == language.current) {
+            menuEntry("lang:${lang.code}", "lucide:languages", siteCopy[lang].langLabel, lang == language.current) {
                 language.set(lang)
             }
         }.toTypedArray()
         languageMenu.items = arrayOf(
-            menuButton("lang", "lucide:languages", current.languageLabel, entries),
+            menuButton("lang", "lucide:languages", copy.languageLabel, entries),
         )
     }
 
     private fun rebuildThemeMenu() {
-        val current = textsFor(language.current)
         val topIcon = when (theme.mode) {
             PageTheme.LIGHT -> "lucide:sun"
             PageTheme.DARK -> "lucide:moon"
             PageTheme.SYSTEM -> "lucide:monitor"
         }
         val entries = arrayOf(
-            menuEntry("theme:light", "lucide:sun", current.lightLabel, theme.mode == PageTheme.LIGHT) {
+            menuEntry("theme:light", "lucide:sun", copy.lightLabel, theme.mode == PageTheme.LIGHT) {
                 applyTheme(PageTheme.LIGHT)
             },
-            menuEntry("theme:dark", "lucide:moon", current.darkLabel, theme.mode == PageTheme.DARK) {
+            menuEntry("theme:dark", "lucide:moon", copy.darkLabel, theme.mode == PageTheme.DARK) {
                 applyTheme(PageTheme.DARK)
             },
-            menuEntry("theme:system", "lucide:monitor", current.systemLabel, theme.mode == PageTheme.SYSTEM) {
+            menuEntry("theme:system", "lucide:monitor", copy.systemLabel, theme.mode == PageTheme.SYSTEM) {
                 applyTheme(PageTheme.SYSTEM)
             },
         )
-        themeMenu.items = arrayOf(menuButton("theme", topIcon, current.themeLabel, entries))
+        themeMenu.items = arrayOf(menuButton("theme", topIcon, copy.themeLabel, entries))
     }
 
     private fun applyTheme(mode: PageTheme) {
@@ -553,7 +552,7 @@ class DemoLayout : CustomElementAdapter() {
             navItems.forEach { (id, item) ->
                 if (id == entry.id) item.setAttribute("current", "") else item.removeAttribute("current")
             }
-            document.title = "${titleOf(entry, language.current)} · ${textsFor(language.current).siteTitle}"
+            document.title = "${titleOf(entry)} · ${copy.siteTitle}"
         }
         setBreadcrumb(entry)
 
@@ -571,24 +570,22 @@ class DemoLayout : CustomElementAdapter() {
     }
 
     private fun setBreadcrumb(entry: Entry) {
-        val current = textsFor(language.current)
-        crumbGroup.textContent = current.groupTitles[entry.group.id] ?: entry.group.id
+        crumbGroup.textContent = copy.groupTitles[entry.group.id] ?: entry.group.id
         // The group is a real destination: the first page of that group. The page itself is the
         // current item, rendered without a path so breadcrumbs marks it `aria-current="page"`.
         menu.entriesOf(entry.group).firstOrNull()?.let { crumbGroup.path = "#/${it.id}" }
-        crumbPage.textContent = titleOf(entry, language.current)
+        crumbPage.textContent = titleOf(entry)
         crumbPage.removeAttribute("path")
     }
 
     private fun applyLanguage() {
-        val current = textsFor(language.current)
-        siteTitle.textContent = current.siteTitle
+        siteTitle.textContent = copy.siteTitle
 
         menu.groups.forEach { group ->
-            groupLabels[group.id]?.textContent = current.groupTitles[group.id] ?: group.id
+            groupLabels[group.id]?.textContent = copy.groupTitles[group.id] ?: group.id
         }
         menu.entries.forEach { entry ->
-            navLabels[entry.id]?.textContent = titleOf(entry, language.current)
+            navLabels[entry.id]?.textContent = titleOf(entry)
         }
 
         // The bound nodes were rewritten inside `LanguageState.set`, before this listener ran. What is
@@ -598,9 +595,9 @@ class DemoLayout : CustomElementAdapter() {
         val entry = shownRoute?.let { menu.entry(it) }
         if (entry != null) {
             setBreadcrumb(entry)
-            document.title = "${titleOf(entry, language.current)} · ${current.siteTitle}"
+            document.title = "${titleOf(entry)} · ${copy.siteTitle}"
         } else {
-            document.title = current.siteTitle
+            document.title = copy.siteTitle
         }
     }
 

@@ -28,7 +28,7 @@ class LanguageStateTest {
     /** The language is page-wide, so it outlives this class: hand the next test a known one. */
     @AfterTest
     fun backToEnglish() {
-        Translations.applyTranslation(Langs.EN)
+        LanguageState(storageKey = "ktjs-test-lang-reset", initial = Langs.EN).init()
     }
 
     @Test

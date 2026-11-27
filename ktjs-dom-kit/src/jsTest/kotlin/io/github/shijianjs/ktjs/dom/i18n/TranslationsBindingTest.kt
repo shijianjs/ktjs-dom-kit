@@ -12,13 +12,17 @@ import web.dom.Text
 import web.html.HTMLElement
 import web.html.HTMLAnchorElement
 import web.html.HtmlTagName
+import web.storage.localStorage
 
 private val REGISTERED: ClassName = ClassName("registered")
 
+/** Where a case keeps its language choice; cleared before each one, since the browser keeps it. */
+private const val STORAGE_KEY = "ktjs-test-binding"
+
 /**
- * What a translation table promises: a binding writes the copy of the language in force, one
- * `applyTranslation` rewrites every registration on the page, and the call site names its own copy
- * rather than passing a node around.
+ * What a translation table promises: a binding writes the copy of the language in force, a site-level
+ * switch rewrites every registration on the page, and the call site names its own copy rather than
+ * passing a node around.
  *
  * The language is a page-wide fact, so every test starts from the same one — otherwise a switch here
  * would carry over into the next test, which is exactly what the browser shares.
@@ -35,10 +39,15 @@ class TranslationsBindingTest {
         Langs.ZH_HANS to Copy(greeting = "你好", note = "第二个字段"),
     )
 
-    /** One active language per page: each test starts on English. */
+    /** The site's language state: switching is a site action, in a test as anywhere else. */
+    private lateinit var site: LanguageState
+
+    /** One active language per page: each test starts on English, with no stored choice in the way. */
     @BeforeTest
     fun startInEnglish() {
-        Translations.applyTranslation(Langs.EN)
+        localStorage.removeItem(STORAGE_KEY)
+        site = LanguageState(storageKey = STORAGE_KEY, initial = Langs.EN)
+        site.init()
     }
 
     @Test
@@ -47,7 +56,7 @@ class TranslationsBindingTest {
 
         assertEquals("Hello", paragraph.textContent, "the block ran before it was registered, with `current`")
 
-        Translations.applyTranslation(Langs.ZH_HANS)
+        site.set(Langs.ZH_HANS)
         assertEquals("你好", paragraph.textContent)
         assertEquals("你好", copy.current.greeting)
     }
@@ -56,7 +65,7 @@ class TranslationsBindingTest {
     fun `a language switch rewrites the element already built`() {
         val paragraph = HtmlTagName.p { copy { textContent = it.greeting } }
 
-        Translations.applyTranslation(Langs.ZH_HANS)
+        site.set(Langs.ZH_HANS)
 
         assertEquals("你好", paragraph.textContent)
     }
@@ -69,7 +78,7 @@ class TranslationsBindingTest {
     fun `current follows the active language without being written`() {
         assertEquals("Hello", copy.current.greeting)
 
-        Translations.applyTranslation(Langs.ZH_HANS)
+        site.set(Langs.ZH_HANS)
 
         assertEquals("你好", copy.current.greeting)
     }
@@ -97,7 +106,7 @@ class TranslationsBindingTest {
             +inner
         }
 
-        Translations.applyTranslation(Langs.ZH_HANS)
+        site.set(Langs.ZH_HANS)
 
         assertEquals("外层", outerNode.firstChild?.textContent)
         assertEquals("内层", inner.textContent)
@@ -112,7 +121,7 @@ class TranslationsBindingTest {
                 classList.add(REGISTERED)
             }
         }
-        Translations.applyTranslation(Langs.EN)
+        site.set(Langs.EN)
 
         assertEquals("Hello", div.textContent)
         assertEquals("Second field", div.title, "a second property is the block's business, not the table's")
@@ -125,7 +134,7 @@ class TranslationsBindingTest {
             copy { textContent = it.greeting }
             copy { title = it.note }
         }
-        Translations.applyTranslation(Langs.ZH_HANS)
+        site.set(Langs.ZH_HANS)
 
         assertEquals("你好", div.textContent)
         assertEquals("第二个字段", div.title)
@@ -143,7 +152,7 @@ class TranslationsBindingTest {
         }
         assertEquals(1, runs, "the block ran once while being bound")
 
-        Translations.applyTranslation(Langs.ZH_HANS)
+        site.set(Langs.ZH_HANS)
         assertEquals(2, runs, "the walk runs each element once, however many blocks it has")
     }
 
@@ -153,7 +162,7 @@ class TranslationsBindingTest {
             href = "#docs"
             copy { textContent = it.greeting }
         }
-        Translations.applyTranslation(Langs.EN)
+        site.set(Langs.EN)
 
         assertEquals("A", link.tagName, "the expression keeps the concrete element type")
         assertEquals("Hello", link.textContent)
@@ -185,7 +194,7 @@ class TranslationsBindingTest {
         assertEquals("Second field", tail.data)
         assertSame(code, paragraph.childNodes.item(1), "the inline node keeps its position")
 
-        Translations.applyTranslation(Langs.ZH_HANS)
+        site.set(Langs.ZH_HANS)
 
         assertEquals("你好", lead.data)
         assertEquals("第二个字段", tail.data)

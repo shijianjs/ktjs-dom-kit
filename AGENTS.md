@@ -35,9 +35,12 @@
   `LanguageState` 与表上的 `invoke`；站点自己的文案类不在这里）。
   **这里没有 binder 那一层**：`Translations<T>` 就是节点绑定的对象，`bind` / `createTextNode` /
   `invoke` / `val current` 都在它身上（`pageTexts { textContent = it.intro }`），所以一个组件持有的东西
-  就是它自己的文案表。活动语言与登记都是页面级事实（`internal object Bindings`：`lang` +
-  `WeakMap<Node, …>` + `registered` 的 `WeakRef` 列表），表本身不存状态，
-  `current` 是每次读时查表，手拼的文案（`"Error: " + pageTexts.current.msg`）因此不可能落后于切换。
+  就是它自己的文案表。**作用域**（见 `coding-preferences` 第一节）：当前语言与登记都是页面级事实，
+  归模块级单例 `internal object I18n`（`lang` + `WeakMap<Node, Registration>` + 按顺序的
+  `WeakRef<Registration>` 列表，后者只因为 `WeakMap` 不能遍历）；一份登记是**一个 `Registration` 对象**
+  （节点 + 它的几段写法），状态与方法待在一起；写 `lang` 的只有 `LanguageState` 一处。
+  表本身不存状态，`current` 是每次读时查表，手拼的文案（`"Error: " + pageTexts.current.msg`）因此
+  不可能落后于切换。
   它用 `api(project(":ktjs-wrapper-kit"))` 把 wrapper 那一半也交给页面代码，所以对外 API 仍是完整的一份。
   `dom.loadjs` 的 `invoke` 两个形式都是 `suspend`（单路径，或一个路径列表并发跑完再返回），模块因此 `api` 依赖
   `kotlinx-coroutines-core`（`kotlin-browser` 只把它声明成 `implementation`，不会传给消费方）：页面写
@@ -93,16 +96,17 @@
     `Node` 是这条的地基：`Translations.bind` / `createTextNode` / `invoke` 与 `unaryPlus` 的约束都是 `Node`
     而不是 `HTMLElement`（`Text`、`DocumentFragment` 也是节点），所以一段文本、一个 `code`、又一段文本用
     同一个 `+` 就能按顺序挂进段落（`ElementsPage` 是这条的样板）。
-  - **切换只有一个入口：`LanguageState.set(lang)`（站点没有 language menu 时是 `Translations.applyTranslation`）**。
-    它先设全局语言，再走一遍全部登记：页内嵌了带自己文案的组件、布局缓存着一堆页面，都只剩这一次调用，
-    漏掉的组件不会再悄悄沿用旧语言。没有实例级切换方法——一个站点只有一种活动语言，局部语言不是需求。
+  - **切换只有一个入口：`LanguageState.set(lang)`**（它就是站点自己的语言对象：`<html lang>`、
+    持久化、监听者、以及登记的那一遍重写）。页内嵌了带自己文案的组件、布局缓存着一堆页面，都只剩
+    这一次调用，漏掉的组件不会再悄悄沿用旧语言。没有第二处可写当前语言——`internal object I18n`
+    的 `lang` 只有它改；也没有实例级切换方法（一个站点只有一种活动语言，局部语言不是需求）。
     登记随节点走：`WeakMap` 以 `Node` 作键，节点被回收登记即失效。
   - **`bind` 先跑 block、再登记**：block 用 `current` 立即执行一次，所以元素/文本节点一建出来就带当前
     语言的文案，页面上不会先出现空壳、也不必等一次「第一次 apply」。`createTextNode` 因此返回的
     `Text` 已经有 `data`，`+` 上去就是完整的一句。切换时照旧再跑一遍（不重建节点）。
   - 页面不声明任何 i18n 成员：`Page` 只有 `val node`，页面把文案绑到自己那张表上即可；标题、摘要这类
-    文案也走 `pageTexts { setTitle(it.title) }`（接收者是节点）。`DemoLayout` 里原先两处
-    `applyTranslation` 已删掉：`LanguageState` 自己会走一遍，切换之后新建的页面在绑定时就写对了。
+    文案也走 `pageTexts { setTitle(it.title) }`（接收者是节点）。切换之后新建的页面在绑定时就写对了，
+    布局不必再挨个遍历它缓存着的页面。
   - 名字别用 `shell`：开发语境里 shell 是命令行；这个类是站点布局（`DemoLayout`），配置对象是
     `LayoutConfig`，样式表是 `LAYOUT_SHEET`。同理整站导航菜单叫 `DemoMenu`，不叫 catalog。
   - 没有「元素 helper」层：建节点直接用 `TagName<T>` 的三种写法——父节点已决定就用

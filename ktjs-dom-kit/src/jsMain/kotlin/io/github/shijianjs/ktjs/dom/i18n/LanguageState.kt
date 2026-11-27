@@ -4,11 +4,14 @@ import web.dom.document
 import web.storage.localStorage
 
 /**
- * The active language of the site.
+ * The site's language, as one object: which one is active, which ones exist, and the switch.
  *
- * One instance per site, created in `main` and handed to the layout. [languages] is the site's own
- * registration list — the kit starts with [Langs.EN] and [Langs.ZH_HANS], and a site adds any other
- * `Lang(tag)` it has copy for; the language menu and the stored value are both checked against it.
+ * Scope (see `coding-preferences` section 1): this object is the **only writer** of the page's active
+ * language — `I18n.lang` is module-level because it follows the page, but nothing else sets it, so there
+ * is exactly one entry point into a switch. One instance per site, created in `main` and handed to the
+ * layout; [languages] is the site's own registration list — the kit starts with [Langs.EN] and
+ * [Langs.ZH_HANS], and a site adds any other `Lang(tag)` it has copy for; the language menu and the
+ * stored value are both checked against it.
  *
  * The state is persisted so a reload keeps the language, and `document.documentElement.lang` follows
  * it — that is what screen readers and hyphenation read.
@@ -35,12 +38,13 @@ class LanguageState(
      * Applies the stored language: `<html lang>`, the page's copy, then every listener once.
      *
      * This is the site's one switch — the layout's own labels and menus are listeners, the translation
-     * of every node that carries copy is [Translations.applyTranslation], and a component never has to
-     * be told which language is active.
+     * of every node that carries copy is [I18n.switchTo], and a component never has to be told which
+     * language is active. A site that draws no language menu still owns this object: it is what
+     * makes a language choice exist at all.
      */
     fun init() {
         applyDocumentLang()
-        Translations.applyTranslation(current)
+        I18n.switchTo(current)
         listeners.forEach { it(current) }
     }
 
@@ -50,7 +54,7 @@ class LanguageState(
         current = lang
         store(lang)
         applyDocumentLang()
-        Translations.applyTranslation(lang)
+        I18n.switchTo(lang)
         listeners.forEach { it(lang) }
     }
 
