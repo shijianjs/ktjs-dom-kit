@@ -19,7 +19,7 @@ class TranslationsTest {
 
     @Test
     fun `a registered language resolves its own copy`() {
-        val texts: Translations<Copy> = texts(
+        val texts: Translations<Copy> = Translations(
             Langs.EN to Copy("Overview"),
             Lang("ja") to Copy("概要"),
         )
@@ -28,7 +28,7 @@ class TranslationsTest {
 
     @Test
     fun `an unregistered language falls back to the first declaration`() {
-        val texts: Translations<Copy> = texts(
+        val texts: Translations<Copy> = Translations(
             Langs.EN to Copy("Overview"),
             Langs.ZH_HANS to Copy("概览"),
         )

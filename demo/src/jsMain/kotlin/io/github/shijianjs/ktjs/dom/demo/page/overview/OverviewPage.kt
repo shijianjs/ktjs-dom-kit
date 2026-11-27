@@ -5,7 +5,6 @@ import io.github.shijianjs.ktjs.dom.element.unaryPlus
 import io.github.shijianjs.ktjs.dom.i18n.Langs
 import io.github.shijianjs.ktjs.dom.i18n.Translations
 import io.github.shijianjs.ktjs.dom.i18n.invoke
-import io.github.shijianjs.ktjs.dom.i18n.texts
 import io.github.shijianjs.ktjs.demo.page.DemoPage
 import io.github.shijianjs.ktjs.demo.page.Row
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
@@ -135,7 +134,7 @@ internal class OverviewPage : DemoPage() {
             nextHeading = "建议顺序",
             nextBody = "先看元素创建，再看属性绑定、样式表，最后是自定义元素。",
         )
-        private val overviewTexts: Translations<OverviewTexts> = texts(
+        private val overviewTexts: Translations<OverviewTexts> = Translations(
             Langs.EN to overviewEnglish,
             Langs.ZH_HANS to overviewChinese,
         )

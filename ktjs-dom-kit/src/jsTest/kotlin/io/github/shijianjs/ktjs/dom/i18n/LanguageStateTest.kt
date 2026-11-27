@@ -20,7 +20,7 @@ class LanguageStateTest {
 
     private class Copy(val greeting: String)
 
-    private val copy: Translations<Copy> = texts(
+    private val copy: Translations<Copy> = Translations(
         Langs.EN to Copy("Hello"),
         Langs.ZH_HANS to Copy("你好"),
     )

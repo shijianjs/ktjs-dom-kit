@@ -7,7 +7,6 @@ import io.github.shijianjs.ktjs.dom.attribute.literalAttribute
 import io.github.shijianjs.ktjs.dom.i18n.Langs
 import io.github.shijianjs.ktjs.dom.i18n.Translations
 import io.github.shijianjs.ktjs.dom.i18n.invoke
-import io.github.shijianjs.ktjs.dom.i18n.texts
 import io.github.shijianjs.ktjs.demo.page.DemoPage
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.demo.page.Readout
@@ -274,7 +273,7 @@ internal class AttributePage : DemoPage() {
             typedNote = "aria-label 缺失读作 null，而 \"\" 仍然是 \"\"；密度词表来自一张表，表外取值根本编译不过；" +
                 "observe 对点击和任何裸 setAttribute 一视同仁。",
         )
-        private val attributeTexts: Translations<AttributeTexts> = texts(
+        private val attributeTexts: Translations<AttributeTexts> = Translations(
             Langs.EN to attributeEnglish,
             Langs.ZH_HANS to attributeChinese,
         )

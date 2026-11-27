@@ -9,7 +9,6 @@ import io.github.shijianjs.ktjs.demo.page.ExampleBox
 import io.github.shijianjs.ktjs.demo.page.Row
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
 import io.github.shijianjs.ktjs.demo.page.ink
-import io.github.shijianjs.ktjs.dom.i18n.texts
 import io.github.shijianjs.ktjs.dom.demo.page.DemoCustomElements
 import io.github.shijianjs.ktjs.vaadin.VaadinTagName
 import web.dom.clickEvent
@@ -137,7 +136,7 @@ internal class WebComponentPage : DemoPage() {
             registryNote = "读这个列表会初始化每个元素的 reference，而 reference 在自己的 init 里定义标签：" +
                 "一行就定义了模块里的全部标签，包括这个站点还没访问过的页面。",
         )
-        private val webComponentTexts: Translations<WebComponentTexts> = texts(
+        private val webComponentTexts: Translations<WebComponentTexts> = Translations(
             Langs.EN to webComponentEnglish,
             Langs.ZH_HANS to webComponentChinese,
         )

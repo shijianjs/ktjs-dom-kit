@@ -25,7 +25,7 @@ class LayoutConfig(
     val language: LanguageState,
     /** Light / dark / follow-the-browser state; the layout owns the menu, this object owns the value. */
     val theme: Theme,
-    /** One translation table per language, declared with `texts(...)`. */
+    /** One translation table per language, declared with `Translations(...)`. */
     val texts: Translations<SiteTexts>,
     /** Shown next to the title in the navbar, e.g. `Kotlin/JS 2.4.21`; empty hides the line. */
     val siteVersion: String = "",

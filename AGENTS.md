@@ -31,7 +31,7 @@
   `Document.installSheets` / `stylesheetHref`；语法糖全在 `dom.css.dsl`：伪类、at-rule、渐变、
   `@supports`、以及拼选择器的 `Selector` 引擎）、
   `dom.loadjs`、`dom.element`、`dom.webcomponent`（`attr` 委托是它的子包：只给自定义元素作者用，对外的
-  公开面基本就是 `attr`）、`dom.i18n`（**通用**的一半：`Lang`/`Langs`、`Translations` + `texts(...)` 建表、
+  公开面基本就是 `attr`）、`dom.i18n`（**通用**的一半：`Lang`/`Langs`、`Translations` 用自己的构造器建表、
   `LanguageState` 与表上的 `invoke`；站点自己的文案类不在这里）。
   **这里没有 binder 那一层**：`Translations<T>` 就是节点绑定的对象，`bind` / `createTextNode` /
   `invoke` / `val current` 都在它身上（`pageTexts { textContent = it.intro }`），所以一个组件持有的东西
@@ -83,7 +83,7 @@
     在 `ktjs-dom-kit` 的 `io.github.shijianjs.ktjs.dom.i18n`，见下条）、`nav/`（`DemoMenu` 的
     `Page`/`Group`/`Entry` 与 `Router`）、`page/`（`DemoPage`、`PageSheet`、`PageClasses`、示例外壳元素）、
     `layout/`（`DemoLayout`、`LayoutSheet`、`LayoutClasses`）。
-  - i18n 分两层：**通用**的 `dom.i18n`（`Lang`/`Langs`、`Translations` + `texts(...)` 建表、
+  - i18n 分两层：**通用**的 `dom.i18n`（`Lang`/`Langs`、`Translations` 用自己的构造器建表、
     `LanguageState` 持久化与 `<html lang>`、表上的 `bind`/`createTextNode`/`invoke`）在 `ktjs-dom-kit`，
     **本站文案**（`SiteTexts` 与各页 text class）留在 demo 侧。绑定形态是
     `HtmlTagName.p { pageTexts { textContent = it.intro } }`：元素来自外层块的接收者，设置逻辑

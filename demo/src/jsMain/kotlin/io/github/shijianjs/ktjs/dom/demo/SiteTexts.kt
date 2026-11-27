@@ -3,7 +3,6 @@ package io.github.shijianjs.ktjs.dom.demo
 import io.github.shijianjs.ktjs.dom.i18n.Langs
 import io.github.shijianjs.ktjs.demo.i18n.SiteTexts
 import io.github.shijianjs.ktjs.dom.i18n.Translations
-import io.github.shijianjs.ktjs.dom.i18n.texts
 
 /**
  * Every string the layout and the navigation show, in English.
@@ -64,7 +63,7 @@ private val chineseSite: SiteTexts = SiteTexts(
 )
 
 /** The layout's strings, one entry per registered language. */
-val siteTexts: Translations<SiteTexts> = texts(
+val siteTexts: Translations<SiteTexts> = Translations(
     Langs.EN to englishSite,
     Langs.ZH_HANS to chineseSite,
 )

@@ -9,7 +9,6 @@ import io.github.shijianjs.ktjs.demo.page.ExampleBox
 import io.github.shijianjs.ktjs.demo.page.Row
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
 import io.github.shijianjs.ktjs.demo.page.ink
-import io.github.shijianjs.ktjs.dom.i18n.texts
 import web.html.HtmlTagName
 
 /**
@@ -106,7 +105,7 @@ internal class StylingPage : DemoPage() {
             chipPlain = "普通",
             chipSelected = "选中",
         )
-        private val stylingTexts: Translations<StylingTexts> = texts(
+        private val stylingTexts: Translations<StylingTexts> = Translations(
             Langs.EN to stylingEnglish,
             Langs.ZH_HANS to stylingChinese,
         )

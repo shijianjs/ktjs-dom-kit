@@ -11,7 +11,6 @@ import io.github.shijianjs.ktjs.demo.page.ExampleBox
 import io.github.shijianjs.ktjs.demo.page.Row
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
 import io.github.shijianjs.ktjs.demo.page.ink
-import io.github.shijianjs.ktjs.dom.i18n.texts
 import io.github.shijianjs.ktjs.vaadin.VaadinTagName
 import io.github.shijianjs.ktjs.vaadin.themablemixin.addTheme
 import io.github.shijianjs.ktjs.vaadin.button.ButtonVariants
@@ -173,7 +172,7 @@ internal class ElementsPage : DemoPage() {
             subtreeCode = "+HtmlTagName.li { textContent = line }",
             subtreeNote = "下面这棵树就是一个表达式：article、标题、段落、列表，列表的每一项同样用这个运算符建。",
         )
-        private val elementsTexts: Translations<ElementsTexts> = texts(
+        private val elementsTexts: Translations<ElementsTexts> = Translations(
             Langs.EN to elementsEnglish,
             Langs.ZH_HANS to elementsChinese,
         )

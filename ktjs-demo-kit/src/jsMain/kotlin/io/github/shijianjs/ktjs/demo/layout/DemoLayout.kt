@@ -245,9 +245,9 @@ class DemoLayout : CustomElementAdapter() {
      *
      * The single argument is a [LayoutConfig], so this method stays one line no matter how many knobs
      * the layout grows. `texts` inside it is the application's translation table: one [SiteTexts] per
-     * language, declared with `texts(Langs.EN to …, Langs.ZH_HANS to …)`. The layout carries no copy of
-     * its own and lists the language menu from [LanguageState.languages], so registering a language is
-     * entirely the application's call.
+     * language, declared with `Translations(Langs.EN to …, Langs.ZH_HANS to …)`. The layout carries no
+     * copy of its own and lists the language menu from [LanguageState.languages], so registering a
+     * language is entirely the application's call.
      */
     fun mount(config: LayoutConfig) {
         this.menu = config.menu

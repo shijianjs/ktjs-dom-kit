@@ -11,7 +11,7 @@ plugins {
  * `CustomElementAdapter` is the base for custom elements written in Kotlin; `attachShadowRoot` /
  * `attachStyledShadow` attach a shadow root (the latter adopting constructed `CSSStyleSheet`s),
  * `HTMLElement.inlineStyle` is the typed view used to style a node in place, and `dom.i18n` is the
- * generic half of a translated site (`Lang`, `Translations`, `LanguageState`, `texts(…)`).
+ * generic half of a translated site (`Lang`, `Translations`, `LanguageState`).
  *
  * It wraps no npm package, so the version is its own semantic one instead of the
  * `{npm version}-kt.{revision}` scheme the npm-backed libraries in this repository follow.

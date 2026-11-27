@@ -65,7 +65,7 @@ flowchart TB
 ### 语言与站点标记
 
 - 语言是 BCP 47 标签本身，不是 `enum`：`Lang("ja")` 就注册一门语言，`LanguageState(languages = …)`
-  决定站点提供哪几门，每个文本类用 `texts(Langs.EN to …, Langs.ZH_HANS to …)` 声明自己的译文。
+  决定站点提供哪几门，每个文本类用 `Translations(Langs.EN to …, Langs.ZH_HANS to …)` 声明自己的译文。
   没有条目的语言回落到第一个声明的语言，所以新注册的语言在译文补齐前就能出现在菜单里；
   声明顺序就是菜单顺序。
 - 站点标记是 `<img>`：`LayoutConfig.logoSrc` 指向 README 与文档站用的同一份 logo。演示的构建

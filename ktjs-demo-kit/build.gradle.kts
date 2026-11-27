@@ -7,7 +7,7 @@ plugins {
  * Reusable building blocks for a demo site: an application shell, a page catalog, a hash router, the
  * site's own copy, the page contract and the example shell elements a page is built from.
  *
- * The generic translation model (`Lang`, `Translations`, `LanguageState`, `texts(…)`) is not here:
+ * The generic translation model (`Lang`, `Translations`, `LanguageState`) is not here:
  * it is in `ktjs-dom-kit`'s `dom.i18n`, so a site that is not this demo can use it too.
  *
  * It is not a wrapper — it has no upstream npm package to follow — so it keeps its own semantic

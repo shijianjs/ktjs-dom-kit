@@ -34,7 +34,7 @@ class TranslationsBindingTest {
 
     private class Copy(val greeting: String, val note: String)
 
-    private val copy: Translations<Copy> = texts(
+    private val copy: Translations<Copy> = Translations(
         Langs.EN to Copy(greeting = "Hello", note = "Second field"),
         Langs.ZH_HANS to Copy(greeting = "你好", note = "第二个字段"),
     )
@@ -89,11 +89,11 @@ class TranslationsBindingTest {
      */
     @Test
     fun `one call switches every table, nesting included`() {
-        val outer: Translations<Copy> = texts(
+        val outer: Translations<Copy> = Translations(
             Langs.EN to Copy("outer", "-"),
             Langs.ZH_HANS to Copy("外层", "-"),
         )
-        val nested: Translations<Copy> = texts(
+        val nested: Translations<Copy> = Translations(
             Langs.EN to Copy("nested", "-"),
             Langs.ZH_HANS to Copy("内层", "-"),
         )

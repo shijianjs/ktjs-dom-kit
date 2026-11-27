@@ -38,7 +38,7 @@ flowchart TB
 | --- | --- |
 | `…ktjs.demo.layout` | [`DemoLayout`](./pages.md) and `LayoutConfig` — the site frame and its one config object; `LAYOUT_SHEET`, the class names the frame and its sheet agree on |
 | `…ktjs.demo.nav` | `DemoMenu`, `Group`, `Entry`, `Page` and the hash `Router` behind them |
-| `…ktjs.demo.i18n` | the site's own copy: `SiteTexts` (the frame and navigation's strings). The model behind it — `Lang`, `LanguageState`, `Translations<T>` / `texts(…)` — lives in `ktjs-dom-kit`'s `…ktjs.dom.i18n` |
+| `…ktjs.demo.i18n` | the site's own copy: `SiteTexts` (the frame and navigation's strings). The model behind it — `Lang`, `LanguageState`, `Translations<T>` — lives in `ktjs-dom-kit`'s `…ktjs.dom.i18n` |
 | `…ktjs.demo.page` | [`DemoPage`](./pages.md), `SectionBlock`, `PageSheet` / `PageClasses`, and the example shell elements a page puts its demos in: `ExampleBox`, `Row`, `Col`, `Readout` |
 | `…ktjs.demo.style` | `Theme` / `ThemeMode` (light / dark / follow-the-browser), `Palette` (the Lumo custom properties the site paints with) and `RESET`, the shared reset sheet |
 
@@ -125,7 +125,7 @@ The kit ships two languages and treats a language as **data**, not an enum branc
 ```kotlin
 val language = LanguageState(languages = listOf(Langs.EN, Langs.ZH_HANS, Lang("ja")))
 
-private val siteTexts = texts(
+private val siteTexts = Translations(
     Langs.EN to SiteTexts(siteTitle = "ktjs-dom-kit", …),
     Langs.ZH_HANS to SiteTexts(siteTitle = "ktjs-dom-kit", …),
     Lang("ja") to SiteTexts(siteTitle = "ktjs-dom-kit", …),   // registered by the application

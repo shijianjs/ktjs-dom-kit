@@ -87,7 +87,7 @@ the table is what the nodes bind to, and the switch reaches it without any per-c
 no per-component object in between — the copy is the only thing a page hands its nodes:
 
 ```kotlin
-private val overviewTexts: Translations<OverviewTexts> = texts(
+private val overviewTexts: Translations<OverviewTexts> = Translations(
     Langs.EN to overviewEnglish,
     Langs.ZH_HANS to overviewChinese,
 )

@@ -11,11 +11,15 @@ import web.dom.document
  * it for a language — no `if (lang == …)` chain, no index into a list, no per-class function.
  *
  * ```kotlin
- * private val overviewTexts: Translations<OverviewTexts> = texts(
+ * private val overviewTexts: Translations<OverviewTexts> = Translations(
  *     Langs.EN to overviewEnglish,
  *     Langs.ZH_HANS to overviewChinese,
  * )
  * ```
+ *
+ * **A table is declared by its own constructor**: `Translations(Langs.EN to …, Langs.ZH_HANS to …)`.
+ * There is no factory function under a second name for the same thing — a table enters the page in one
+ * spelling, and a site with no copy for a language simply leaves that entry out.
  *
  * A language that has no entry falls back to the **first** declared one, so a newly registered
  * language (`Lang("ja")`) shows something sensible before its own copy lands, and the language menu
@@ -52,7 +56,14 @@ import web.dom.document
  * can never lag behind a switch. Switching is a site action — `LanguageState.set(lang)` — which rewrites
  * every node on the page in one walk and hands nothing down.
  */
-class Translations<T : Any> internal constructor(private val byLanguage: Map<Lang, T>) {
+class Translations<T : Any>(vararg entries: Pair<Lang, T>) {
+
+    init {
+        require(entries.isNotEmpty()) { "Translations(...) needs at least one language" }
+    }
+
+    private val byLanguage: Map<Lang, T> = linkedMapOf(*entries)
+
     /** The languages this object has copy for, in declaration order. */
     val languages: List<Lang> = byLanguage.keys.toList()
 
@@ -109,12 +120,6 @@ class Translations<T : Any> internal constructor(private val byLanguage: Map<Lan
      * that wants to reach it later keeps the return value in a field.
      */
     fun createTextNode(block: Text.(T) -> Unit): Text = bind(document.createTextNode(""), block)
-}
-
-/** Declares a translation table: `texts(Langs.EN to english, Langs.ZH_HANS to chinese)`. */
-fun <T : Any> texts(vararg entries: Pair<Lang, T>): Translations<T> {
-    require(entries.isNotEmpty()) { "texts(...) needs at least one language" }
-    return Translations(linkedMapOf(*entries))
 }
 
 /**

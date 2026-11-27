@@ -80,7 +80,7 @@ page.body.append(section.root)
 的那个对象，切换语言也不需要逐组件调用 —— 中间没有「每组件一个」的实体，页面交给节点的只有文案本身：
 
 ```kotlin
-private val overviewTexts: Translations<OverviewTexts> = texts(
+private val overviewTexts: Translations<OverviewTexts> = Translations(
     Langs.EN to overviewEnglish,
     Langs.ZH_HANS to overviewChinese,
 )
