@@ -10,6 +10,76 @@ import io.github.shijianjs.ktjs.dom.attribute.types.TokenCodec
 import web.html.HTMLElement
 
 /**
+ * Where an [Attribute] keeps its value.
+ *
+ * Two storages exist because the DOM has two standard paths for the same text: the attribute map
+ * (`getAttribute` / `setAttribute`) and `dataset`, which is the dedicated index for `data-*` names and
+ * spells them in camelCase (`data-pswp-width` ↔ `dataset["pswpWidth"]`). Reading a `data-*` name
+ * through the attribute map works, but then the dashed spelling has to be retyped at every call site.
+ */
+interface AttributeStorage {
+    fun read(element: HTMLElement, name: String): String?
+
+    fun write(element: HTMLElement, name: String, value: String)
+
+    fun erase(element: HTMLElement, name: String)
+
+    fun contains(element: HTMLElement, name: String): Boolean
+
+    /** The name this attribute has in the markup — what a mutation observer watches. */
+    fun markupName(name: String): String = name
+}
+
+/** The attribute map, where [AttributeStorage] names are the names in the markup. */
+object AttributeNames : AttributeStorage {
+    override fun read(element: HTMLElement, name: String): String? = element.getAttribute(name)
+
+    override fun write(element: HTMLElement, name: String, value: String) {
+        element.setAttribute(name, value)
+    }
+
+    override fun erase(element: HTMLElement, name: String) {
+        element.removeAttribute(name)
+    }
+
+    override fun contains(element: HTMLElement, name: String): Boolean = element.hasAttribute(name)
+}
+
+/**
+ * `dataset`, for `data-*` names.
+ *
+ * Handed a dashed `data-*` name it converts to the camelCase key dataset uses; handed a bare key it
+ * uses it as-is. `data-*` names are the same attribute either way, which is also why [Attribute.observe]
+ * still watches the attribute `data-…` in the markup.
+ */
+object DatasetKeys : AttributeStorage {
+    override fun read(element: HTMLElement, name: String): String? = element.dataset[key(name)]
+
+    override fun write(element: HTMLElement, name: String, value: String) {
+        element.dataset[key(name)] = value
+    }
+
+    override fun erase(element: HTMLElement, name: String) {
+        // `dataset` is a live view of the `data-*` attributes, so removing the attribute removes the
+        // key; there is no `delete` on `DOMStringMap` to reach for.
+        element.removeAttribute(markupName(name))
+    }
+
+    override fun contains(element: HTMLElement, name: String): Boolean = element.hasAttribute(markupName(name))
+
+    /** `data-pswp-width` → `pswpWidth`; `pswpWidth` stays `pswpWidth`. */
+    fun key(name: String): String {
+        val bare = name.removePrefix("data-")
+        if (!bare.contains('-')) return bare
+        return bare.split('-').filter { it.isNotEmpty() }
+            .mapIndexed { index, part -> if (index == 0) part else part.replaceFirstChar { it.uppercase() } }
+            .joinToString("")
+    }
+
+    override fun markupName(name: String): String = if (name.startsWith("data-")) name else "data-$name"
+}
+
+/**
  * One attribute **of one element**: a name, the [AttributeCodec] that turns its text into a value,
  * and the element it belongs to.
  *
@@ -27,10 +97,10 @@ import web.html.HTMLElement
  * button.labelText.clear()                // attribute removed
  * ```
  *
- * The object is stateless: every read goes through `getAttribute` and every write through
- * `setAttribute`. There is no cached copy that can drift, so a value written by another component,
- * devtools or a raw `setAttribute` is visible on the next read; and creating one costs nothing, which
- * is why the extension property can build one per access.
+ * The object is stateless: every read goes through the storage and every write through it too. There
+ * is no cached copy that can drift, so a value written by another component, devtools or a raw
+ * `setAttribute` is visible on the next read; and creating one costs nothing, which is why the
+ * extension property can build one per access.
  *
  * What is deliberately *not* here: registration, `default` and change callbacks that belong to an
  * element's owner. Those are `attr`'s job. A wrapper gets the same reactivity from [observe] instead
@@ -43,11 +113,13 @@ class Attribute<T>(
     val name: String,
     /** Converts between the attribute text and [T]. */
     val codec: AttributeCodec<T>,
+    /** Where the text lives: the attribute map, or `dataset` for a `data-*` name. */
+    val storage: AttributeStorage = AttributeNames,
 ) {
 
     /** The current value; assigning encodes it (a `null` encoding removes the attribute). */
     var value: T
-        get() = element.getAttribute(name)?.let(codec::decode) ?: codec.absent
+        get() = storage.read(element, name)?.let(codec::decode) ?: codec.absent
         set(value) {
             write(codec.encode(value))
         }
@@ -60,13 +132,13 @@ class Attribute<T>(
      * `aria-label=""` and no `aria-label` are different states. [value] cannot express that (it
      * answers [AttributeCodec.absent]), so the distinction lives here; pair it with [setOrClear].
      */
-    val valueOrNull: T? get() = element.getAttribute(name)?.let(codec::decode)
+    val valueOrNull: T? get() = storage.read(element, name)?.let(codec::decode)
 
     /** The attribute text exactly as the browser stores it, `null` when the attribute is absent. */
-    val raw: String? get() = element.getAttribute(name)
+    val raw: String? get() = storage.read(element, name)
 
     /** Whether the element carries the attribute at all. */
-    val present: Boolean get() = element.hasAttribute(name)
+    val present: Boolean get() = storage.contains(element, name)
 
     /**
      * Sets [value], or removes the attribute when it is `null`.
@@ -96,17 +168,17 @@ class Attribute<T>(
      * (normally in the owning component's `disconnectedCallback`).
      */
     fun observe(onChange: (T) -> Unit): AttributeWatch =
-        observeRawAttribute(element, name) { raw ->
+        observeRawAttribute(element, storage.markupName(name)) { raw ->
             onChange(raw?.let(codec::decode) ?: codec.absent)
         }
 
     /** Removes the attribute. */
     fun clear() {
-        element.removeAttribute(name)
+        storage.erase(element, name)
     }
 
     private fun write(encoded: String?) {
-        if (encoded == null) element.removeAttribute(name) else element.setAttribute(name, encoded)
+        if (encoded == null) storage.erase(element, name) else storage.write(element, name, encoded)
     }
 }
 
@@ -124,6 +196,44 @@ fun HTMLElement.doubleAttribute(name: String): Attribute<Double> = Attribute(thi
 
 /** This element's attribute [name] read through an arbitrary [codec] (an enum, a timestamp, JSON …). */
 fun <T> HTMLElement.attribute(name: String, codec: AttributeCodec<T>): Attribute<T> = Attribute(this, name, codec)
+
+/**
+ * This element's `data-*` attribute [name], read and written through `dataset`.
+ *
+ * The value is the same attribute either way; the difference is the standard path. `dataset` is the
+ * DOM's own index for `data-*` and spells the key in camelCase, so
+ *
+ * ```kotlin
+ * val PhotoSwipeElement.width: Attribute<Int> get() = dataIntAttribute("pswp-width")
+ *
+ * photo.width.value = 1200        // dataset.pswpWidth = "1200"  →  data-pswp-width="1200"
+ * photo.width.value               // 1200
+ * ```
+ *
+ * keeps the dashed name in one place instead of at every `setAttribute("data-…")`. Pass the dashed
+ * name (`data-pswp-width`) or the bare suffix (`pswp-width`) — both address the same key.
+ */
+fun HTMLElement.dataAttribute(name: String): Attribute<String> =
+    Attribute(this, name, StringAttributeCodec, DatasetKeys)
+
+/** This element's `data-*` attribute [name] as an `Int`; see [dataAttribute]. */
+fun HTMLElement.dataIntAttribute(name: String): Attribute<Int> =
+    Attribute(this, name, IntAttributeCodec, DatasetKeys)
+
+/** This element's `data-*` attribute [name] as a `Double`; see [dataAttribute]. */
+fun HTMLElement.dataDoubleAttribute(name: String): Attribute<Double> =
+    Attribute(this, name, DoubleAttributeCodec, DatasetKeys)
+
+/**
+ * This element's `data-*` attribute [name] with presence semantics, like [booleanAttribute]: the key
+ * existing at all is `true`, removing it is `false`.
+ */
+fun HTMLElement.dataBooleanAttribute(name: String): Attribute<Boolean> =
+    Attribute(this, name, BooleanAttributeCodec, DatasetKeys)
+
+/** This element's `data-*` attribute [name] read through an arbitrary [codec]; see [dataAttribute]. */
+fun <T> HTMLElement.dataAttribute(name: String, codec: AttributeCodec<T>): Attribute<T> =
+    Attribute(this, name, codec, DatasetKeys)
 
 /**
  * This element's attribute [name], limited to [values] — the typed form of a literal attribute like
