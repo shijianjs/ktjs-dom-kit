@@ -1,6 +1,5 @@
 package io.github.shijianjs.ktjs.demo.page
 
-import io.github.shijianjs.ktjs.dom.i18n.Lang
 import io.github.shijianjs.ktjs.demo.nav.Page
 import io.github.shijianjs.ktjs.demo.style.RESET
 import io.github.shijianjs.ktjs.dom.css.rehostLinkedSheet
@@ -31,7 +30,7 @@ import web.html.HtmlTagName
  * its nodes and its text, and the router mounts it by tag instead of calling a function that returns
  * markup. A function returning a page is the one shape this architecture does not allow.
  */
-open class DemoPage : CustomElementAdapter(), Page {
+abstract class DemoPage : CustomElementAdapter(), Page {
     private val titleElement: HTMLHeadingElement = HtmlTagName.h1 { classList.add(PAGE_TITLE) }
 
     private val summaryElement: HTMLParagraphElement = HtmlTagName.p { classList.add(PAGE_SUMMARY) }
@@ -64,8 +63,7 @@ open class DemoPage : CustomElementAdapter(), Page {
         frame.append(titleElement, summaryElement, linksElement, body)
     }
 
-    /** A page rewrites its own copy; the frame carries none of its own. */
-    open override fun applyTranslation(lang: Lang) {}
+    /** A page rewrites its own copy through [WithI18n]; the frame carries none of its own. */
 
     fun setTitle(text: String) {
         titleElement.textContent = text

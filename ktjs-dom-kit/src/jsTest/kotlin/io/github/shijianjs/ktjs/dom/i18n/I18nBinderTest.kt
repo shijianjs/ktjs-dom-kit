@@ -7,6 +7,7 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import web.cssom.ClassName
 import web.html.HTMLAnchorElement
+import web.html.HTMLParagraphElement
 import web.html.HtmlTagName
 
 private val REGISTERED: ClassName = ClassName("registered")
@@ -104,5 +105,26 @@ class I18nBinderTest {
         assertEquals("A", link.tagName, "the expression keeps the concrete element type")
         assertEquals("Hello", link.textContent)
         assertSame(link, i18nBinder.bind(link) { title = it.note }, "bind hands the node back untouched")
+    }
+
+    private class Banner : WithI18n {
+        override val i18nBinder: I18nBinder<Copy> = I18nBinder(
+            texts(
+                Langs.EN to Copy(greeting = "Hello", note = "Second field"),
+                Langs.ZH_HANS to Copy(greeting = "你好", note = "第二个字段"),
+            ),
+        )
+
+        val label: HTMLParagraphElement = HtmlTagName.p { i18nBinder { textContent = it.greeting } }
+    }
+
+    @Test
+    fun `implementing WithI18n is enough to be switched`() {
+        val banner = Banner()
+        assertEquals("", banner.label.textContent, "nothing is written before the first switch")
+
+        banner.applyTranslation(Langs.ZH_HANS)
+
+        assertEquals("你好", banner.label.textContent, "the default walks the binder it was given")
     }
 }

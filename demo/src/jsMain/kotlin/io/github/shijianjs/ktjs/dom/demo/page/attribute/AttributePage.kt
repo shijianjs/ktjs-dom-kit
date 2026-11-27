@@ -5,7 +5,6 @@ import io.github.shijianjs.ktjs.dom.attribute.AttributeWatch
 import io.github.shijianjs.ktjs.dom.attribute.attribute
 import io.github.shijianjs.ktjs.dom.attribute.literalAttribute
 import io.github.shijianjs.ktjs.dom.i18n.I18nBinder
-import io.github.shijianjs.ktjs.dom.i18n.Lang
 import io.github.shijianjs.ktjs.dom.i18n.Langs
 import io.github.shijianjs.ktjs.dom.i18n.Translations
 import io.github.shijianjs.ktjs.dom.i18n.invoke
@@ -35,7 +34,7 @@ import js.reflect.unsafeCast
  */
 internal class AttributePage : DemoPage() {
 
-    private val i18nBinder = I18nBinder(attributeTexts)
+    override val i18nBinder: I18nBinder<AttributeTexts> = I18nBinder(attributeTexts)
 
     private val badge = StepBadge.NAME()
 
@@ -52,6 +51,10 @@ internal class AttributePage : DemoPage() {
     private var typedWatch: AttributeWatch? = null
 
     init {
+        i18nBinder {
+            setTitle(it.title)
+            setSummary(it.summary)
+        }
         val demo = SectionBlock.NAME {
             show()
             i18nBinder { setText(it.demoHeading, it.demoHint) }
@@ -104,13 +107,6 @@ internal class AttributePage : DemoPage() {
 
         body.append(demo.root, declared.root, wrapper.root, typed.root)
         showValue()
-    }
-
-    override fun applyTranslation(lang: Lang) {
-        val current = attributeTexts[lang]
-        setTitle(current.title)
-        setSummary(current.summary)
-        i18nBinder.apply(lang)
     }
 
     private fun showValue() {

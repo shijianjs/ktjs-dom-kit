@@ -1,7 +1,6 @@
 package io.github.shijianjs.ktjs.dom.demo.page.styling
 
 import io.github.shijianjs.ktjs.dom.i18n.I18nBinder
-import io.github.shijianjs.ktjs.dom.i18n.Lang
 import io.github.shijianjs.ktjs.dom.i18n.Langs
 import io.github.shijianjs.ktjs.demo.page.DemoPage
 import io.github.shijianjs.ktjs.dom.element.invoke
@@ -20,13 +19,21 @@ import web.html.HtmlTagName
  */
 internal class StylingPage : DemoPage() {
 
-    private val i18nBinder = I18nBinder(stylingTexts)
+    override val i18nBinder: I18nBinder<StylingTexts> = I18nBinder(stylingTexts)
 
-    private val hoverBox = HoverBox.NAME()
+    private val hoverBox = HoverBox.NAME {
+        i18nBinder { labelText = it.hoverLabel }
+    }
 
-    private val selectorStrip = SelectorStrip.NAME()
+    private val selectorStrip = SelectorStrip.NAME {
+        i18nBinder { setLabels(it.chipPlain, it.chipSelected) }
+    }
 
     init {
+        i18nBinder {
+            setTitle(it.title)
+            setSummary(it.summary)
+        }
         val adopted = SectionBlock.NAME {
             show()
             i18nBinder { setText(it.adoptedHeading, it.adoptedHint) }
@@ -59,15 +66,6 @@ internal class StylingPage : DemoPage() {
         )
 
         body.append(adopted.root, ladder.root, selector.root)
-    }
-
-    override fun applyTranslation(lang: Lang) {
-        val current = stylingTexts[lang]
-        setTitle(current.title)
-        setSummary(current.summary)
-        i18nBinder.apply(lang)
-        hoverBox.labelText = current.hoverLabel
-        selectorStrip.setLabels(current.chipPlain, current.chipSelected)
     }
 
     companion object : StylingPageDefaultReference() {

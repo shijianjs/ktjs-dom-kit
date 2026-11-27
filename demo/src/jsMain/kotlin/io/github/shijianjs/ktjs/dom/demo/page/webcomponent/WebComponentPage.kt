@@ -2,7 +2,6 @@ package io.github.shijianjs.ktjs.dom.demo.page.webcomponent
 
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.i18n.I18nBinder
-import io.github.shijianjs.ktjs.dom.i18n.Lang
 import io.github.shijianjs.ktjs.dom.i18n.Langs
 import io.github.shijianjs.ktjs.demo.page.DemoPage
 import io.github.shijianjs.ktjs.dom.i18n.Translations
@@ -24,15 +23,18 @@ import web.html.HtmlTagName
  */
 internal class WebComponentPage : DemoPage() {
 
-    private val i18nBinder = I18nBinder(webComponentTexts)
+    override val i18nBinder: I18nBinder<WebComponentTexts> = I18nBinder(webComponentTexts)
 
     private val instanceHost = HtmlTagName.div()
 
-    private val counters: MutableList<DemoCounter> = mutableListOf()
-
-    private var incrementLabel: String = webComponentEnglish.incrementLabel
+    /** The label a counter is born with: the copy currently in force, not the language's initial one. */
+    private val incrementLabel: String get() = i18nBinder.current.incrementLabel
 
     init {
+        i18nBinder {
+            setTitle(it.title)
+            setSummary(it.summary)
+        }
         val instances = SectionBlock.NAME {
             show()
             i18nBinder { setText(it.instancesHeading, it.instancesHint) }
@@ -74,21 +76,13 @@ internal class WebComponentPage : DemoPage() {
         body.append(instances.root, definition.root, registrySection().root)
     }
 
-    override fun applyTranslation(lang: Lang) {
-        val current = webComponentTexts[lang]
-        setTitle(current.title)
-        setSummary(current.summary)
-        i18nBinder.apply(lang)
-
-        incrementLabel = current.incrementLabel
-        counters.forEach { it.incrementLabel = incrementLabel }
-    }
-
     private fun appendCounter() {
-        val counter = DemoCounter.NAME()
-        counter.incrementLabel = incrementLabel
-        counters += counter
-        instanceHost.append(counter)
+        instanceHost.append(
+            DemoCounter.NAME {
+                i18nBinder { incrementLabel = it.incrementLabel }
+                incrementLabel = this@WebComponentPage.incrementLabel
+            },
+        )
     }
 
     /**

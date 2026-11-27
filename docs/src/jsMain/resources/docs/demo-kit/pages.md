@@ -82,23 +82,30 @@ the node, which is the same rule the whole kit follows.
 
 ## Text, and what is not translated
 
-A page owns a text class of its own (`OverviewTexts`, `AttributesTexts`, …) and declares it once:
+A page owns a text class of its own (`OverviewTexts`, `AttributesTexts`, …) and declares its binder once;
+the language switch itself comes from `WithI18n`:
 
 ```kotlin
-private val texts: Translations<AttributesTexts> = texts(
-    Langs.EN to attributesEnglish,
-    Langs.ZH_HANS to attributesChinese,
+override val i18nBinder: I18nBinder<OverviewTexts> = I18nBinder(
+    texts(
+        Langs.EN to overviewEnglish,
+        Langs.ZH_HANS to overviewChinese,
+    ),
 )
 
-override fun applyTranslation(lang: Lang) {
-    val current = texts[lang]
-    page.setTitle(current.pageTitle)
-    section.setText(current.sectionTitle, current.sectionHint)
+init {
+    i18nBinder { setTitle(it.title); setSummary(it.summary) }
+    ...
+    HtmlTagName.p { i18nBinder { textContent = it.notes } }
 }
 ```
 
-`applyTranslation` **rewrites the nodes the page holds**. It never rebuilds the tree, so a language
-switch keeps scroll position and whatever the user typed or opened. Text derived from data — a member
+Every node that carries copy registers the block that writes it, and `applyTranslation` — inherited
+from `WithI18n`, one default implementation — walks them. A page never writes `applyTranslation`
+itself; it only overrides it when it has copy no node holds.
+
+**Nothing is rebuilt.** A language switch rewrites the nodes the page holds, so scroll position and
+whatever the user typed or opened survive. Text derived from data — a member
 signature, a resource path, a code snippet — is deliberately not translated: it would be a different
 program, not a translation.
 

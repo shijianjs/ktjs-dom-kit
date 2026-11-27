@@ -3,7 +3,6 @@ package io.github.shijianjs.ktjs.dom.demo.page.overview
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.element.unaryPlus
 import io.github.shijianjs.ktjs.dom.i18n.I18nBinder
-import io.github.shijianjs.ktjs.dom.i18n.Lang
 import io.github.shijianjs.ktjs.dom.i18n.Langs
 import io.github.shijianjs.ktjs.dom.i18n.Translations
 import io.github.shijianjs.ktjs.dom.i18n.invoke
@@ -24,9 +23,13 @@ import web.html.HtmlTagName
  */
 internal class OverviewPage : DemoPage() {
 
-    private val i18nBinder = I18nBinder(overviewTexts)
+    override val i18nBinder: I18nBinder<OverviewTexts> = I18nBinder(overviewTexts)
 
     init {
+        i18nBinder {
+            setTitle(it.title)
+            setSummary(it.summary)
+        }
         addLink(
             HtmlTagName.a {
                 href = "#/elements"
@@ -86,13 +89,6 @@ internal class OverviewPage : DemoPage() {
         next.body.append(HtmlTagName.p { i18nBinder { textContent = it.nextBody } })
 
         body.append(purpose.root, coordinates.root, next.root)
-    }
-
-    override fun applyTranslation(lang: Lang) {
-        val current = overviewTexts[lang]
-        setTitle(current.title)
-        setSummary(current.summary)
-        i18nBinder.apply(lang)
     }
 
     companion object : OverviewPageDefaultReference() {

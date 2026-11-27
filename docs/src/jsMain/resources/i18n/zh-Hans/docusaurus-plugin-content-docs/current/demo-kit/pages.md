@@ -76,23 +76,29 @@ page.body.append(section.root)
 
 ## 文案，以及什么不翻译
 
-每个页面拥有自己的文本类（`OverviewTexts`、`AttributesTexts` ……），并声明一次：
+每个页面拥有自己的文本类（`OverviewTexts`、`AttributesTexts` ……），binder 只声明一次；切换语言本身
+由 `WithI18n` 提供：
 
 ```kotlin
-private val texts: Translations<AttributesTexts> = texts(
-    Langs.EN to attributesEnglish,
-    Langs.ZH_HANS to attributesChinese,
+override val i18nBinder: I18nBinder<OverviewTexts> = I18nBinder(
+    texts(
+        Langs.EN to overviewEnglish,
+        Langs.ZH_HANS to overviewChinese,
+    ),
 )
 
-override fun applyTranslation(lang: Lang) {
-    val current = texts[lang]
-    page.setTitle(current.pageTitle)
-    section.setText(current.sectionTitle, current.sectionHint)
+init {
+    i18nBinder { setTitle(it.title); setSummary(it.summary) }
+    ...
+    HtmlTagName.p { i18nBinder { textContent = it.notes } }
 }
 ```
 
-`applyTranslation` **就地改写页面持有的节点**，绝不重建树，所以切换语言时滚动位置、用户输入或展开的
-面板都留着。来自数据的文本 —— 成员签名、资源路径、代码片段 —— 有意不翻译：那是另一个程序，不是译文。
+带文案的节点各自登记「由谁来写」的 block，`applyTranslation` 是 `WithI18n` 的**唯一一份默认实现**，
+顺着这些 block 走一遍。页面自己不写 `applyTranslation`，只有存在「没有节点承载的文案」时才覆盖它。
+
+**什么都不重建**：切换语言只就地改写页面持有的节点，所以滚动位置、用户输入或展开的面板都留着。
+来自数据的文本 —— 成员签名、资源路径、代码片段 —— 有意不翻译：那是另一个程序，不是译文。
 
 ## 验收页面
 

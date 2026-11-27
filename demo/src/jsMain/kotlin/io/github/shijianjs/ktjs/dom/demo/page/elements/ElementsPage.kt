@@ -3,7 +3,6 @@ package io.github.shijianjs.ktjs.dom.demo.page.elements
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.element.unaryPlus
 import io.github.shijianjs.ktjs.dom.i18n.I18nBinder
-import io.github.shijianjs.ktjs.dom.i18n.Lang
 import io.github.shijianjs.ktjs.dom.i18n.Langs
 import io.github.shijianjs.ktjs.demo.page.DemoPage
 import web.dom.TagName
@@ -33,13 +32,17 @@ import web.html.HtmlTagName
  */
 internal class ElementsPage : DemoPage() {
 
-    private val i18nBinder = I18nBinder(elementsTexts)
+    override val i18nBinder: I18nBinder<ElementsTexts> = I18nBinder(elementsTexts)
 
     private val list: HTMLElement = HtmlTagName.ul()
 
     private var entries = 0
 
     init {
+        i18nBinder {
+            setTitle(it.title)
+            setSummary(it.summary)
+        }
         val typed = SectionBlock.NAME {
             show()
             i18nBinder { setText(it.typedHeading, it.typedHint) }
@@ -99,13 +102,6 @@ internal class ElementsPage : DemoPage() {
         )
 
         body.append(typed.root, collection.root, subtree.root)
-    }
-
-    override fun applyTranslation(lang: Lang) {
-        val current = elementsTexts[lang]
-        setTitle(current.title)
-        setSummary(current.summary)
-        i18nBinder.apply(lang)
     }
 
     private fun appendEntry() {

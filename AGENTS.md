@@ -32,7 +32,9 @@
   `@supports`、以及拼选择器的 `Selector` 引擎）、
   `dom.loadjs`、`dom.element`、`dom.webcomponent`（`attr` 委托是它的子包：只给自定义元素作者用，对外的
   公开面基本就是 `attr`）、`dom.i18n`（**通用**的一半：`Lang`/`Langs`、`Translations` + `texts(...)` 建表、
-  `LanguageState`、`I18nBinder` 与它的 `invoke`；站点自己的文案类不在这里）。
+  `LanguageState`、`I18nBinder` 与它的 `invoke`；站点自己的文案类不在这里）。`WithI18n` 是它们唯一的
+  组合点：组件只声明 `i18nBinder`（`I18nBinder<*>` 星投影，非泛型父类型也能要求它，实现方仍用
+  `I18nBinder<Copy>` 保留类型），`applyTranslation` 的默认实现就地走一遍，页面不再自己写。
   它用 `api(project(":ktjs-wrapper-kit"))` 把 wrapper 那一半也交给页面代码，所以对外 API 仍是完整的一份。
   `dom.loadjs` 的 `invoke` 两个形式都是 `suspend`（单路径，或一个路径列表并发跑完再返回），模块因此 `api` 依赖
   `kotlinx-coroutines-core`（`kotlin-browser` 只把它声明成 `implementation`，不会传给消费方）：页面写
@@ -75,10 +77,13 @@
     `Page`/`Group`/`Entry` 与 `Router`）、`page/`（`DemoPage`、`PageSheet`、`PageClasses`、示例外壳元素）、
     `layout/`（`DemoLayout`、`LayoutSheet`、`LayoutClasses`）。
   - i18n 分两层：**通用**的 `dom.i18n`（`Lang`/`Langs`、`Translations` + `texts(...)` 建表、
-    `LanguageState` 持久化与 `<html lang>`、`I18nBinder` + `invoke`）在 `ktjs-dom-kit`，
+    `LanguageState` 持久化与 `<html lang>`、`I18nBinder` + `invoke`、`WithI18n`）在 `ktjs-dom-kit`，
     **本站文案**（`SiteTexts` 与各页 text class）留在 demo 侧。绑定形态是
     `HtmlTagName.p { i18nBinder { textContent = it.intro } }`：元素来自外层块的接收者，设置逻辑
     全写在 block 里，`I18nBinder` 不替任何调用点决定「写什么」。
+  - 页面只声明 `override val i18nBinder: I18nBinder<XxxTexts>`，`applyTranslation` 由 `WithI18n`
+    的默认实现提供（`Page : WithI18n`，`DemoPage` 因此是 `abstract class`）；标题、摘要这类没被节点
+    承载的文案也走 `i18nBinder { setTitle(it.title) }`，所以这里五个页面一个 `applyTranslation` 都不写。
   - 名字别用 `shell`：开发语境里 shell 是命令行；这个类是站点布局（`DemoLayout`），配置对象是
     `LayoutConfig`，样式表是 `LAYOUT_SHEET`。同理整站导航菜单叫 `DemoMenu`，不叫 catalog。
   - 没有「元素 helper」层：建节点直接用 `TagName<T>` 的三种写法——父节点已决定就用
