@@ -3,6 +3,7 @@ package io.github.shijianjs.ktjs.dom.element
 import web.dom.document
 import web.html.HtmlTagName
 import web.html.Hidden
+import web.html.`false`
 import web.html.`true`
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -52,6 +53,29 @@ class HiddenAttributeTest {
             element.hiddenAttr.value = true
             assertNull(element.offsetParent)
             element.hiddenAttr.value = false
+            assertNotNull(element.offsetParent)
+        } finally {
+            element.remove()
+        }
+    }
+
+    /**
+     * The platform property is not a second state: `element.hidden = Hidden.true` writes the same
+     * attribute, hides the element just the same, and `hiddenAttr` reads it back.
+     */
+    @Test
+    fun thePlatformPropertyWritesTheSameAttribute() {
+        val element = HtmlTagName.div.createElement()
+        for (child in listOf(HtmlTagName.span.createElement())) element.appendChild(child)
+        document.body.appendChild(element)
+        try {
+            element.hidden = Hidden.`true`
+            assertEquals("", element.getAttribute("hidden"))
+            assertNull(element.offsetParent)
+            assertEquals(true, element.hiddenAttr.value)
+
+            element.hidden = Hidden.`false`
+            assertNull(element.getAttribute("hidden"))
             assertNotNull(element.offsetParent)
         } finally {
             element.remove()
