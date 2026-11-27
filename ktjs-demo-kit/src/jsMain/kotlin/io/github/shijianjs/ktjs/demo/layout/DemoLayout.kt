@@ -17,6 +17,7 @@ import io.github.shijianjs.ktjs.dom.i18n.Translations
 import io.github.shijianjs.ktjs.dom.i18n.code
 import io.github.shijianjs.ktjs.demo.nav.DemoMenu
 import io.github.shijianjs.ktjs.demo.nav.Entry
+import io.github.shijianjs.ktjs.demo.nav.Group
 import io.github.shijianjs.ktjs.demo.nav.Page
 import io.github.shijianjs.ktjs.demo.nav.Router
 import io.github.shijianjs.ktjs.dom.element.invoke
@@ -27,7 +28,9 @@ import io.github.shijianjs.ktjs.dom.webcomponent.attachStyledShadow
 import io.github.shijianjs.ktjs.iconify.IconifyIconElement
 import io.github.shijianjs.ktjs.iconify.createDecorativeIcon
 import io.github.shijianjs.ktjs.vaadin.applayout.AppLayoutPrimarySections
+import io.github.shijianjs.ktjs.vaadin.applayout.AppLayoutSlots
 import io.github.shijianjs.ktjs.vaadin.breadcrumbs.BreadcrumbsItemElement
+import io.github.shijianjs.ktjs.vaadin.breadcrumbs.pathAttr
 import io.github.shijianjs.ktjs.vaadin.button.ButtonVariants
 import io.github.shijianjs.ktjs.vaadin.horizontallayout.HorizontalLayoutElement
 import io.github.shijianjs.ktjs.vaadin.lumostyles.LumoCustomProperties
@@ -35,13 +38,16 @@ import io.github.shijianjs.ktjs.vaadin.lumostyles.registerLumoIcons
 import io.github.shijianjs.ktjs.vaadin.lumoutility.LumoUtility
 import io.github.shijianjs.ktjs.vaadin.menubar.HTMLElementOrString
 import io.github.shijianjs.ktjs.vaadin.menubar.MenuBarElement
+import io.github.shijianjs.ktjs.vaadin.menubar.MenuBarEvents
 import io.github.shijianjs.ktjs.vaadin.menubar.MenuBarItem
 import io.github.shijianjs.ktjs.vaadin.menubar.MenuBarItemElement
 import io.github.shijianjs.ktjs.vaadin.menubar.SubMenuItem
+import io.github.shijianjs.ktjs.vaadin.menubar.componentElement
 import io.github.shijianjs.ktjs.vaadin.sidenav.SideNavItemElement
+import io.github.shijianjs.ktjs.vaadin.sidenav.SideNavItemSlots
+import io.github.shijianjs.ktjs.vaadin.sidenav.currentAttr
 import io.github.shijianjs.ktjs.vaadin.verticallayout.VerticalLayoutElement
 import js.objects.unsafeJso
-import js.reflect.unsafeCast
 import web.aria.AriaHidden
 import web.aria.AriaRole
 import web.aria.`true`
@@ -51,13 +57,14 @@ import web.cssom.px
 import web.cssom.`var`
 import web.dom.clickEvent
 import web.dom.document
-import web.events.Event
 import web.events.EventHandler
-import web.events.EventType
 import web.events.addHandler
 import web.events.addEventListener
 import web.html.HTMLAnchorElement
 import web.html.HTMLElement
+import web.html.Hidden
+import web.html.`false`
+import web.html.`true`
 import web.html.HtmlTagName
 import web.window.WindowTarget
 import web.window._blank
@@ -76,8 +83,9 @@ import web.window.window
  * Navigation swaps the single child of the content column and keeps the built pages cached, so state
  * inside a page (typed input, selected rows, opened panels) survives a trip to another page and back.
  * The frame carries no copy of its own beyond what its own nodes are bound to, and a language switch
- * never drops the cache: [LanguageState] rewrites every bound node in one page-wide walk, and
- * [applyLanguage] only re-lays the frame's own labels and menus.
+ * never drops the cache: [LanguageState] rewrites every bound node in one page-wide walk; the frame
+ * itself only re-lays what is data rather than a node — the menus, the breadcrumb and the window
+ * title.
  *
  * Configuration is handed over in [mount] rather than through a constructor argument, because the
  * browser creates custom elements itself; the element is configured while detached, before it is
@@ -114,7 +122,7 @@ class DemoLayout : CustomElementAdapter() {
      */
     private val siteLink: HTMLAnchorElement = HtmlTagName.a {
         classList.add(LAYOUT_TITLE_LINK)
-        setAttribute("href", "#/")
+        href = "#/"
         append(siteTitle)
     }
 
@@ -133,7 +141,7 @@ class DemoLayout : CustomElementAdapter() {
     private val navbar: HorizontalLayoutElement = VaadinTagName.horizontalLayout {
         addTheme(HorizontalLayoutVariants.spacing)
         classList.add(LAYOUT_TOPBAR, LAYOUT_CARD, LumoUtility.AlignItems.CENTER, LumoUtility.JustifyContent.BETWEEN)
-        slot = "navbar"
+        slot = AppLayoutSlots.navbar
     }
 
     private val breadcrumbs = VaadinTagName.breadcrumbs()
@@ -203,10 +211,6 @@ class DemoLayout : CustomElementAdapter() {
 
     private val navItems: MutableMap<String, SideNavItemElement> = mutableMapOf()
 
-    private val navLabels: MutableMap<String, HTMLElement> = mutableMapOf()
-
-    private val groupLabels: MutableMap<String, HTMLElement> = mutableMapOf()
-
     private val pages: MutableMap<String, Page> = mutableMapOf()
 
     private var shownRoute: String? = null
@@ -223,7 +227,7 @@ class DemoLayout : CustomElementAdapter() {
     init {
         appLayout.primarySection = AppLayoutPrimarySections.navbar
 
-        sideNav.slot = "drawer"
+        sideNav.slot = AppLayoutSlots.drawer
 
         breadcrumbs.append(crumbGroup, crumbPage)
         navbarStart.append(drawerToggle, siteLink, titleVersion, breadcrumbs)
@@ -266,17 +270,21 @@ class DemoLayout : CustomElementAdapter() {
         document.body.style.margin = "0"
 
         titleVersion.textContent = config.siteVersion
-        titleVersion.toggleAttribute("hidden", config.siteVersion.isEmpty())
+        titleVersion.hidden = if (config.siteVersion.isEmpty()) Hidden.`true` else Hidden.`false`
+
+        siteCopy.bind(siteTitle) { textContent = it.siteTitle }
 
         buildGroups()
         buildActions()
 
-        language.onChange { applyLanguage() }
+        // The bound nodes rewrite themselves inside `LanguageState.set`; the menus hold item objects
+        // rather than nodes, so a switch rebuilds them.
+        language.onChange { onLanguageChanged() }
 
         val defaultRoute = menu.entries.firstOrNull()?.id ?: "overview"
         router = Router(defaultRoute) { show(it) }
         appLayout.drawerOpened = true
-        applyLanguage()
+        onLanguageChanged()
         router.start()
     }
 
@@ -285,11 +293,16 @@ class DemoLayout : CustomElementAdapter() {
         router.navigate(route)
     }
 
-    /** 当前语言的文案：以前要传 `language.current`，那本来就是本对象自己的状态，收成属性，调用点不再传参。 */
-    private val copy: SiteTexts get() = siteCopy[language.current]
+    /** 当前语言的文案：表自己按 `I18n.lang` 回答，布局不再存一份。 */
+    private val copy: SiteTexts get() = siteCopy.current
 
     /** 页面标题：`Entry.id` 在文案里没有对应时就是 id 本身，所以新页面在译文到位前也显示得出来。 */
-    private fun titleOf(entry: Entry): String = copy.pageTitles[entry.id] ?: entry.id
+    private fun titleOf(copy: SiteTexts, entry: Entry): String = copy.pageTitles[entry.id] ?: entry.id
+
+    private fun titleOf(entry: Entry): String = titleOf(copy, entry)
+
+    /** 分组标题同理：缺译文时用组的 id，抽屉与面包屑都认这一条规则。 */
+    private fun groupTitle(copy: SiteTexts, group: Group): String = copy.groupTitles[group.id] ?: group.id
 
     /** The mark sits immediately left of the name inside the home link, so it reads as one lock-up. */
     private fun buildLogo() {
@@ -323,13 +336,12 @@ class DemoLayout : CustomElementAdapter() {
             // stays one click away, the same as the old always-visible group heading.
             val groupItem = VaadinTagName.sideNavItem { expanded = true }
             val groupLabel = HtmlTagName.span()
-            groupLabel.textContent = copy.groupTitles[group.id] ?: group.id
+            siteCopy.bind(groupLabel) { textContent = groupTitle(it, group) }
             group.icon?.let { groupItem.append(navIcon(it)) }
             groupItem.append(groupLabel)
 
             entries.forEach { entry -> groupItem.append(pageRow(entry, nested = true)) }
 
-            groupLabels[group.id] = groupLabel
             sideNav.append(groupItem)
         }
     }
@@ -351,16 +363,16 @@ class DemoLayout : CustomElementAdapter() {
      */
     private fun pageRow(entry: Entry, nested: Boolean, icon: String? = null): SideNavItemElement {
         val item = VaadinTagName.sideNavItem()
-        val label = HtmlTagName.span { textContent = titleOf(entry) }
+        val label = HtmlTagName.span()
+        siteCopy.bind(label) { textContent = titleOf(it, entry) }
         (icon ?: entry.icon.takeIf { !nested })?.let { item.append(navIcon(it)) }
         item.append(label)
         item.dataset["route"] = entry.id
-        if (nested) item.slot = "children"
+        if (nested) item.slot = SideNavItemSlots.children
         item.role = AriaRole.link
         item.tabIndex = 0
         item.clickEvent.addHandler { navigate(entry.id) }
         navItems[entry.id] = item
-        navLabels[entry.id] = label
         return item
     }
 
@@ -382,7 +394,7 @@ class DemoLayout : CustomElementAdapter() {
      */
     private fun navIcon(name: String): IconifyIconElement =
         createDecorativeIcon(name) {
-            slot = "prefix"
+            slot = SideNavItemSlots.prefix
             classList.add(LAYOUT_NAV_ICON)
         }
 
@@ -456,13 +468,13 @@ class DemoLayout : CustomElementAdapter() {
 
     /**
      * Routes a selection to its entry. `item-selected` carries the very item object the menu was built
-     * with; the element that travelled into the overlay is reachable through `value.component`, and its
-     * `data-action` is what the map above is keyed by.
+     * with, typed as [MenuBarEvents.itemSelected]'s `detail`: `value` is the [MenuBarItem], and its
+     * `component` is the element that travelled into the overlay — `data-action` is what the map above
+     * is keyed by.
      */
     private fun attachSelection(menu: MenuBarElement) {
-        menu.addEventListener(EventType<Event>("item-selected"), EventHandler { event ->
-            val component = event.unsafeCast<dynamic>().detail.value.component
-            val action = (component as? HTMLElement)?.dataset?.get("action")
+        menu.addEventListener(MenuBarEvents.itemSelected, EventHandler { event ->
+            val action = event.detail.value.componentElement?.dataset?.get("action")
             action?.let { menuActions[it]?.invoke() }
         })
     }
@@ -486,7 +498,7 @@ class DemoLayout : CustomElementAdapter() {
             entries += menuEntry("docs:source", "lucide:github", copy.sourceLabel) { openLink(url) }
         }
 
-        docsMenu.toggleAttribute("hidden", entries.isEmpty())
+        docsMenu.hidden = if (entries.isEmpty()) Hidden.`true` else Hidden.`false`
         if (entries.isEmpty()) return
 
         docsMenu.items = arrayOf(
@@ -548,11 +560,10 @@ class DemoLayout : CustomElementAdapter() {
             shownRoute = entry.id
             // Vaadin paints the item carrying its `current` state attribute; hash routes are invisible
             // to the component's own URL matching (it compares `location.pathname`), so the frame sets
-            // that state on every route change and the component does the highlighting.
-            navItems.forEach { (id, item) ->
-                if (id == entry.id) item.setAttribute("current", "") else item.removeAttribute("current")
-            }
-            document.title = "${titleOf(entry)} · ${copy.siteTitle}"
+            // that state on every route change and the component does the highlighting. `current` is
+            // read-only as a property, so the typed attribute is the write path.
+            navItems.forEach { (id, item) -> item.currentAttr.value = id == entry.id }
+            updateWindowTitle(entry)
         }
         setBreadcrumb(entry)
 
@@ -570,35 +581,34 @@ class DemoLayout : CustomElementAdapter() {
     }
 
     private fun setBreadcrumb(entry: Entry) {
-        crumbGroup.textContent = copy.groupTitles[entry.group.id] ?: entry.group.id
+        crumbGroup.textContent = groupTitle(copy, entry.group)
         // The group is a real destination: the first page of that group. The page itself is the
         // current item, rendered without a path so breadcrumbs marks it `aria-current="page"`.
         menu.entriesOf(entry.group).firstOrNull()?.let { crumbGroup.path = "#/${it.id}" }
         crumbPage.textContent = titleOf(entry)
-        crumbPage.removeAttribute("path")
+        // A breadcrumb item's path is what makes it a link; the page itself is not one.
+        crumbPage.pathAttr.clear()
     }
 
-    private fun applyLanguage() {
-        siteTitle.textContent = copy.siteTitle
-
-        menu.groups.forEach { group ->
-            groupLabels[group.id]?.textContent = copy.groupTitles[group.id] ?: group.id
-        }
-        menu.entries.forEach { entry ->
-            navLabels[entry.id]?.textContent = titleOf(entry)
-        }
-
-        // The bound nodes were rewritten inside `LanguageState.set`, before this listener ran. What is
-        // left for the frame is the copy it holds itself: labels and menus, reassigned and rebuilt here.
+    /**
+     * What a language switch still has to do.
+     *
+     * The frame's own labels are bound nodes — `siteTitle`, each group row and each page row — and
+     * `LanguageState.set` rewrites them in its one page-wide walk before this listener runs. What is
+     * left is copy that lives in data rather than in a node: the menu bars hold `MenuBarItem` objects,
+     * so their buttons are rebuilt from the current copy; the breadcrumb and the window title
+     * describe the route, so they are re-rendered rather than bound.
+     */
+    private fun onLanguageChanged() {
         rebuildMenus()
-
         val entry = shownRoute?.let { menu.entry(it) }
-        if (entry != null) {
-            setBreadcrumb(entry)
-            document.title = "${titleOf(entry)} · ${copy.siteTitle}"
-        } else {
-            document.title = copy.siteTitle
-        }
+        if (entry != null) setBreadcrumb(entry)
+        updateWindowTitle(entry)
+    }
+
+    /** `page · site`, or just the site title while no route is shown yet. */
+    private fun updateWindowTitle(entry: Entry?) {
+        document.title = if (entry == null) copy.siteTitle else "${titleOf(entry)} · ${copy.siteTitle}"
     }
 
     companion object : DemoLayoutDefaultReference()
