@@ -2,6 +2,7 @@ package io.github.shijianjs.ktjs.dom.i18n
 
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.element.unaryPlus
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
@@ -16,10 +17,13 @@ import web.html.HtmlTagName
 private val REGISTERED: ClassName = ClassName("registered")
 
 /**
- * What [I18nBinder] promises: registration writes nothing by itself, `apply` runs the blocks with the
- * chosen language, and the call site never spells out the element.
+ * What [I18nBinder] promises: a binding writes the copy of the language in force, `applyTranslation`
+ * rewrites every registration on the page once, and the call site never spells out the element.
  *
- * These run in a real Chromium: [I18nBinder] holds a [js.collections.WeakMap] and [js.memory.WeakRef],
+ * The language is a page-wide fact, so every test starts from the same one — otherwise a switch here
+ * would carry over into the next test, which is exactly what the browser shares.
+ *
+ * These run in a real Chromium: the registry holds a [js.collections.WeakMap] and [js.memory.WeakRef],
  * and whether those behave as promised is the browser's answer, not a stub's.
  */
 class I18nBinderTest {
@@ -33,31 +37,48 @@ class I18nBinderTest {
         ),
     )
 
-    /**
-     * `apply` on one binder touches only the nodes that binder registered — a component switching
-     * itself must not reach into the components around it.
-     */
+    /** One active language per page: each test starts and ends on English. */
+    @BeforeTest
+    fun startInEnglish() {
+        I18nBinder.applyTranslation(Langs.EN)
+    }
+
     @Test
-    fun `apply rewrites only the nodes of its own binder`() {
-        val mine: I18nBinder<Copy> = I18nBinder(
-            texts(Langs.EN to Copy("mine", "-"), Langs.ZH_HANS to Copy("我的", "-")),
-        )
-        val other: I18nBinder<Copy> = I18nBinder(
-            texts(Langs.EN to Copy("other", "-"), Langs.ZH_HANS to Copy("别的", "-")),
-        )
-        val a = HtmlTagName.p { mine { textContent = it.greeting } }
-        val b = HtmlTagName.p { other { textContent = it.greeting } }
+    fun `a binding writes the copy of the language in force right away`() {
+        val paragraph = HtmlTagName.p { i18nBinder { textContent = it.greeting } }
 
-        mine.apply(Langs.ZH_HANS)
+        assertEquals("Hello", paragraph.textContent, "the block ran before it was registered, with `current`")
 
-        assertEquals("我的", a.textContent)
-        assertEquals("other", b.textContent, "the neighbour switches when it is asked to, not when I switch")
-        assertEquals("other", other.current.greeting, "an untouched binder keeps the copy it resolved")
+        I18nBinder.applyTranslation(Langs.ZH_HANS)
+        assertEquals("你好", paragraph.textContent)
+        assertEquals("你好", i18nBinder.current.greeting)
+    }
+
+    @Test
+    fun `a language switch rewrites the element already built`() {
+        val paragraph = HtmlTagName.p { i18nBinder { textContent = it.greeting } }
+
+        I18nBinder.applyTranslation(Langs.ZH_HANS)
+
+        assertEquals("你好", paragraph.textContent)
     }
 
     /**
-     * The reason the registrations are page-wide: one call from the container reaches every
-     * component, however deep — no loop over "the children I remember".
+     * `current` is a lookup, not a stored copy: a page composing text by hand reads the active language
+     * without registering anything, and cannot be left behind by a switch.
+     */
+    @Test
+    fun `current follows the active language without being written`() {
+        assertEquals("Hello", i18nBinder.current.greeting)
+
+        I18nBinder.applyTranslation(Langs.ZH_HANS)
+
+        assertEquals("你好", i18nBinder.current.greeting)
+    }
+
+    /**
+     * One call reaches every component, however deep — no loop over "the children I remember", and
+     * nothing handed down from the container.
      */
     @Test
     fun `one call switches every binder, nesting included`() {
@@ -80,40 +101,6 @@ class I18nBinderTest {
 
         assertEquals("外层", outerNode.firstChild?.textContent)
         assertEquals("内层", inner.textContent)
-        assertEquals("内层", nested.current.greeting, "a page-wide switch resolves every binder's copy")
-        assertEquals("外层", outer.current.greeting)
-    }
-
-    /** A component that switches itself, then a page-wide switch: the second wins for both. */
-    @Test
-    fun `a page-wide switch reaches a binder that already switched itself`() {
-        val paragraph = HtmlTagName.p { i18nBinder { textContent = it.greeting } }
-        i18nBinder.apply(Langs.EN)
-
-        I18nBinder.applyTranslation(Langs.ZH_HANS)
-
-        assertEquals("你好", paragraph.textContent)
-    }
-
-    @Test
-    fun `a binding writes the copy of the language in force right away`() {
-        val paragraph = HtmlTagName.p { i18nBinder { textContent = it.greeting } }
-
-        assertEquals("Hello", paragraph.textContent, "the block ran before it was registered, with `current`")
-
-        i18nBinder.apply(Langs.ZH_HANS)
-        assertEquals("你好", paragraph.textContent)
-        assertEquals("你好", i18nBinder.current.greeting)
-    }
-
-    @Test
-    fun `a language switch rewrites the element already built`() {
-        val paragraph = HtmlTagName.p { i18nBinder { textContent = it.greeting } }
-        i18nBinder.apply(Langs.EN)
-
-        i18nBinder.apply(Langs.ZH_HANS)
-
-        assertEquals("你好", paragraph.textContent)
     }
 
     @Test
@@ -125,7 +112,7 @@ class I18nBinderTest {
                 classList.add(REGISTERED)
             }
         }
-        i18nBinder.apply(Langs.EN)
+        I18nBinder.applyTranslation(Langs.EN)
 
         assertEquals("Hello", div.textContent)
         assertEquals("Second field", div.title, "a second property is the block's business, not the binder's")
@@ -138,7 +125,7 @@ class I18nBinderTest {
             i18nBinder { textContent = it.greeting }
             i18nBinder { title = it.note }
         }
-        i18nBinder.apply(Langs.ZH_HANS)
+        I18nBinder.applyTranslation(Langs.ZH_HANS)
 
         assertEquals("你好", div.textContent)
         assertEquals("第二个字段", div.title)
@@ -156,8 +143,8 @@ class I18nBinderTest {
         }
         assertEquals(1, runs, "the block ran once while being bound")
 
-        i18nBinder.apply(Langs.EN)
-        assertEquals(2, runs, "apply walks each element once, however many blocks it has")
+        I18nBinder.applyTranslation(Langs.ZH_HANS)
+        assertEquals(2, runs, "the walk runs each element once, however many blocks it has")
     }
 
     @Test
@@ -166,7 +153,7 @@ class I18nBinderTest {
             href = "#docs"
             i18nBinder { textContent = it.greeting }
         }
-        i18nBinder.apply(Langs.EN)
+        I18nBinder.applyTranslation(Langs.EN)
 
         assertEquals("A", link.tagName, "the expression keeps the concrete element type")
         assertEquals("Hello", link.textContent)
@@ -184,14 +171,15 @@ class I18nBinderTest {
         val label: HTMLParagraphElement = HtmlTagName.p { i18nBinder { textContent = it.greeting } }
     }
 
+    /** The interface declares the binder and nothing else; the switch never visits the component. */
     @Test
-    fun `implementing WithI18n is enough to be switched`() {
+    fun `implementing WithI18n needs nothing but the binder`() {
         val banner = Banner()
         assertEquals("Hello", banner.label.textContent, "the label carries copy from the moment it is built")
 
-        banner.applyTranslation(Langs.ZH_HANS)
+        I18nBinder.applyTranslation(Langs.ZH_HANS)
 
-        assertEquals("你好", banner.label.textContent, "the default walks the binder it was given")
+        assertEquals("你好", banner.label.textContent, "the page-wide switch reached it without a per-component call")
     }
 
     /**
@@ -219,7 +207,7 @@ class I18nBinderTest {
         assertEquals("Second field", tail.data)
         assertSame(code, paragraph.childNodes.item(1), "the inline node keeps its position")
 
-        i18nBinder.apply(Langs.ZH_HANS)
+        I18nBinder.applyTranslation(Langs.ZH_HANS)
 
         assertEquals("你好", lead.data)
         assertEquals("第二个字段", tail.data)

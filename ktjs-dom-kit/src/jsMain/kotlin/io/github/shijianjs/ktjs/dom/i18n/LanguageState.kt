@@ -13,7 +13,8 @@ import web.storage.localStorage
  * The state is persisted so a reload keeps the language, and `document.documentElement.lang` follows
  * it — that is what screen readers and hyphenation read.
  *
- * Listeners are notified in place: switching is a walk over the mounted pages, never a rebuild.
+ * Listeners are notified in place: switching rewrites the nodes that carry copy (never a rebuild),
+ * and the listeners handle whatever copy is not a node — a menu rebuilt, a canvas redrawn.
  */
 class LanguageState(
     val languages: List<Lang> = listOf(Langs.EN, Langs.ZH_HANS),
@@ -30,9 +31,16 @@ class LanguageState(
 
     private val listeners: MutableList<(Lang) -> Unit> = mutableListOf()
 
-    /** Applies the stored language to the document and notifies every listener once. */
+    /**
+     * Applies the stored language: `<html lang>`, the page's copy, then every listener once.
+     *
+     * This is the site's one switch — the layout's own labels and menus are listeners, the translation
+     * of every node that carries copy is [I18nBinder.applyTranslation], and a component never has to
+     * be told which language is active.
+     */
     fun init() {
         applyDocumentLang()
+        I18nBinder.applyTranslation(current)
         listeners.forEach { it(current) }
     }
 
@@ -42,6 +50,7 @@ class LanguageState(
         current = lang
         store(lang)
         applyDocumentLang()
+        I18nBinder.applyTranslation(lang)
         listeners.forEach { it(lang) }
     }
 

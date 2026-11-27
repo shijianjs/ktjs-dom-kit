@@ -33,11 +33,11 @@
   `dom.loadjs`、`dom.element`、`dom.webcomponent`（`attr` 委托是它的子包：只给自定义元素作者用，对外的
   公开面基本就是 `attr`）、`dom.i18n`（**通用**的一半：`Lang`/`Langs`、`Translations` + `texts(...)` 建表、
   `LanguageState`、`I18nBinder` 与它的 `invoke`；站点自己的文案类不在这里）。`WithI18n` 是它们唯一的
-  组合点：组件只声明 `i18nBinder`（`I18nBinder<*>` 星投影，非泛型父类型也能要求它，实现方仍用
-  `I18nBinder<Copy>` 保留类型），`applyTranslation` 的默认实现就地走一遍（组件自己切自己）。
-  登记本身是**页面级**的：`I18nBinder` 只持有「读哪张 `Translations`、解析出的 `current`」，
-  「哪个 `Node` 上有哪个回调」交给 `internal object Bindings`（`WeakMap<Node, …>` + 两个 `WeakRef` 列表），
-  所以容器一次 `I18nBinder.applyTranslation(lang)` 就能覆盖全部组件，**不需要**再逐组件循环。
+  组合点，而且**只要求一个 `val i18nBinder`**（`I18nBinder<*>` 星投影，非泛型父类型也能要求它，实现方
+  仍用 `I18nBinder<Copy>` 保留类型）——没有要实现的 `applyTranslation`，也就没有逐级传下去的动作。
+  **binder 除了自己的 `Translations` 不持有任何状态**：活动语言是页面级事实（`Bindings.lang`），
+  登记也是（`internal object Bindings`：`WeakMap<Node, …>` + `registered` 的 `WeakRef` 列表）。
+  `current` 是每次读时查表，所以手拼的文案（`"Error: " + i18nBinder.current.msg`）不可能落后于切换。
   它用 `api(project(":ktjs-wrapper-kit"))` 把 wrapper 那一半也交给页面代码，所以对外 API 仍是完整的一份。
   `dom.loadjs` 的 `invoke` 两个形式都是 `suspend`（单路径，或一个路径列表并发跑完再返回），模块因此 `api` 依赖
   `kotlinx-coroutines-core`（`kotlin-browser` 只把它声明成 `implementation`，不会传给消费方）：页面写
@@ -93,17 +93,17 @@
     `Node` 是这条的地基：`I18nBinder.bind` / `createTextNode` / `invoke` 与 `unaryPlus` 的约束都是 `Node`
     而不是 `HTMLElement`（`Text`、`DocumentFragment` 也是节点），所以一段文本、一个 `code`、又一段文本用
     同一个 `+` 就能按顺序挂进段落（`ElementsPage` 是这条的样板）。
-  - **谁遍历谁由 `Bindings` 负责，容器不维护「我记得的那些组件」**：`I18nBinder.apply(lang)` 只写回
-    自己注册的节点（组件自己切自己）；`I18nBinder.applyTranslation(lang)` 先把每个活着的 binder 的 `current`
-    解析一遍，再走一遍全部登记。所以页内嵌了带自己文案的组件、或者布局缓存着一堆页面，都只剩一次调用；
-    漏掉的组件不会再悄悄沿用旧语言。登记随节点走：`WeakMap` 以 `Node` 作键，节点被回收登记即失效。
+  - **切换只有一个入口：`LanguageState.set(lang)`（站点没有 language menu 时是 `I18nBinder.applyTranslation`）**。
+    它先设全局语言，再走一遍全部登记：页内嵌了带自己文案的组件、布局缓存着一堆页面，都只剩这一次调用，
+    漏掉的组件不会再悄悄沿用旧语言。没有实例级 `apply`——「组件自己切自己」在这个模型里不成立，
+    一个站点只有一种活动语言。登记随节点走：`WeakMap` 以 `Node` 作键，节点被回收登记即失效。
   - **`bind` 先跑 block、再登记**：block 用 `current` 立即执行一次，所以元素/文本节点一建出来就带当前
     语言的文案，页面上不会先出现空壳、也不必等一次「第一次 apply」。`createTextNode` 因此返回的
     `Text` 已经有 `data`，`+` 上去就是完整的一句。切换时照旧再跑一遍（不重建节点）。
-  - 页面只声明 `override val i18nBinder: I18nBinder<XxxTexts>`，`applyTranslation` 由 `WithI18n`
-    的默认实现提供（`Page : WithI18n`，`DemoPage` 因此是 `abstract class`）；标题、摘要这类没被节点
-    承载的文案也走 `i18nBinder { setTitle(it.title) }`，所以这里五个页面一个 `applyTranslation` 都不写。
-    布局侧（`DemoLayout`）两处手动遍历已换成 `I18nBinder.applyTranslation(language.current)`。
+  - 页面只声明 `override val i18nBinder: I18nBinder<XxxTexts>`（`Page : WithI18n`，`DemoPage` 因此是
+    `abstract class`）；标题、摘要这类文案也走 `i18nBinder { setTitle(it.title) }`（接收者是节点），
+    所以 `WithI18n` 没有方法可写。`DemoLayout` 里原先两处 `I18nBinder.applyTranslation` 已删掉：
+    `LanguageState` 自己会走一遍，切换之后新建的页面在绑定时就写对了。
   - 名字别用 `shell`：开发语境里 shell 是命令行；这个类是站点布局（`DemoLayout`），配置对象是
     `LayoutConfig`，样式表是 `LAYOUT_SHEET`。同理整站导航菜单叫 `DemoMenu`，不叫 catalog。
   - 没有「元素 helper」层：建节点直接用 `TagName<T>` 的三种写法——父节点已决定就用

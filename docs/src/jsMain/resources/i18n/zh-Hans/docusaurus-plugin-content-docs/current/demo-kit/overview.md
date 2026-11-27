@@ -131,9 +131,9 @@ private val siteTexts = texts(
   就是从这份列表建的，所以站点没注册的标签根本不会出现。
 - `Translations<T>` 是「一个语言一个文本对象」。缺失的语言回退到**最先声明**的那个 —— 新注册的语言在
   自己的译文到位之前也能显示合理内容。声明顺序就是菜单顺序。
-- 切换语言是**一次页面级调用** `I18nBinder.applyTranslation(lang)`，绝不重建：它写完所有带文案的节点，
-  不管嵌套多深，所以滚动位置和用户输入的东西都留着。只想切自己的组件，就在自己的 binder 上调
-  `applyTranslation(lang)`。
+- 切换语言就是 `LanguageState.set(lang)` —— 一次调用，绝不重建：登记是页面级的，语言也是，所以它把
+  所有带文案的节点写完一遍（不管嵌套多深），滚动位置和用户输入的东西都留着。切换之后才建出来的页面，
+  绑定时就写对了；没有任何东西需要逐页、逐组件往下传。
 
 ## 目录与路由
 
@@ -156,8 +156,7 @@ sequenceDiagram
   R->>C: 按路由取 Entry(id)
   alt 首次访问
     C->>P: create()
-    P->>S: 带文案的节点各自登记 block
-    C->>S: I18nBinder.applyTranslation(当前语言)
+    P->>S: 带文案的节点各自绑定 block，当场就写好
   else 之前来过
     C-->>P: 同一个实例
   end

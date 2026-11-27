@@ -83,7 +83,7 @@ the node, which is the same rule the whole kit follows.
 ## Text, and what is not translated
 
 A page owns a text class of its own (`OverviewTexts`, `AttributesTexts`, …) and declares its binder once;
-the language switch itself comes from `WithI18n`:
+`WithI18n` asks for nothing else, and the switch reaches it without any per-component call:
 
 ```kotlin
 override val i18nBinder: I18nBinder<OverviewTexts> = I18nBinder(
@@ -102,10 +102,10 @@ init {
 
 Every node that carries copy registers the block that writes it — and the block runs **once right there**,
 with the language already in force, so a node is never built empty and nothing waits for a first switch.
-The registrations are **page-wide**: the layout's single `I18nBinder.applyTranslation(lang)` rewrites them
-all, nesting included, so nobody keeps a list of "the components I remember". A page never writes
-`applyTranslation` itself; `WithI18n`'s default (the binder's own nodes only) is the hook for a component
-that switches *itself*, or for copy no node holds.
+The registrations are **page-wide**, and so is the language: `LanguageState.set(lang)` is the whole switch —
+it rewrites every registration once, nesting included — so nobody keeps a list of "the components I
+remember", and no page is visited by name. A page built after a switch is correct at binding time, which
+is why the layout has nothing to do per page.
 
 A sentence that an inline node splits is not one `textContent`: each text piece is its own node,
 created and bound in one call, so `textContent` never has to decide what to drop.

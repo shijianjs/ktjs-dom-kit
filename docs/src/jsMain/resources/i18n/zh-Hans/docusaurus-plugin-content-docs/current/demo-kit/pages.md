@@ -76,8 +76,8 @@ page.body.append(section.root)
 
 ## 文案，以及什么不翻译
 
-每个页面拥有自己的文本类（`OverviewTexts`、`AttributesTexts` ……），binder 只声明一次；切换语言本身
-由 `WithI18n` 提供：
+每个页面拥有自己的文本类（`OverviewTexts`、`AttributesTexts` ……），binder 只声明一次；`WithI18n` 不再
+要求别的东西，切换语言也不需要逐组件调用：
 
 ```kotlin
 override val i18nBinder: I18nBinder<OverviewTexts> = I18nBinder(
@@ -95,10 +95,9 @@ init {
 ```
 
 带文案的节点各自登记「由谁来写」的 block —— block 在登记的那一刻就先跑一次，用的是当前语言，
-所以节点不会先出来一个空壳、也不必等第一次切换。而登记是**页面级**的：布局那一次
-`I18nBinder.applyTranslation(lang)` 就写完所有登记，嵌套也在内，谁也不维护「我记住的那几个组件」。
-页面自己不写 `applyTranslation`；`WithI18n` 的默认实现（只写自己 binder 的节点）留给「组件自己切自己」
-或「没有节点承载的文案」。
+所以节点不会先出来一个空壳、也不必等第一次切换。登记是**页面级**的，语言也是：`LanguageState.set(lang)`
+就是全部切换动作，它把每一处登记写完一遍（嵌套也在内），所以谁也不维护「我记住的那几个组件」，
+也没有哪个页面被点名访问。切换之后才建出来的页面，绑定那一刻就是对的，因此布局什么都不必逐页做。
 
 一句话中间夹着内联节点时，就不是一个 `textContent` 了：前后两段文案各自是一个节点，建节点和登记写法
 合成一次调用，`textContent` 因此不必去猜该清掉什么。

@@ -1,11 +1,11 @@
 package io.github.shijianjs.ktjs.demo.nav
 
 /**
- * One page of a demo site.
+ * The site's navigation: pages, their groups, and the entry the router mounts.
  *
- * The page owns its own text: [applyTranslation] rewrites the nodes the page holds, it never
- * rebuilds the tree, so a language switch keeps scroll position and whatever the user typed or
- * opened. Text that is derived from data (a member signature, a resource path) is not translated.
+ * A page owns its own text: a language switch rewrites the nodes the page holds, never the tree itself,
+ * so scroll position and whatever the user typed or opened survive. Text that is derived from data (a
+ * member signature, a resource path) is not translated.
  */
 
 /**

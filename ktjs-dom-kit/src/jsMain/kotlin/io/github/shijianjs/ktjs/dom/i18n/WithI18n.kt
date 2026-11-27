@@ -1,14 +1,13 @@
 package io.github.shijianjs.ktjs.dom.i18n
 
 /**
- * A component that owns its copy: it holds the site's [i18nBinder] and rewrites itself on a language
- * switch.
+ * A component that owns its copy: it declares the [i18nBinder] its nodes are registered with.
  *
- * Declaring the binder is the implementor's whole job — nothing here registers a walk, because the
- * registrations are page-wide (see [Bindings]) and the container's single
- * `I18nBinder.applyTranslation(lang)` reaches every component's nodes, however deep. The default
- * [applyTranslation] is the other direction, for a component switching *itself*, and the hook a
- * component overrides when it has copy no node carries:
+ * That declaration is the whole interface. There is nothing to implement and nothing to pass down: the
+ * registrations are page-wide ([Bindings]) and the active language is one fact about the page, so
+ * a single `I18nBinder.applyTranslation(lang)` reaches every component's nodes, however deep. A
+ * component created after the switch is even simpler — its blocks run at binding time with the
+ * language already in force, so it never needs a second pass.
  *
  * ```kotlin
  * class OverviewPage : DemoPage() {
@@ -24,9 +23,4 @@ package io.github.shijianjs.ktjs.dom.i18n
 interface WithI18n {
     /** The binder this component registers its nodes with. */
     val i18nBinder: I18nBinder<*>
-
-    /** Rewrites every string this component owns to [lang]. */
-    fun applyTranslation(lang: Lang) {
-        i18nBinder.apply(lang)
-    }
 }

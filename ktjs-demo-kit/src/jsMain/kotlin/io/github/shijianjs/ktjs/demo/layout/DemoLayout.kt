@@ -10,7 +10,6 @@ import io.github.shijianjs.ktjs.vaadin.themablemixin.setTheme
 import io.github.shijianjs.ktjs.vaadin.horizontallayout.HorizontalLayoutVariants
 import io.github.shijianjs.ktjs.vaadin.menubar.MenuBarVariants
 import io.github.shijianjs.ktjs.vaadin.verticallayout.VerticalLayoutVariants
-import io.github.shijianjs.ktjs.dom.i18n.I18nBinder
 import io.github.shijianjs.ktjs.dom.i18n.Lang
 import io.github.shijianjs.ktjs.dom.i18n.LanguageState
 import io.github.shijianjs.ktjs.demo.i18n.SiteTexts
@@ -76,8 +75,9 @@ import web.window.window
  *
  * Navigation swaps the single child of the content column and keeps the built pages cached, so state
  * inside a page (typed input, selected rows, opened panels) survives a trip to another page and back.
- * A language switch resolves one [SiteTexts] per language and walks the mounted pages through
- * [Page.applyTranslation] — it does not drop the cache.
+ * The frame carries no copy of its own beyond what its own nodes are bound to, and a language switch
+ * never drops the cache: [LanguageState] rewrites every bound node in one page-wide walk, and
+ * [applyLanguage] only re-lays the frame's own labels and menus.
  *
  * Configuration is handed over in [mount] rather than through a constructor argument, because the
  * browser creates custom elements itself; the element is configured while detached, before it is
@@ -541,11 +541,9 @@ class DemoLayout : CustomElementAdapter() {
 
     private fun show(route: String) {
         val entry = menu.entry(route) ?: menu.entries.firstOrNull() ?: return
-        val page = pages.getOrPut(entry.id) {
-            // One page-wide switch fills the new page's copy: its nodes are in the registry the moment
-            // the page builds them, so no per-page call is needed here.
-            entry.create().also { I18nBinder.applyTranslation(language.current) }
-        }
+        // A page built now binds its nodes with the language already in force, so there is no switch
+        // to hand it: the page-wide registry has no notion of "pages I created".
+        val page = pages.getOrPut(entry.id) { entry.create() }
 
         if (shownRoute != entry.id) {
             shownRoute = entry.id
@@ -593,10 +591,9 @@ class DemoLayout : CustomElementAdapter() {
             navLabels[entry.id]?.textContent = titleOf(entry, language.current)
         }
 
+        // The bound nodes were rewritten inside `LanguageState.set`, before this listener ran. What is
+        // left for the frame is the copy it holds itself: labels and menus, reassigned and rebuilt here.
         rebuildMenus()
-        // Every page ever built, plus everything inside them, in one call — the walk used to be this
-        // line's neighbour, a loop over a cache that had to remember each page and each component.
-        I18nBinder.applyTranslation(language.current)
 
         val entry = shownRoute?.let { menu.entry(it) }
         if (entry != null) {

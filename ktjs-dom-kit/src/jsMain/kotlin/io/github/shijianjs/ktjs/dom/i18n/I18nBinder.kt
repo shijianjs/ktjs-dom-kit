@@ -33,41 +33,36 @@ import web.dom.document
  * creates or configures the node. Import the operator at the call site:
  * `import io.github.shijianjs.ktjs.dom.i18n.invoke`.
  *
- * **What this class owns, and what it does not.** A binder is the per-component part: which
- * [Translations] its blocks read ([current]) and the object a component hands around. The
- * registrations themselves are a page-wide fact — a node plus a callback — and live in [Bindings], so
- * a language switch is one call ([applyTranslation]) instead of a walk the container has to write:
+ * **A binder holds no state but its text.** Which language is active is a fact about the page, not
+ * about this object ([Bindings.lang]), and so is every registration: one node, one block. That leaves
+ * this class with exactly what a component owns — *its own translations* — and makes [current] a
+ * lookup rather than a stored value, so text composed by hand (`"Error: " + i18nBinder.current.msg`)
+ * can never lag behind a switch.
+ *
+ * Switching is therefore one call for the whole page, and it is not handed down:
  *
  * ```kotlin
  * I18nBinder.applyTranslation(Langs.ZH_HANS)   // every node, every component, however deep
  * ```
- *
- * [apply] stays for the component that switches only itself; [WithI18n] is that case expressed as
- * an interface.
  */
 class I18nBinder<T : Any>(internal val translations: Translations<T>) {
 
-    /** The copy [apply] last resolved, for text a page composes itself (`"Error: " + message`). */
-    var current: T = translations[translations.languages.first()]
-        private set
-
-    /** Set once this binder has a registration, so [Bindings] can resolve it on a page-wide switch. */
-    internal var tracked: Boolean = false
-
-    /** Resolves the copy of [lang]; called by [Bindings] before it walks this binder's nodes. */
-    internal fun switchTo(lang: Lang) {
-        current = translations[lang]
-    }
-
-    /** The resolved copy with its type argument erased — what a page-wide walk hands a stored write. */
-    internal fun copyOfCurrent(): Any = current
+    /**
+     * The copy of the language in force, for text a page composes itself (`"Error: " + message`).
+     *
+     * Computed on read: the binder stores nothing, so nothing has to be updated in it on a switch, and
+     * no page can hold a copy that disagrees with the active language.
+     */
+    val current: T
+        get() = translations[Bindings.lang]
 
     /**
      * Registers [node] and returns it, still typed as the concrete node.
      *
      * [block] runs **before** it is registered, with [current]: a node built now already carries the
      * copy of the language in force, so nothing on screen waits for a switch that may never come. Then
-     * it is stored, and runs again on every [apply] / [applyTranslation].
+     * it is stored — a block plus the [Translations] behind it, nothing else — and runs again on every
+     * [applyTranslation].
      *
      * The same node may be registered more than once — a card whose title comes from one field and
      * whose `name` from another — and every block runs, in registration order.
@@ -77,9 +72,10 @@ class I18nBinder<T : Any>(internal val translations: Translations<T>) {
      */
     fun <E : Node> bind(node: E, block: E.(T) -> Unit): E {
         node.block(current)
-        @Suppress("UNCHECKED_CAST")
-        val typed = block as Node.(T) -> Unit
-        Bindings.register(this, node) { target, copy -> typed(target, copy as T) }
+        Bindings.register(node) { target ->
+            @Suppress("UNCHECKED_CAST")
+            (block as Node.(T) -> Unit)(target, translations[Bindings.lang] as T)
+        }
         return node
     }
 
@@ -101,30 +97,19 @@ class I18nBinder<T : Any>(internal val translations: Translations<T>) {
      */
     fun createTextNode(block: Text.(T) -> Unit): Text = bind(document.createTextNode(""), block)
 
-    /**
-     * Rewrites the nodes registered **with this binder** and resolves [current] to [lang].
-     *
-     * This is the component switching itself — one card, one dialog, one page reopened in another
-     * language. When a whole page or site switches, call [applyTranslation] instead: it walks the same
-     * registrations plus everyone else's, so no container has to know which components have copy.
-     */
-    fun apply(lang: Lang) {
-        Bindings.apply(this, lang)
-    }
-
     companion object {
         /**
-         * Switches **everything registered on the page** to [lang] — every binder, in every component,
-         * however deep it sits.
+         * Switches **the page** to [lang]: every registration, from every binder, in every component,
+         * however deep it sits — and every `I18nBinder.current` resolves to [lang] from then on.
          *
          * One call replaces the walk a container used to write by hand: a page iterating the children
          * it happens to remember, a layout looping over its page cache. Registrations are a page-wide
          * fact ([Bindings]), so the answer to "who has copy" is not a list someone maintains — it is
-         * the registry itself. Components that keep copy outside a node still override
-         * [WithI18n.applyTranslation] and are reached through it.
+         * the registry itself. `LanguageState` calls this too, so a site that owns a language menu
+         * never calls it directly.
          */
         fun applyTranslation(lang: Lang) {
-            Bindings.applyAll(lang)
+            Bindings.switch(lang)
         }
     }
 }
