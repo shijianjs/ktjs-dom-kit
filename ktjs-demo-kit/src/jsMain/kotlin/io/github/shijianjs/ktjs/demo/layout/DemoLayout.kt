@@ -22,6 +22,7 @@ import io.github.shijianjs.ktjs.demo.nav.Page
 import io.github.shijianjs.ktjs.demo.nav.Router
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.element.unaryPlus
+import io.github.shijianjs.ktjs.dom.element.hiddenAttr
 import io.github.shijianjs.ktjs.dom.element.inlineStyle
 import io.github.shijianjs.ktjs.dom.webcomponent.CustomElementAdapter
 import io.github.shijianjs.ktjs.dom.webcomponent.attachStyledShadow
@@ -62,9 +63,6 @@ import web.events.addHandler
 import web.events.addEventListener
 import web.html.HTMLAnchorElement
 import web.html.HTMLElement
-import web.html.Hidden
-import web.html.`false`
-import web.html.`true`
 import web.html.HtmlTagName
 import web.window.WindowTarget
 import web.window._blank
@@ -270,7 +268,7 @@ class DemoLayout : CustomElementAdapter() {
         document.body.style.margin = "0"
 
         titleVersion.textContent = config.siteVersion
-        titleVersion.hidden = if (config.siteVersion.isEmpty()) Hidden.`true` else Hidden.`false`
+        titleVersion.hiddenAttr.value = config.siteVersion.isEmpty()
 
         siteCopy.bind(siteTitle) { textContent = it.siteTitle }
 
@@ -498,7 +496,7 @@ class DemoLayout : CustomElementAdapter() {
             entries += menuEntry("docs:source", "lucide:github", copy.sourceLabel) { openLink(url) }
         }
 
-        docsMenu.hidden = if (entries.isEmpty()) Hidden.`true` else Hidden.`false`
+        docsMenu.hiddenAttr.value = entries.isEmpty()
         if (entries.isEmpty()) return
 
         docsMenu.items = arrayOf(

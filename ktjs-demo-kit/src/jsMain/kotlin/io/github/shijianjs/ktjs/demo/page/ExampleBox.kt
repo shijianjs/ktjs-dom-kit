@@ -1,6 +1,7 @@
 package io.github.shijianjs.ktjs.demo.page
 
 import io.github.shijianjs.ktjs.demo.style.Palette
+import io.github.shijianjs.ktjs.dom.element.hiddenAttr
 import io.github.shijianjs.ktjs.dom.element.inlineStyle
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.webcomponent.CustomElementAdapter
@@ -49,7 +50,7 @@ class ExampleBox : CustomElementAdapter() {
     /** The caption line; hidden until [show] is given text or a page binds its own. */
     val caption: HTMLElement = HtmlTagName.p {
         classList.add(EXAMPLE_CAPTION)
-        toggleAttribute("hidden", true)
+        hiddenAttr.value = true
     }
 
     /** The box is its own root node. */
@@ -75,7 +76,7 @@ class ExampleBox : CustomElementAdapter() {
     /** Writes the caption; `null` or `""` hides the line instead of leaving an empty paragraph. */
     fun setCaption(text: String?) {
         caption.textContent = text.orEmpty()
-        caption.toggleAttribute("hidden", text.isNullOrEmpty())
+        caption.hiddenAttr.value = text.isNullOrEmpty()
     }
 
     /** Puts the example's content into the card; the host itself stays a single card. */
