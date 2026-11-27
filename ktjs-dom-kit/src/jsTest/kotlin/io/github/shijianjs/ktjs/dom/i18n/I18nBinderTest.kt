@@ -8,7 +8,6 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import web.cssom.ClassName
 import web.dom.Text
-import web.dom.document
 import web.html.HTMLElement
 import web.html.HTMLAnchorElement
 import web.html.HTMLParagraphElement
@@ -135,24 +134,26 @@ class I18nBinderTest {
     /**
      * Text and an element node in one paragraph — the shape `textContent` cannot express.
      *
-     * The page owns two [Text] nodes, binds each of them by name, and appends all three nodes with the
-     * same `+`. Nothing here has to guess how many text children the paragraph has or where the inline
-     * node sits: the constructor says it, and a language switch keeps the `code` node exactly where it
-     * was. A [Text] node is a [web.dom.Node], which is why `bind` and `unaryPlus` take one.
+     * `createTextNode` is creation and registration in one call, so the paragraph is three `+` lines
+     * with nothing named outside it. Nothing here has to guess how many text children the paragraph
+     * has or where the inline node sits: the constructor says it, and a language switch keeps the
+     * `code` node exactly where it was.
      */
     @Test
-    fun `a text node registers its own write, next to an inline node`() {
-        val lead: Text = document.createTextNode("")
-        val tail: Text = document.createTextNode("")
+    fun `createTextNode registers the text node it creates, next to an inline node`() {
         val code: HTMLElement = HtmlTagName.code { textContent = "Copy" }
 
         val paragraph = HtmlTagName.p {
-            i18nBinder.bind(lead) { data = it.greeting }
-            i18nBinder.bind(tail) { data = it.note }
-            +lead
+            +i18nBinder.createTextNode { data = it.greeting }
             +code
-            +tail
+            +i18nBinder.createTextNode { data = it.note }
         }
+        assertEquals(3, paragraph.childNodes.length, "two text nodes and one code node")
+
+        val lead: Text = paragraph.firstChild as Text
+        val tail: Text = paragraph.lastChild as Text
+        assertEquals("", lead.data, "creation writes nothing; the first apply does")
+
         i18nBinder.apply(Langs.EN)
 
         assertEquals("Hello", lead.data)

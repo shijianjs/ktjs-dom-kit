@@ -3,6 +3,8 @@ package io.github.shijianjs.ktjs.dom.i18n
 import js.collections.WeakMap
 import js.memory.WeakRef
 import web.dom.Node
+import web.dom.Text
+import web.dom.document
 
 /**
  * The site's i18n hook: **where a node is created, register what that node does with the copy**.
@@ -21,16 +23,10 @@ import web.dom.Node
  * middle lives in its own text piece, and that piece registers its own write:
  *
  * ```kotlin
- * val lead: Text = document.createTextNode("")
- * val code: HTMLElement = HtmlTagName.code { textContent = "…" }
- * val tail: Text = document.createTextNode("")
- *
  * HtmlTagName.p {
- *     i18nBinder.bind(lead) { data = it.lead }   // bind takes the node when you already hold it
- *     i18nBinder.bind(tail) { data = it.tail }
- *     +lead
- *     +code
- *     +tail
+ *     +i18nBinder.createTextNode { data = it.lead }
+ *     +HtmlTagName.code { textContent = "…" }
+ *     +i18nBinder.createTextNode { data = it.tail }
  * }
  * ```
  *
@@ -90,6 +86,25 @@ class I18nBinder<T : Any>(private val translations: Translations<T>) {
         }
         return node
     }
+
+    /**
+     * Creates a `web.dom.Text` node and registers [block] on it, in one call — the piece of a sentence
+     * that an inline node splits off:
+     *
+     * ```kotlin
+     * HtmlTagName.p {
+     *     +i18nBinder.createTextNode { data = it.said }
+     *     +HtmlTagName.code { textContent = "I18nBinder" }
+     *     +i18nBinder.createTextNode { data = it.notYet }
+     * }
+     * ```
+     *
+     * The node starts empty and the block runs on the first [apply], exactly like any other binding:
+     * creation never writes copy, so the position and the wording stay two separate decisions. Where
+     * that node sits is still the caller's business — `+` appends it, and a page that wants to reach
+     * it later keeps the return value in a field.
+     */
+    fun createTextNode(block: Text.(T) -> Unit): Text = bind(document.createTextNode(""), block)
 
     /**
      * Rewrites every registered node with the text object of [lang], and drops the registrations

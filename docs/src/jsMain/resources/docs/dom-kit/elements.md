@@ -52,6 +52,11 @@ context(parent: ParentNode)
 operator fun <T : Node> T.unaryPlus(): T
 ```
 
+It is `Node`, not `HTMLElement`, because a sentence is assembled from nodes: a `Text` node is appended
+with the same `+` as an element, which is how a paragraph keeps its inline `code` between two pieces
+of copy — and `createTextNode` on the page's `i18nBinder` creates, binds and places such a piece in
+one call.
+
 The parent is taken from the enclosing receiver, which is why the operator only exists where a
 `ParentNode` is in scope — the block of an element, and nowhere else. A node held in a field or an
 element that already exists has no parent to infer, so `parent.appendChild(node)` is the honest

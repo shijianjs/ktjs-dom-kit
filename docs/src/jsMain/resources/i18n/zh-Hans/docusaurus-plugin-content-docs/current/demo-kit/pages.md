@@ -97,19 +97,14 @@ init {
 带文案的节点各自登记「由谁来写」的 block，`applyTranslation` 是 `WithI18n` 的**唯一一份默认实现**，
 顺着这些 block 走一遍。页面自己不写 `applyTranslation`，只有存在「没有节点承载的文案」时才覆盖它。
 
-一句话中间夹着内联节点时，就不是一个 `textContent` 了：页面把前后两段文案各自持有成 `Text` 节点、按名字
-绑定，`textContent` 因此不必去猜该清掉什么。
+一句话中间夹着内联节点时，就不是一个 `textContent` 了：前后两段文案各自是一个节点，建节点和登记写法
+合成一次调用，`textContent` 因此不必去猜该清掉什么。
 
 ```kotlin
-private val lead: Text = document.createTextNode("")
-private val tail: Text = document.createTextNode("")
-
 private val sentence: HTMLParagraphElement = HtmlTagName.p {
-    i18nBinder.bind(lead) { data = it.sentenceLead }
-    i18nBinder.bind(tail) { data = it.sentenceTail }
-    +lead
+    +i18nBinder.createTextNode { data = it.sentenceLead }
     +HtmlTagName.code { textContent = "I18nBinder" }
-    +tail
+    +i18nBinder.createTextNode { data = it.sentenceTail }
 }
 ```
 

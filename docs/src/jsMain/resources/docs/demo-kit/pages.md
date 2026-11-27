@@ -104,19 +104,14 @@ Every node that carries copy registers the block that writes it, and `applyTrans
 from `WithI18n`, one default implementation — walks them. A page never writes `applyTranslation`
 itself; it only overrides it when it has copy no node holds.
 
-A sentence that an inline node splits is not one `textContent`: the page holds the text pieces as
-`Text` nodes and binds each of them by name, so `textContent` never has to decide what to drop.
+A sentence that an inline node splits is not one `textContent`: each text piece is its own node,
+created and bound in one call, so `textContent` never has to decide what to drop.
 
 ```kotlin
-private val lead: Text = document.createTextNode("")
-private val tail: Text = document.createTextNode("")
-
 private val sentence: HTMLParagraphElement = HtmlTagName.p {
-    i18nBinder.bind(lead) { data = it.sentenceLead }
-    i18nBinder.bind(tail) { data = it.sentenceTail }
-    +lead
+    +i18nBinder.createTextNode { data = it.sentenceLead }
     +HtmlTagName.code { textContent = "I18nBinder" }
-    +tail
+    +i18nBinder.createTextNode { data = it.sentenceTail }
 }
 ```
 
