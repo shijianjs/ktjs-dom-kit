@@ -4,8 +4,11 @@ package io.github.shijianjs.ktjs.dom.i18n
  * A component that owns its copy: it holds the site's [i18nBinder] and rewrites itself on a language
  * switch.
  *
- * Declaring the binder is the implementor's whole job — the switch itself is the default
- * [applyTranslation], so a page never writes `i18nBinder.apply(lang)` by hand and never forgets it:
+ * Declaring the binder is the implementor's whole job — nothing here registers a walk, because the
+ * registrations are page-wide (see [Bindings]) and the container's single
+ * `I18nBinder.applyTranslation(lang)` reaches every component's nodes, however deep. The default
+ * [applyTranslation] is the other direction, for a component switching *itself*, and the hook a
+ * component overrides when it has copy no node carries:
  *
  * ```kotlin
  * class OverviewPage : DemoPage() {

@@ -140,8 +140,9 @@ any other tag the site has copy for.
 - `Translations<T>` is one text object per language. It falls back to the **first declared** language,
   which is why a newly registered language shows sensible copy before its own translation lands. The
   declaration order is the menu order.
-- Switching is a walk over the mounted pages (`Page.applyTranslation`), never a rebuild: scroll position
-  and whatever the user typed survive.
+- Switching is one page-wide call, `I18nBinder.applyTranslation(lang)`, never a rebuild: it rewrites
+  every node that carries copy wherever it sits, so scroll position and whatever the user typed survive.
+  A component that must switch only itself calls `applyTranslation(lang)` on its own binder.
 
 ## DemoMenu and routing
 
@@ -160,11 +161,13 @@ sequenceDiagram
   participant R as Router
   participant C as DemoMenu
   participant P as Page (cached)
+  participant S as registrations (page-wide)
   U->>R: click an entry, or open #/stylesheets
   R->>C: Entry(id) for the route
   alt first visit
     C->>P: create()
-    P->>P: applyTranslation(current language)
+    P->>S: nodes with copy register their blocks
+    C->>S: I18nBinder.applyTranslation(current language)
   else seen before
     C-->>P: the same instance
   end

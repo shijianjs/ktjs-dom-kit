@@ -100,9 +100,11 @@ init {
 }
 ```
 
-Every node that carries copy registers the block that writes it, and `applyTranslation` — inherited
-from `WithI18n`, one default implementation — walks them. A page never writes `applyTranslation`
-itself; it only overrides it when it has copy no node holds.
+Every node that carries copy registers the block that writes it, and the registrations are **page-wide**:
+the layout's single `I18nBinder.applyTranslation(lang)` rewrites them all, nesting included, so nobody
+keeps a list of "the components I remember". A page never writes `applyTranslation` itself; `WithI18n`'s
+default (the binder's own nodes only) is the hook for a component that switches *itself*, or for copy no
+node holds.
 
 A sentence that an inline node splits is not one `textContent`: each text piece is its own node,
 created and bound in one call, so `textContent` never has to decide what to drop.

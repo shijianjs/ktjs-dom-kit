@@ -10,6 +10,7 @@ import io.github.shijianjs.ktjs.vaadin.themablemixin.setTheme
 import io.github.shijianjs.ktjs.vaadin.horizontallayout.HorizontalLayoutVariants
 import io.github.shijianjs.ktjs.vaadin.menubar.MenuBarVariants
 import io.github.shijianjs.ktjs.vaadin.verticallayout.VerticalLayoutVariants
+import io.github.shijianjs.ktjs.dom.i18n.I18nBinder
 import io.github.shijianjs.ktjs.dom.i18n.Lang
 import io.github.shijianjs.ktjs.dom.i18n.LanguageState
 import io.github.shijianjs.ktjs.demo.i18n.SiteTexts
@@ -541,7 +542,9 @@ class DemoLayout : CustomElementAdapter() {
     private fun show(route: String) {
         val entry = menu.entry(route) ?: menu.entries.firstOrNull() ?: return
         val page = pages.getOrPut(entry.id) {
-            entry.create().also { it.applyTranslation(language.current) }
+            // One page-wide switch fills the new page's copy: its nodes are in the registry the moment
+            // the page builds them, so no per-page call is needed here.
+            entry.create().also { I18nBinder.applyTranslation(language.current) }
         }
 
         if (shownRoute != entry.id) {
@@ -591,7 +594,9 @@ class DemoLayout : CustomElementAdapter() {
         }
 
         rebuildMenus()
-        pages.values.forEach { it.applyTranslation(language.current) }
+        // Every page ever built, plus everything inside them, in one call — the walk used to be this
+        // line's neighbour, a loop over a cache that had to remember each page and each component.
+        I18nBinder.applyTranslation(language.current)
 
         val entry = shownRoute?.let { menu.entry(it) }
         if (entry != null) {

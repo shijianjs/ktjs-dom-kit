@@ -94,8 +94,10 @@ init {
 }
 ```
 
-带文案的节点各自登记「由谁来写」的 block，`applyTranslation` 是 `WithI18n` 的**唯一一份默认实现**，
-顺着这些 block 走一遍。页面自己不写 `applyTranslation`，只有存在「没有节点承载的文案」时才覆盖它。
+带文案的节点各自登记「由谁来写」的 block，而登记是**页面级**的：布局那一次
+`I18nBinder.applyTranslation(lang)` 就写完所有登记，嵌套也在内，谁也不维护「我记住的那几个组件」。
+页面自己不写 `applyTranslation`；`WithI18n` 的默认实现（只写自己 binder 的节点）留给「组件自己切自己」
+或「没有节点承载的文案」。
 
 一句话中间夹着内联节点时，就不是一个 `textContent` 了：前后两段文案各自是一个节点，建节点和登记写法
 合成一次调用，`textContent` 因此不必去猜该清掉什么。

@@ -33,6 +33,68 @@ class I18nBinderTest {
         ),
     )
 
+    /**
+     * `apply` on one binder touches only the nodes that binder registered — a component switching
+     * itself must not reach into the components around it.
+     */
+    @Test
+    fun `apply rewrites only the nodes of its own binder`() {
+        val mine: I18nBinder<Copy> = I18nBinder(
+            texts(Langs.EN to Copy("mine", "-"), Langs.ZH_HANS to Copy("我的", "-")),
+        )
+        val other: I18nBinder<Copy> = I18nBinder(
+            texts(Langs.EN to Copy("other", "-"), Langs.ZH_HANS to Copy("别的", "-")),
+        )
+        val a = HtmlTagName.p { mine { textContent = it.greeting } }
+        val b = HtmlTagName.p { other { textContent = it.greeting } }
+
+        mine.apply(Langs.ZH_HANS)
+
+        assertEquals("我的", a.textContent)
+        assertEquals("", b.textContent, "the neighbour switches when it is asked to, not when I switch")
+        assertEquals("other", other.current.greeting, "an untouched binder keeps the copy it resolved")
+    }
+
+    /**
+     * The reason the registrations are page-wide: one call from the container reaches every
+     * component, however deep — no loop over "the children I remember".
+     */
+    @Test
+    fun `one call switches every binder, nesting included`() {
+        val outer: I18nBinder<Copy> = I18nBinder(
+            texts(Langs.EN to Copy("outer", "-"), Langs.ZH_HANS to Copy("外层", "-")),
+        )
+        val nested: I18nBinder<Copy> = I18nBinder(
+            texts(Langs.EN to Copy("nested", "-"), Langs.ZH_HANS to Copy("内层", "-")),
+        )
+
+        // A component inside a component: the outer element builds the inner one and never learns
+        // that it has copy of its own.
+        val inner: HTMLElement = HtmlTagName.span { nested { textContent = it.greeting } }
+        val outerNode: HTMLElement = HtmlTagName.div {
+            outer { textContent = it.greeting }
+            +inner
+        }
+
+        I18nBinder.applyTranslation(Langs.ZH_HANS)
+
+        assertEquals("外层", outerNode.firstChild?.textContent)
+        assertEquals("内层", inner.textContent)
+        assertEquals("内层", nested.current.greeting, "a page-wide switch resolves every binder's copy")
+        assertEquals("外层", outer.current.greeting)
+    }
+
+    /** A component that switches itself, then a page-wide switch: the second wins for both. */
+    @Test
+    fun `a page-wide switch reaches a binder that already switched itself`() {
+        val paragraph = HtmlTagName.p { i18nBinder { textContent = it.greeting } }
+        i18nBinder.apply(Langs.EN)
+
+        I18nBinder.applyTranslation(Langs.ZH_HANS)
+
+        assertEquals("你好", paragraph.textContent)
+    }
+
     @Test
     fun `registration writes nothing until a language is applied`() {
         val paragraph = HtmlTagName.p { i18nBinder { textContent = it.greeting } }

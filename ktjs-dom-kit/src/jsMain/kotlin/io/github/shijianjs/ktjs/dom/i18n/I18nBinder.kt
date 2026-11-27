@@ -1,7 +1,5 @@
 package io.github.shijianjs.ktjs.dom.i18n
 
-import js.collections.WeakMap
-import js.memory.WeakRef
 import web.dom.Node
 import web.dom.Text
 import web.dom.document
@@ -20,7 +18,7 @@ import web.dom.document
  * ```
  *
  * A `web.dom.Text` node is a node too — the copy of a sentence that an inline element splits in the
- * middle lives in its own text piece, and that piece registers its own write:
+ * middle lives in its own text piece, and [createTextNode] makes one and registers it in one call:
  *
  * ```kotlin
  * HtmlTagName.p {
@@ -35,35 +33,34 @@ import web.dom.document
  * creates or configures the node. Import the operator at the call site:
  * `import io.github.shijianjs.ktjs.dom.i18n.invoke`.
  *
- * [apply] re-runs every block with the text object of the chosen language — no rebuild, no
- * `data-i18n` attributes, and a field that disappears from the text class fails to compile in the
- * block that reads it.
+ * **What this class owns, and what it does not.** A binder is the per-component part: which
+ * [Translations] its blocks read ([current]) and the object a component hands around. The
+ * registrations themselves are a page-wide fact — a node plus a callback — and live in [Bindings], so
+ * a language switch is one call ([applyTranslation]) instead of a walk the container has to write:
  *
- * **The binder does not keep the page alive.** Two structures, two jobs:
+ * ```kotlin
+ * I18nBinder.applyTranslation(Langs.ZH_HANS)   // every node, every component, however deep
+ * ```
  *
- * - [bindings] is a [WeakMap]: it owns the lifetime, so a block lives exactly as long as its element.
- *   A list of `WeakRef<Binding>` would not do — nothing else holds a binding strongly, so the first
- *   GC would drop it while the element is still on screen, and switching language would silently stop
- *   updating. Keeping the binding alive instead means holding the element strongly, which pins every
- *   node a dynamic list has ever created.
- * - [registered] is a list of [WeakRef]: a [WeakMap] cannot be iterated, and this is the order [apply]
- *   walks. An element a list drops is collected together with its registration; [apply] skips it and
- *   drops the reference.
+ * [apply] stays for the component that switches only itself; [WithI18n] is that case expressed as
+ * an interface.
  */
-class I18nBinder<T : Any>(private val translations: Translations<T>) {
-
-    /** What one node does with the copy: one or more blocks, run in the order they were added. */
-    private class Binding<T : Any>(val writes: MutableList<Node.(T) -> Unit> = mutableListOf())
-
-    /** node → its blocks. Weak: a node the page no longer keeps is not held here. */
-    private val bindings: WeakMap<Node, Binding<T>> = WeakMap()
-
-    /** Only the order [apply] walks — a [WeakMap] cannot be iterated, a node list would pin them. */
-    private val registered: MutableList<WeakRef<Node>> = mutableListOf()
+class I18nBinder<T : Any>(internal val translations: Translations<T>) {
 
     /** The copy [apply] last resolved, for text a page composes itself (`"Error: " + message`). */
     var current: T = translations[translations.languages.first()]
         private set
+
+    /** Set once this binder has a registration, so [Bindings] can resolve it on a page-wide switch. */
+    internal var tracked: Boolean = false
+
+    /** Resolves the copy of [lang]; called by [Bindings] before it walks this binder's nodes. */
+    internal fun switchTo(lang: Lang) {
+        current = translations[lang]
+    }
+
+    /** The resolved copy with its type argument erased — what a page-wide walk hands a stored write. */
+    internal fun copyOfCurrent(): Any = current
 
     /**
      * Registers [node] and returns it, still typed as the concrete node.
@@ -76,14 +73,8 @@ class I18nBinder<T : Any>(private val translations: Translations<T>) {
      */
     fun <E : Node> bind(node: E, block: E.(T) -> Unit): E {
         @Suppress("UNCHECKED_CAST")
-        val write = block as Node.(T) -> Unit
-        val binding = bindings.get(node)
-        if (binding == null) {
-            bindings.set(node, Binding(mutableListOf(write)))
-            registered += WeakRef(node)
-        } else {
-            binding.writes += write
-        }
+        val typed = block as Node.(T) -> Unit
+        Bindings.register(this, node) { target, copy -> typed(target, copy as T) }
         return node
     }
 
@@ -107,21 +98,29 @@ class I18nBinder<T : Any>(private val translations: Translations<T>) {
     fun createTextNode(block: Text.(T) -> Unit): Text = bind(document.createTextNode(""), block)
 
     /**
-     * Rewrites every registered node with the text object of [lang], and drops the registrations
-     * whose node has been collected since the last switch.
+     * Rewrites the nodes registered **with this binder** and resolves [current] to [lang].
+     *
+     * This is the component switching itself — one card, one dialog, one page reopened in another
+     * language. When a whole page or site switches, call [applyTranslation] instead: it walks the same
+     * registrations plus everyone else's, so no container has to know which components have copy.
      */
     fun apply(lang: Lang) {
-        current = translations[lang]
-        val alive = mutableListOf<WeakRef<Node>>()
-        for (ref in registered) {
-            val node = ref.deref() ?: continue
-            val binding = bindings.get(node) ?: continue
-            for (write in binding.writes) write(node, current)
-            alive += ref
-        }
-        if (alive.size != registered.size) {
-            registered.clear()
-            registered.addAll(alive)
+        Bindings.apply(this, lang)
+    }
+
+    companion object {
+        /**
+         * Switches **everything registered on the page** to [lang] — every binder, in every component,
+         * however deep it sits.
+         *
+         * One call replaces the walk a container used to write by hand: a page iterating the children
+         * it happens to remember, a layout looping over its page cache. Registrations are a page-wide
+         * fact ([Bindings]), so the answer to "who has copy" is not a list someone maintains — it is
+         * the registry itself. Components that keep copy outside a node still override
+         * [WithI18n.applyTranslation] and are reached through it.
+         */
+        fun applyTranslation(lang: Lang) {
+            Bindings.applyAll(lang)
         }
     }
 }
