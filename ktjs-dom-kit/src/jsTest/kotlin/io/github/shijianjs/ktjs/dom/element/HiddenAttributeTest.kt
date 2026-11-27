@@ -5,6 +5,7 @@ import web.html.HtmlTagName
 import web.html.Hidden
 import web.html.`false`
 import web.html.`true`
+import web.html.untilFound
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -80,5 +81,22 @@ class HiddenAttributeTest {
         } finally {
             element.remove()
         }
+    }
+
+    /**
+     * `Hidden.untilFound` is the one value the `Boolean` view cannot write: it still reads as `true`
+     * — the attribute is present, which is what `hiddenAttr` means — and clearing it removes the
+     * whole attribute rather than writing `hidden=""`.
+     */
+    @Test
+    fun untilFoundReadsAsPresentAndIsNotABooleanWrite() {
+        val element = HtmlTagName.div.createElement()
+        element.hidden = Hidden.untilFound
+        assertEquals("until-found", element.getAttribute("hidden"))
+        assertEquals(true, element.hiddenAttr.value)
+        element.hiddenAttr.value = true
+        assertEquals("", element.getAttribute("hidden"))
+        element.hiddenAttr.clear()
+        assertNull(element.getAttribute("hidden"))
     }
 }
