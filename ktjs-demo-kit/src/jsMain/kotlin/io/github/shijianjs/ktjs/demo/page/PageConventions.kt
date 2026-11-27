@@ -13,7 +13,7 @@ import web.window._blank
  * The site's own conventions, as statements **inside** the DSL block that creates the element.
  *
  * A page creates nodes with the tags and the kit's elements themselves — `HtmlTagName.a { … }`,
- * `createCard { … }`, `ExampleBox.NAME { … }` — and keeps every capability those have (children,
+ * `VaadinTagName.card { … }`, `ExampleBox.NAME { … }` — and keeps every capability those have (children,
  * attributes, `inlineStyle`, theme). What it does not have to repeat is the site's fixed additions:
  * a class the page sheet selects, the `rel` an external link needs, the items of a list. Each of those
  * is one call here, on the element being built, because the block's receiver is the element:

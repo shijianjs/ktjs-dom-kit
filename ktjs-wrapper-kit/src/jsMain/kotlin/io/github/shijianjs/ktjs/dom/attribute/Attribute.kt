@@ -14,7 +14,7 @@ import web.html.HTMLElement
  * and the element it belongs to.
  *
  * This is the wrapper path. `attr { }` is a *member* of a component you own — it registers itself,
- * reports changes and holds a default — while a wrapper element (`createButton()` → `ButtonElement`)
+ * reports changes and holds a default — while a wrapper element (`VaadinTagName.button()` → `ButtonElement`)
  * is an `external` class: you cannot add members to it, and Kotlin does not delegate extension
  * properties. So the operation lives on an object instead, and the extension property only hands that
  * object out:
