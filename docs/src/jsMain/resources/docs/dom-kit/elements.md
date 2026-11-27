@@ -45,11 +45,11 @@ flowchart LR
 
 ## `+` and where it comes from
 
-`+` is `unaryPlus` on the created element, with a **context parameter** for the parent:
+`+` is `unaryPlus` on the created **node**, with a **context parameter** for the parent:
 
 ```kotlin
 context(parent: ParentNode)
-operator fun <T : HTMLElement> T.unaryPlus(): T
+operator fun <T : Node> T.unaryPlus(): T
 ```
 
 The parent is taken from the enclosing receiver, which is why the operator only exists where a

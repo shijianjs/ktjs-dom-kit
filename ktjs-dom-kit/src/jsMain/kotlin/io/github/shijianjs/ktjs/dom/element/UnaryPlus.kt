@@ -1,10 +1,10 @@
 package io.github.shijianjs.ktjs.dom.element
 
+import web.dom.Node
 import web.dom.ParentNode
-import web.html.HTMLElement
 
 /**
- * Appends this element to the parent in context and hands it back, so a subtree reads as
+ * Appends this node to the parent in context and hands it back, so a subtree reads as
  * `+tag { … }` inside the block of the element that contains it:
  *
  * ```kotlin
@@ -12,6 +12,19 @@ import web.html.HTMLElement
  *     +HtmlTagName.h2 { textContent = "Title" }
  *     +HtmlTagName.p { textContent = "Body" }
  *     val note = +HtmlTagName.small { textContent = "…" }
+ * }
+ * ```
+ *
+ * [Node], not `HTMLElement`: the parts a sentence is assembled from are nodes too, and a `Text` node
+ * (from `document.createTextNode`) is appended exactly like an element is — the operator swallows the
+ * distinction, which is the point:
+ *
+ * ```kotlin
+ * val lead: Text = document.createTextNode("")
+ * HtmlTagName.p {
+ *     +lead
+ *     +HtmlTagName.code { textContent = "…" }
+ *     +tail
  * }
  * ```
  *
@@ -28,7 +41,7 @@ import web.html.HTMLElement
  * is cleared first, so appending to a container that already has content adds to it.
  */
 context(parent: ParentNode)
-operator fun <T : HTMLElement> T.unaryPlus(): T {
+operator fun <T : Node> T.unaryPlus(): T {
     parent.appendChild(this)
     return this
 }

@@ -104,6 +104,22 @@ Every node that carries copy registers the block that writes it, and `applyTrans
 from `WithI18n`, one default implementation — walks them. A page never writes `applyTranslation`
 itself; it only overrides it when it has copy no node holds.
 
+A sentence that an inline node splits is not one `textContent`: the page holds the text pieces as
+`Text` nodes and binds each of them by name, so `textContent` never has to decide what to drop.
+
+```kotlin
+private val lead: Text = document.createTextNode("")
+private val tail: Text = document.createTextNode("")
+
+private val sentence: HTMLParagraphElement = HtmlTagName.p {
+    i18nBinder.bind(lead) { data = it.sentenceLead }
+    i18nBinder.bind(tail) { data = it.sentenceTail }
+    +lead
+    +HtmlTagName.code { textContent = "I18nBinder" }
+    +tail
+}
+```
+
 **Nothing is rebuilt.** A language switch rewrites the nodes the page holds, so scroll position and
 whatever the user typed or opened survive. Text derived from data — a member
 signature, a resource path, a code snippet — is deliberately not translated: it would be a different

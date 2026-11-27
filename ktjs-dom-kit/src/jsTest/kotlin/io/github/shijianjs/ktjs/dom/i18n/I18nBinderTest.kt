@@ -1,6 +1,7 @@
 package io.github.shijianjs.ktjs.dom.i18n
 
 import io.github.shijianjs.ktjs.dom.element.invoke
+import io.github.shijianjs.ktjs.dom.element.unaryPlus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
@@ -134,25 +135,23 @@ class I18nBinderTest {
     /**
      * Text and an element node in one paragraph — the shape `textContent` cannot express.
      *
-     * The page owns two [Text] nodes and appends them on either side of a `code` node, so the block
-     * writes `lead.data` / `tail.data` by name. Nothing here has to guess how many text children the
-     * paragraph has or where the inline node sits: the constructor says it, and a language switch keeps
-     * the `code` node exactly where it was.
+     * The page owns two [Text] nodes, binds each of them by name, and appends all three nodes with the
+     * same `+`. Nothing here has to guess how many text children the paragraph has or where the inline
+     * node sits: the constructor says it, and a language switch keeps the `code` node exactly where it
+     * was. A [Text] node is a [web.dom.Node], which is why `bind` and `unaryPlus` take one.
      */
     @Test
-    fun `a block writes the text nodes the element holds, around an inline node`() {
+    fun `a text node registers its own write, next to an inline node`() {
         val lead: Text = document.createTextNode("")
         val tail: Text = document.createTextNode("")
         val code: HTMLElement = HtmlTagName.code { textContent = "Copy" }
 
         val paragraph = HtmlTagName.p {
-            i18nBinder {
-                lead.data = it.greeting
-                tail.data = it.note
-            }
-            appendChild(lead)
-            appendChild(code)
-            appendChild(tail)
+            i18nBinder.bind(lead) { data = it.greeting }
+            i18nBinder.bind(tail) { data = it.note }
+            +lead
+            +code
+            +tail
         }
         i18nBinder.apply(Langs.EN)
 

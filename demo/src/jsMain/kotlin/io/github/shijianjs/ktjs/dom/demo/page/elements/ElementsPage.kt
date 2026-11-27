@@ -44,30 +44,28 @@ internal class ElementsPage : DemoPage() {
      * text children" helper only pretends to.
      *
      * The copy is **two named [Text] nodes the page owns** ([noteLead], [noteTail]), and the quoted
-     * type name between them is an element node ([noteCode]). Each node is appended where it belongs,
-     * in this order, so what a reader sees is what the constructor says: text, code, text. A helper that
-     * rewrote "the node's own text children" would have to decide which text node it means, whether
-     * there is one or three, and on which side of the code they sit — that decision belongs to the page,
-     * not to the binder.
+     * type name between them is an element node ([noteCode]). Each of the three is a `Node`, so each is
+     * appended with the same `+` and each registers its own write — the tree the constructor builds is
+     * the tree the reader sees (text, code, text), and a language switch rewrites the two text pieces
+     * where they are. A helper that rewrote "the node's own text children" would have to decide which
+     * text node it means, whether there is one or three, and on which side of the code they sit — that
+     * decision belongs to the page, not to the binder.
      */
     private val noteLead: Text = document.createTextNode("")
 
-    private val noteTail: Text = document.createTextNode("")
+    /** The quoted type name; [TYPED_NODE_TYPE] is an API token, so it is not translated. */
+    private val noteCode: HTMLElement = HtmlTagName.code { ink() }
 
-    private val noteCode: HTMLElement = HtmlTagName.code {
-        ink()
-        textContent = TYPED_NODE_TYPE
-    }
+    private val noteTail: Text = document.createTextNode("")
 
     /** The paragraph above, built once; the binder writes its two [Text] nodes on every switch. */
     private val typedNote: HTMLParagraphElement = HtmlTagName.p {
-        i18nBinder {
-            noteLead.data = it.typedNoteLead
-            noteTail.data = it.typedNoteTail
-        }
-        appendChild(noteLead)
-        appendChild(noteCode)
-        appendChild(noteTail)
+        i18nBinder.bind(noteLead) { data = it.typedNoteLead }
+        i18nBinder.bind(noteTail) { data = it.typedNoteTail }
+        noteCode.textContent = TYPED_NODE_TYPE
+        +noteLead
+        +noteCode
+        +noteTail
     }
 
     private var entries = 0

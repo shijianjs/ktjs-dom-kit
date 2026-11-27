@@ -84,10 +84,11 @@
     全写在 block 里，`I18nBinder` 不替任何调用点决定「写什么」。
   - **文本夹着别的子节点时，用具名 `Text` 节点，不用 `textContent`**：`textContent` 会把插槽图标、
     内联 `code` 一起清掉；「只改自己的文本子节点」那类 helper 又说不清有几个文本节点、排在哪、在内联
-    节点左边还是右边。做法是页面自己持有 `val lead: Text = document.createTextNode("")`，按位置
-    `appendChild`，block 里按名字写 `lead.data = it.x`——位置和归属由构造代码说清楚：
-    `val note: HTMLParagraphElement = HtmlTagName.p { i18nBinder { lead.data = …; tail.data = … }; appendChild(lead); appendChild(code); appendChild(tail) }`
-    （`Text` 不是 `HTMLElement`，`+` 运算符不接它，用 `appendChild`；`ElementsPage` 是这条的样板）。
+    节点左边还是右边。做法是页面自己持有 `val lead: Text = document.createTextNode("")`，按位置 `+`
+    进父元素，并给每一段 `i18nBinder.bind(lead) { data = it.x }`——位置和归属由构造代码说清楚。
+    `Node` 是这条的地基：`I18nBinder.bind` / `invoke` 与 `unaryPlus` 的约束都是 `Node` 而不是
+    `HTMLElement`（`Text`、`DocumentFragment` 也是节点），所以一段文本、一个 `code`、又一段文本用同一个
+    `+` 就能按顺序挂进段落（`ElementsPage` 是这条的样板）。
   - 页面只声明 `override val i18nBinder: I18nBinder<XxxTexts>`，`applyTranslation` 由 `WithI18n`
     的默认实现提供（`Page : WithI18n`，`DemoPage` 因此是 `abstract class`）；标题、摘要这类没被节点
     承载的文案也走 `i18nBinder { setTitle(it.title) }`，所以这里五个页面一个 `applyTranslation` 都不写。

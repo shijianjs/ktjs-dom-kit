@@ -97,6 +97,22 @@ init {
 带文案的节点各自登记「由谁来写」的 block，`applyTranslation` 是 `WithI18n` 的**唯一一份默认实现**，
 顺着这些 block 走一遍。页面自己不写 `applyTranslation`，只有存在「没有节点承载的文案」时才覆盖它。
 
+一句话中间夹着内联节点时，就不是一个 `textContent` 了：页面把前后两段文案各自持有成 `Text` 节点、按名字
+绑定，`textContent` 因此不必去猜该清掉什么。
+
+```kotlin
+private val lead: Text = document.createTextNode("")
+private val tail: Text = document.createTextNode("")
+
+private val sentence: HTMLParagraphElement = HtmlTagName.p {
+    i18nBinder.bind(lead) { data = it.sentenceLead }
+    i18nBinder.bind(tail) { data = it.sentenceTail }
+    +lead
+    +HtmlTagName.code { textContent = "I18nBinder" }
+    +tail
+}
+```
+
 **什么都不重建**：切换语言只就地改写页面持有的节点，所以滚动位置、用户输入或展开的面板都留着。
 来自数据的文本 —— 成员签名、资源路径、代码片段 —— 有意不翻译：那是另一个程序，不是译文。
 
