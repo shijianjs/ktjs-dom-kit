@@ -27,6 +27,7 @@ import io.github.shijianjs.ktjs.dom.element.inlineStyle
 import io.github.shijianjs.ktjs.dom.webcomponent.CustomElementAdapter
 import io.github.shijianjs.ktjs.dom.webcomponent.attachStyledShadow
 import io.github.shijianjs.ktjs.iconify.IconifyIconElement
+import io.github.shijianjs.ktjs.iconify.StringOrIconifyIcon
 import io.github.shijianjs.ktjs.iconify.createDecorativeIcon
 import io.github.shijianjs.ktjs.vaadin.applayout.AppLayoutPrimarySections
 import io.github.shijianjs.ktjs.vaadin.applayout.AppLayoutSlots
@@ -222,6 +223,15 @@ class DemoLayout : CustomElementAdapter() {
      */
     private val menuActions: MutableMap<String, () -> Unit> = mutableMapOf()
 
+    /**
+     * Each entry's label node, keyed by action: the emphasis of "current language" and "current theme"
+     * moves between these nodes, and the nodes themselves stay.
+     */
+    private val entryLabels: MutableMap<String, HTMLElement> = mutableMapOf()
+
+    /** The theme button's icon follows the mode, so it is held and rewritten instead of re-created. */
+    private val themeTopIcon: IconifyIconElement = menuIcon("lucide:sun")
+
     init {
         appLayout.primarySection = AppLayoutPrimarySections.navbar
 
@@ -275,8 +285,8 @@ class DemoLayout : CustomElementAdapter() {
         buildGroups()
         buildActions()
 
-        // The bound nodes rewrite themselves inside `LanguageState.set`; the menus hold item objects
-        // rather than nodes, so a switch rebuilds them.
+        // The bound nodes rewrite themselves inside `LanguageState.set`; the menus hold their items
+        // and nodes for good, so a switch only moves the state emphasis (`applyMenuState`).
         language.onChange { onLanguageChanged() }
 
         val defaultRoute = menu.entries.firstOrNull()?.id ?: "overview"
@@ -396,32 +406,122 @@ class DemoLayout : CustomElementAdapter() {
             classList.add(LAYOUT_NAV_ICON)
         }
 
+    /**
+     * The three menu bars, built once.
+     *
+     * Each entry's element and the `MenuBarItem` around it are kept for the life of the frame: a
+     * language switch rewrites the label nodes in place (they are bound), and the state emphasis
+     * moves between the same nodes ([applyMenuState]). Nothing is rebuilt — which is also what makes
+     * `item-selected` hand back the very item the menu was built with.
+     */
     private fun buildActions() {
         actions.append(docsMenu, languageMenu, themeMenu)
+        docsMenu.items = docsMenuItems()
+        languageMenu.items = arrayOf(
+            menuButton("lang", menuIcon("lucide:languages"), { textContent = it.languageLabel }, languageEntries()),
+        )
+        themeMenu.items = arrayOf(
+            menuButton("theme", themeTopIcon, { textContent = it.themeLabel }, themeEntries()),
+        )
+        applyMenuState()
     }
 
+    private fun docsMenuItems(): Array<MenuBarItem> {
+        val entries = mutableListOf<SubMenuItem>()
+
+        config.docsUrl?.let { url ->
+            entries += menuEntry("docs:site", menuIcon("lucide:book"), { textContent = it.siteDocsLabel }) { openLink(url) }
+        }
+        config.apiUrl?.let { url ->
+            entries += menuEntry("docs:api", menuIcon("lucide:file-code"), { textContent = it.apiLabel }) { openLink(url) }
+        }
+        config.sourceUrl?.let { url ->
+            entries += menuEntry("docs:source", menuIcon("lucide:github"), { textContent = it.sourceLabel }) { openLink(url) }
+        }
+
+        docsMenu.hiddenAttr.value = entries.isEmpty()
+        if (entries.isEmpty()) return emptyArray()
+
+        return arrayOf(
+            menuButton("docs", menuIcon("lucide:book-open"), { textContent = it.docsLabel }, entries.toTypedArray()),
+        )
+    }
+
+    private fun languageEntries(): Array<SubMenuItem> =
+        language.languages.map { lang ->
+            menuEntry("lang:${lang.code}", menuIcon("lucide:languages"), { textContent = siteCopy[lang].langLabel }) {
+                language.set(lang)
+            }
+        }.toTypedArray()
+
+    private fun themeEntries(): Array<SubMenuItem> = arrayOf(
+        menuEntry("theme:light", menuIcon("lucide:sun"), { textContent = it.lightLabel }) { applyTheme(PageTheme.LIGHT) },
+        menuEntry("theme:dark", menuIcon("lucide:moon"), { textContent = it.darkLabel }) { applyTheme(PageTheme.DARK) },
+        menuEntry("theme:system", menuIcon("lucide:monitor"), { textContent = it.systemLabel }) {
+            applyTheme(PageTheme.SYSTEM)
+        },
+    )
+
     /**
-     * A menu entry's content: a `vaadin-menu-bar-item` holding an Iconify icon and the label; the
-     * current entry of a menu has its label emphasised.
+     * Puts the state-dependent parts on the menus that are already built: which entry is emphasised,
+     * and the theme button's icon. Runs on mount, on a language switch and on a theme change; no node
+     * is created here.
+     */
+    private fun applyMenuState() {
+        language.languages.forEach { lang ->
+            entryLabels["lang:${lang.code}"]?.markEmphasis(lang == language.current)
+        }
+        entryLabels["theme:light"]?.markEmphasis(theme.mode == PageTheme.LIGHT)
+        entryLabels["theme:dark"]?.markEmphasis(theme.mode == PageTheme.DARK)
+        entryLabels["theme:system"]?.markEmphasis(theme.mode == PageTheme.SYSTEM)
+        themeTopIcon.icon = StringOrIconifyIcon(
+            when (theme.mode) {
+                PageTheme.LIGHT -> "lucide:sun"
+                PageTheme.DARK -> "lucide:moon"
+                PageTheme.SYSTEM -> "lucide:monitor"
+            },
+        )
+    }
+
+    /** The entry of the current language / theme is the one in primary ink and semi-bold. */
+    private fun HTMLElement.markEmphasis(on: Boolean) {
+        inlineStyle.apply {
+            fontWeight = if (on) integer(600) else null
+            color = if (on) `var`(LumoCustomProperties.PRIMARY_TEXT_COLOR) else null
+        }
+    }
+
+    private fun applyTheme(mode: PageTheme) {
+        theme.apply(mode)
+        applyMenuState()
+    }
+
+
+    /**
+     * A menu entry's content: a `vaadin-menu-bar-item` holding an icon and the label span.
+     *
+     * The label is a node [siteCopy] binds to, so a language switch rewrites the text and the item
+     * stays; `entryLabels` keeps the node so [applyMenuState] can move the emphasis without touching
+     * the tree.
      *
      * Everything here is inline on purpose: an entry is teleported into the menu's overlay, which
      * lives in the menu-bar's own shadow tree, so a class declared in [LAYOUT_SHEET] cannot reach it.
      * The inline declarations travel with the element; this is the documented exception for nodes
      * that leave their owner's tree.
      */
-    private fun menuItemNode(action: String, icon: String, label: String, checked: Boolean): MenuBarItemElement {
+    private fun menuItemNode(
+        action: String,
+        icon: IconifyIconElement,
+        label: HTMLElement.(SiteTexts) -> Unit,
+    ): MenuBarItemElement {
         // `VaadinTagName.menuBarItem` is typed — `TagName<MenuBarItemElement>` — so the builder hands
         // back the wrapper type instead of an `HTMLElement` that had to be created from a string tag.
         return VaadinTagName.menuBarItem {
             if (action.isNotEmpty()) dataset["action"] = action
-            +menuIcon(icon)
-            val text = +HtmlTagName.span { textContent = label }
-            if (checked) {
-                text.inlineStyle.apply {
-                    fontWeight = integer(600)
-                    color = `var`(LumoCustomProperties.PRIMARY_TEXT_COLOR)
-                }
-            }
+            +icon
+            val text = +HtmlTagName.span()
+            siteCopy.bind(text, label)
+            if (action.isNotEmpty()) entryLabels[action] = text
         }
     }
 
@@ -442,26 +542,25 @@ class DemoLayout : CustomElementAdapter() {
      */
     private fun menuButton(
         menu: String,
-        icon: String,
-        label: String,
+        icon: IconifyIconElement,
+        bindLabel: HTMLElement.(SiteTexts) -> Unit,
         children: Array<SubMenuItem>,
     ): MenuBarItem =
         unsafeJso<MenuBarItem> {
             component = HTMLElementOrString(
-                menuItemNode("", icon, label, false).also { it.dataset["menu"] = menu },
+                menuItemNode("", icon, bindLabel).also { it.dataset["menu"] = menu },
             )
             this.children = children
         }
 
     private fun menuEntry(
         action: String,
-        icon: String,
-        label: String,
-        checked: Boolean = false,
+        icon: IconifyIconElement,
+        bindLabel: HTMLElement.(SiteTexts) -> Unit,
         onClick: () -> Unit,
     ): SubMenuItem {
         menuActions[action] = onClick
-        return unsafeJso<SubMenuItem> { component = HTMLElementOrString(menuItemNode(action, icon, label, checked)) }
+        return unsafeJso<SubMenuItem> { component = HTMLElementOrString(menuItemNode(action, icon, bindLabel)) }
     }
 
     /**
@@ -475,69 +574,6 @@ class DemoLayout : CustomElementAdapter() {
             val action = event.detail.value.componentElement?.dataset?.get("action")
             action?.let { menuActions[it]?.invoke() }
         })
-    }
-
-    private fun rebuildMenus() {
-        rebuildDocsMenu()
-        rebuildLanguageMenu()
-        rebuildThemeMenu()
-    }
-
-    private fun rebuildDocsMenu() {
-        val entries = mutableListOf<SubMenuItem>()
-
-        config.docsUrl?.let { url ->
-            entries += menuEntry("docs:site", "lucide:book", copy.siteDocsLabel) { openLink(url) }
-        }
-        config.apiUrl?.let { url ->
-            entries += menuEntry("docs:api", "lucide:file-code", copy.apiLabel) { openLink(url) }
-        }
-        config.sourceUrl?.let { url ->
-            entries += menuEntry("docs:source", "lucide:github", copy.sourceLabel) { openLink(url) }
-        }
-
-        docsMenu.hiddenAttr.value = entries.isEmpty()
-        if (entries.isEmpty()) return
-
-        docsMenu.items = arrayOf(
-            menuButton("docs", "lucide:book-open", copy.docsLabel, entries.toTypedArray()),
-        )
-    }
-
-    private fun rebuildLanguageMenu() {
-        val entries = language.languages.map { lang ->
-            menuEntry("lang:${lang.code}", "lucide:languages", siteCopy[lang].langLabel, lang == language.current) {
-                language.set(lang)
-            }
-        }.toTypedArray()
-        languageMenu.items = arrayOf(
-            menuButton("lang", "lucide:languages", copy.languageLabel, entries),
-        )
-    }
-
-    private fun rebuildThemeMenu() {
-        val topIcon = when (theme.mode) {
-            PageTheme.LIGHT -> "lucide:sun"
-            PageTheme.DARK -> "lucide:moon"
-            PageTheme.SYSTEM -> "lucide:monitor"
-        }
-        val entries = arrayOf(
-            menuEntry("theme:light", "lucide:sun", copy.lightLabel, theme.mode == PageTheme.LIGHT) {
-                applyTheme(PageTheme.LIGHT)
-            },
-            menuEntry("theme:dark", "lucide:moon", copy.darkLabel, theme.mode == PageTheme.DARK) {
-                applyTheme(PageTheme.DARK)
-            },
-            menuEntry("theme:system", "lucide:monitor", copy.systemLabel, theme.mode == PageTheme.SYSTEM) {
-                applyTheme(PageTheme.SYSTEM)
-            },
-        )
-        themeMenu.items = arrayOf(menuButton("theme", topIcon, copy.themeLabel, entries))
-    }
-
-    private fun applyTheme(mode: PageTheme) {
-        theme.apply(mode)
-        rebuildThemeMenu()
     }
 
     /**
@@ -591,14 +627,14 @@ class DemoLayout : CustomElementAdapter() {
     /**
      * What a language switch still has to do.
      *
-     * The frame's own labels are bound nodes — `siteTitle`, each group row and each page row — and
-     * `LanguageState.set` rewrites them in its one page-wide walk before this listener runs. What is
-     * left is copy that lives in data rather than in a node: the menu bars hold `MenuBarItem` objects,
-     * so their buttons are rebuilt from the current copy; the breadcrumb and the window title
-     * describe the route, so they are re-rendered rather than bound.
+     * Every label is a bound node — `siteTitle`, each group row, each page row, and every menu entry
+     * — and `LanguageState.set` rewrites them in its one page-wide walk before this listener runs. No
+     * node is created here: the menus keep the items and nodes they were built with, and the only
+     * things left are the route's descriptions (breadcrumb, window title) and the state emphasis on
+     * the menu entries.
      */
     private fun onLanguageChanged() {
-        rebuildMenus()
+        applyMenuState()
         val entry = shownRoute?.let { menu.entry(it) }
         if (entry != null) setBreadcrumb(entry)
         updateWindowTitle(entry)
