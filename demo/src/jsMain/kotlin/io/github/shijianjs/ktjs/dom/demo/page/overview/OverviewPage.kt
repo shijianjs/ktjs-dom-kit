@@ -28,13 +28,13 @@ internal class OverviewPage : DemoPage() {
         }
         addLink(
             HtmlTagName.a {
-                href = "#/elements"
+                href = "#/" + SiteMenu.Pages.ELEMENTS
                 overviewTexts { textContent = it.elementsLink }
             },
         )
         addLink(
             HtmlTagName.a {
-                href = "#/custom-elements"
+                href = "#/" + SiteMenu.Pages.CUSTOM_ELEMENTS
                 overviewTexts { textContent = it.customElementsLink }
             },
         )
