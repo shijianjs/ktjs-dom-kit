@@ -222,6 +222,7 @@ internal class AttributePage : DemoPage() {
     companion object : AttributePageDefaultReference() {
 
         private val attributeEnglish: AttributeTexts = AttributeTexts(
+            i18nLang = Langs.EN,
             title = "Attribute-backed properties",
             summary = "attr turns an HTML attribute into a typed Kotlin property: the getter decodes, the setter " +
                 "encodes, and the change handler runs on both paths.",
@@ -250,6 +251,7 @@ internal class AttributePage : DemoPage() {
                 "for any raw setAttribute alike.",
         )
         private val attributeChinese: AttributeTexts = AttributeTexts(
+            i18nLang = Langs.ZH_HANS,
             title = "属性绑定",
             summary = "attr 把 HTML 属性变成类型化的 Kotlin 属性：getter 解码、setter 编码，变化回调两条路径都会触发。",
             demoHeading = "一个属性，三种入口",
@@ -273,9 +275,6 @@ internal class AttributePage : DemoPage() {
             typedNote = "aria-label 缺失读作 null，而 \"\" 仍然是 \"\"；密度词表来自一张表，表外取值根本编译不过；" +
                 "observe 对点击和任何裸 setAttribute 一视同仁。",
         )
-        private val attributeTexts: Translations<AttributeTexts> = Translations(
-            Langs.EN to attributeEnglish,
-            Langs.ZH_HANS to attributeChinese,
-        )
+        private val attributeTexts: Translations<AttributeTexts> = Translations(attributeEnglish, attributeChinese)
     }
 }

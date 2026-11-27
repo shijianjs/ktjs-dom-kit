@@ -88,8 +88,8 @@ no per-component object in between — the copy is the only thing a page hands i
 
 ```kotlin
 private val overviewTexts: Translations<OverviewTexts> = Translations(
-    Langs.EN to overviewEnglish,
-    Langs.ZH_HANS to overviewChinese,
+    overviewEnglish,
+    overviewChinese,
 )
 
 init {

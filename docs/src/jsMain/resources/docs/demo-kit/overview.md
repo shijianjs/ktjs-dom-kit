@@ -126,14 +126,17 @@ The kit ships two languages and treats a language as **data**, not an enum branc
 val language = LanguageState(languages = listOf(Langs.EN, Langs.ZH_HANS, Lang("ja")))
 
 private val siteTexts = Translations(
-    Langs.EN to SiteTexts(siteTitle = "ktjs-dom-kit", …),
-    Langs.ZH_HANS to SiteTexts(siteTitle = "ktjs-dom-kit", …),
-    Lang("ja") to SiteTexts(siteTitle = "ktjs-dom-kit", …),   // registered by the application
+    SiteTexts(i18nLang = Langs.EN, siteTitle = "ktjs-dom-kit", …),
+    SiteTexts(i18nLang = Langs.ZH_HANS, siteTitle = "ktjs-dom-kit", …),
+    SiteTexts(i18nLang = Lang("ja"), siteTitle = "ktjs-dom-kit", …),   // registered by the application
 )
 ```
 
 - `Lang` is an external interface over a tag; `Langs` holds the two built-ins and `Lang("ja")` registers
-any other tag the site has copy for.
+  any other tag the site has copy for.
+- Each text object implements `Localized`: it says which language it is (`i18nLang`), and the table is
+  indexed by that, so the language is declared once — where the copy is written — and a table cannot
+  pair the wrong language with a copy or hold two copies of one language.
 - `LanguageState` keeps the list, the current value, the `localStorage` persistence and
   `document.documentElement.lang`; the language menu is built from the list, so a tag the site does not
   register simply never appears.

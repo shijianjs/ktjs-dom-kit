@@ -2,8 +2,11 @@ package io.github.shijianjs.ktjs.dom.demo.page.elements
 
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.element.unaryPlus
+import io.github.shijianjs.ktjs.dom.i18n.Lang
+import io.github.shijianjs.ktjs.dom.i18n.Localized
 
 internal class ElementsTexts(
+    override val i18nLang: Lang,
     val title: String,
     val summary: String,
     val typedHeading: String,
@@ -21,4 +24,4 @@ internal class ElementsTexts(
     val subtreeHint: String,
     val subtreeCode: String,
     val subtreeNote: String,
-)
+) : Localized

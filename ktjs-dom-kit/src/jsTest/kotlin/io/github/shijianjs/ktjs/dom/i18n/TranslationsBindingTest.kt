@@ -32,11 +32,11 @@ private const val STORAGE_KEY = "ktjs-test-binding"
  */
 class TranslationsBindingTest {
 
-    private class Copy(val greeting: String, val note: String)
+    private class Copy(override val i18nLang: Lang, val greeting: String, val note: String) : Localized
 
     private val copy: Translations<Copy> = Translations(
-        Langs.EN to Copy(greeting = "Hello", note = "Second field"),
-        Langs.ZH_HANS to Copy(greeting = "你好", note = "第二个字段"),
+        Copy(Langs.EN, greeting = "Hello", note = "Second field"),
+        Copy(Langs.ZH_HANS, greeting = "你好", note = "第二个字段"),
     )
 
     /** The site's language state: switching is a site action, in a test as anywhere else. */
@@ -90,12 +90,12 @@ class TranslationsBindingTest {
     @Test
     fun `one call switches every table, nesting included`() {
         val outer: Translations<Copy> = Translations(
-            Langs.EN to Copy("outer", "-"),
-            Langs.ZH_HANS to Copy("外层", "-"),
+            Copy(Langs.EN, "outer", "-"),
+            Copy(Langs.ZH_HANS, "外层", "-"),
         )
         val nested: Translations<Copy> = Translations(
-            Langs.EN to Copy("nested", "-"),
-            Langs.ZH_HANS to Copy("内层", "-"),
+            Copy(Langs.EN, "nested", "-"),
+            Copy(Langs.ZH_HANS, "内层", "-"),
         )
 
         // A component inside a component: the outer element builds the inner one and never learns

@@ -75,10 +75,11 @@ The layout is one `vaadin-app-layout`:
 ### Languages and the site mark
 
 - A language is a BCP 47 tag, not an enum: `Lang("ja")` registers one, `LanguageState(languages = …)`
-  decides which ones the site offers, and every text class declares its copy as
-  `Translations(Langs.EN to …, Langs.ZH_HANS to …)`. A language without an entry falls back to the first
-  declared one, so a newly registered language appears in the menu before its copy is complete, and
-  declaration order is menu order.
+  decides which ones the site offers, and every text class gathers its copy with
+  `Translations(englishSite, chineseSite)` — each copy declares its own language (`i18nLang`), so the
+  table needs no second declaration of it. A language without an entry falls back to the first declared
+  one, so a newly registered language appears in the menu before its copy is complete, and declaration
+  order is menu order.
 - The site mark is an `<img>`: `LayoutConfig.logoSrc` points at the same logo file the README and the
   documentation site show. The demo build (`scaleLogo`) renders it down to 128px, so the repository
   keeps exactly one logo and the bundle does not ship a 1254px original for a 28px slot.

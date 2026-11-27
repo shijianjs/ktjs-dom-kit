@@ -90,6 +90,7 @@ internal class OverviewPage : DemoPage() {
     companion object : OverviewPageDefaultReference() {
 
         private val overviewEnglish: OverviewTexts = OverviewTexts(
+            i18nLang = Langs.EN,
             title = "ktjs-dom-kit overview",
             summary = "A small set of Kotlin/JS helpers for writing native DOM: typed tags, attribute-backed " +
                 "properties, adopted stylesheets and a custom-element adapter.",
@@ -114,6 +115,7 @@ internal class OverviewPage : DemoPage() {
             nextBody = "Typed elements first, then attributes, then stylesheets, then custom elements.",
         )
         private val overviewChinese: OverviewTexts = OverviewTexts(
+            i18nLang = Langs.ZH_HANS,
             title = "ktjs-dom-kit 概览",
             summary = "用类型安全的 Kotlin/JS 写原生 DOM 的一套小工具：标签收窄、属性绑定、adopted 样式表与自定义元素基类。",
             elementsLink = "元素创建",
@@ -134,9 +136,6 @@ internal class OverviewPage : DemoPage() {
             nextHeading = "建议顺序",
             nextBody = "先看元素创建，再看属性绑定、样式表，最后是自定义元素。",
         )
-        private val overviewTexts: Translations<OverviewTexts> = Translations(
-            Langs.EN to overviewEnglish,
-            Langs.ZH_HANS to overviewChinese,
-        )
+        private val overviewTexts: Translations<OverviewTexts> = Translations(overviewEnglish, overviewChinese)
     }
 }

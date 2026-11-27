@@ -11,6 +11,7 @@ import io.github.shijianjs.ktjs.dom.i18n.Translations
  * plus one in `LanguageState.languages`, and no existing string is touched.
  */
 private val englishSite: SiteTexts = SiteTexts(
+    i18nLang = Langs.EN,
     siteTitle = "ktjs-dom-kit",
     langLabel = "English",
     languageLabel = "Language",
@@ -37,6 +38,7 @@ private val englishSite: SiteTexts = SiteTexts(
 )
 
 private val chineseSite: SiteTexts = SiteTexts(
+    i18nLang = Langs.ZH_HANS,
     siteTitle = "ktjs-dom-kit",
     langLabel = "中文",
     languageLabel = "语言",
@@ -63,7 +65,4 @@ private val chineseSite: SiteTexts = SiteTexts(
 )
 
 /** The layout's strings, one entry per registered language. */
-val siteTexts: Translations<SiteTexts> = Translations(
-    Langs.EN to englishSite,
-    Langs.ZH_HANS to chineseSite,
-)
+val siteTexts: Translations<SiteTexts> = Translations(englishSite, chineseSite)

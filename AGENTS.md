@@ -31,8 +31,8 @@
   `Document.installSheets` / `stylesheetHref`；语法糖全在 `dom.css.dsl`：伪类、at-rule、渐变、
   `@supports`、以及拼选择器的 `Selector` 引擎）、
   `dom.loadjs`、`dom.element`、`dom.webcomponent`（`attr` 委托是它的子包：只给自定义元素作者用，对外的
-  公开面基本就是 `attr`）、`dom.i18n`（**通用**的一半：`Lang`/`Langs`、`Translations` 用自己的构造器建表、
-  `LanguageState` 与表上的 `invoke`；站点自己的文案类不在这里）。
+  公开面基本就是 `attr`）、`dom.i18n`（**通用**的一半：`Lang`/`Langs`、`Localized` 与按它建表的
+  `Translations`、`LanguageState` 与表上的 `invoke`；站点自己的文案类不在这里）。
   **这里没有 binder 那一层**：`Translations<T>` 就是节点绑定的对象，`bind` / `createTextNode` /
   `invoke` / `val current` 都在它身上（`pageTexts { textContent = it.intro }`），所以一个组件持有的东西
   就是它自己的文案表。**作用域**（见 `coding-preferences` 第一节）：当前语言与登记都是页面级事实，
@@ -83,11 +83,13 @@
     在 `ktjs-dom-kit` 的 `io.github.shijianjs.ktjs.dom.i18n`，见下条）、`nav/`（`DemoMenu` 的
     `Page`/`Group`/`Entry` 与 `Router`）、`page/`（`DemoPage`、`PageSheet`、`PageClasses`、示例外壳元素）、
     `layout/`（`DemoLayout`、`LayoutSheet`、`LayoutClasses`）。
-  - i18n 分两层：**通用**的 `dom.i18n`（`Lang`/`Langs`、`Translations` 用自己的构造器建表、
-    `LanguageState` 持久化与 `<html lang>`、表上的 `bind`/`createTextNode`/`invoke`）在 `ktjs-dom-kit`，
-    **本站文案**（`SiteTexts` 与各页 text class）留在 demo 侧。绑定形态是
+  - i18n 分两层：**通用**的 `dom.i18n`（`Lang`/`Langs`、`Localized`（一份文案自己声明是哪门语言
+    `i18nLang`）、`Translations` 由这些文案对象建表、`LanguageState` 持久化与 `<html lang>`、
+    表上的 `bind`/`createTextNode`/`invoke`）在 `ktjs-dom-kit`，
+    **本站文案**（`SiteTexts` 与各页 text class，都实现 `Localized`）留在 demo 侧。绑定形态是
     `HtmlTagName.p { pageTexts { textContent = it.intro } }`：元素来自外层块的接收者，设置逻辑
-    全写在 block 里，表不替任何调用点决定「写什么」。
+    全写在 block 里，表不替任何调用点决定「写什么」。语言只在写文案的地方声明一次：
+    `Translations(englishSite, chineseSite)`，不在建表时再配一遍 `Langs.EN to …`。
   - **文本夹着别的子节点时，用具名 `Text` 节点，不用 `textContent`**：`textContent` 会把插槽图标、
     内联 `code` 一起清掉；「只改自己的文本子节点」那类 helper 又说不清有几个文本节点、排在哪、在内联
     节点左边还是右边。做法是页面自己持有 `val lead: Text = document.createTextNode("")`，按位置 `+`

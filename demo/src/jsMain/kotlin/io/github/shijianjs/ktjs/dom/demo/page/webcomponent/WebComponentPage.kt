@@ -103,6 +103,7 @@ internal class WebComponentPage : DemoPage() {
     companion object : WebComponentPageDefaultReference() {
 
         private val webComponentEnglish: WebComponentTexts = WebComponentTexts(
+            i18nLang = Langs.EN,
             title = "Custom elements",
             summary = "A Kotlin class becomes a tag through one adapter: the shadow tree is built in the constructor, " +
                 "the tag is registered once, and the compiler's bridges are removed before defining it.",
@@ -121,6 +122,7 @@ internal class WebComponentPage : DemoPage() {
                 "in its init: one line defines everything the module ships, pages it has never visited included.",
         )
         private val webComponentChinese: WebComponentTexts = WebComponentTexts(
+            i18nLang = Langs.ZH_HANS,
             title = "自定义元素",
             summary = "一个 Kotlin 类通过一个适配基类变成一个标签：构造函数里建好 shadow 树，标签只注册一次，注册前剥掉编译器桥。",
             instancesHeading = "一个标签，多个实例",
@@ -136,9 +138,6 @@ internal class WebComponentPage : DemoPage() {
             registryNote = "读这个列表会初始化每个元素的 reference，而 reference 在自己的 init 里定义标签：" +
                 "一行就定义了模块里的全部标签，包括这个站点还没访问过的页面。",
         )
-        private val webComponentTexts: Translations<WebComponentTexts> = Translations(
-            Langs.EN to webComponentEnglish,
-            Langs.ZH_HANS to webComponentChinese,
-        )
+        private val webComponentTexts: Translations<WebComponentTexts> = Translations(webComponentEnglish, webComponentChinese)
     }
 }

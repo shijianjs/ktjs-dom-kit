@@ -12,14 +12,15 @@ import web.dom.document
  *
  * ```kotlin
  * private val overviewTexts: Translations<OverviewTexts> = Translations(
- *     Langs.EN to overviewEnglish,
- *     Langs.ZH_HANS to overviewChinese,
+ *     overviewEnglish,
+ *     overviewChinese,
  * )
  * ```
  *
- * **A table is declared by its own constructor**: `Translations(Langs.EN to …, Langs.ZH_HANS to …)`.
- * There is no factory function under a second name for the same thing — a table enters the page in one
- * spelling, and a site with no copy for a language simply leaves that entry out.
+ * **A copy object says which language it is** ([Localized.i18nLang]), and the table is built from that
+ * alone: the language is declared where the copy is written, not again at the table. So a table can
+ * neither pair the wrong language with a copy nor hold two copies of one language — both are
+ * constructor errors, not silent overrides.
  *
  * A language that has no entry falls back to the **first** declared one, so a newly registered
  * language (`Lang("ja")`) shows something sensible before its own copy lands, and the language menu
@@ -56,18 +57,40 @@ import web.dom.document
  * can never lag behind a switch. Switching is a site action — `LanguageState.set(lang)` — which rewrites
  * every node on the page in one walk and hands nothing down.
  */
-class Translations<T : Any>(vararg entries: Pair<Lang, T>) {
+/**
+ * A copy object that knows which language it is written in.
+ *
+ * The language of a piece of copy is a property **of that copy**, not of the table that gathers it:
+ * `overviewChinese` is Chinese whether or not anyone lists it there, and the table's only job is to
+ * index the copies it is given. Declaring it again — `Langs.ZH_HANS to overviewChinese` — would be a
+ * second place to get the same fact wrong, so [Translations] takes the language from here.
+ *
+ * Every text class a site declares implements this; nothing else has to.
+ */
+interface Localized {
+    /** The language this copy is written in; also the key of the table that holds it. */
+    val i18nLang: Lang
+}
+
+/**
+ * One text object per language, indexed by the language each copy declares ([Localized.i18nLang]) —
+ * and the site's i18n hook, because a table is all a node needs to know.
+ */
+class Translations<T : Localized>(vararg copies: T) {
 
     init {
-        require(entries.isNotEmpty()) { "Translations(...) needs at least one language" }
+        require(copies.isNotEmpty()) { "Translations(...) needs at least one language" }
+        require(copies.map { it.i18nLang }.distinct().size == copies.size) {
+            "Translations(...) holds two copies of the same language"
+        }
     }
 
-    private val byLanguage: Map<Lang, T> = linkedMapOf(*entries)
+    private val byLanguage: Map<Lang, T> = copies.associateBy { it.i18nLang }
 
     /** The languages this object has copy for, in declaration order. */
     val languages: List<Lang> = byLanguage.keys.toList()
 
-    private val fallback: T = byLanguage.values.first()
+    private val fallback: T = copies.first()
 
     /** Text for [lang], or the first declared language when [lang] has no entry. */
     operator fun get(lang: Lang): T = byLanguage[lang] ?: fallback
@@ -135,5 +158,5 @@ class Translations<T : Any>(vararg entries: Pair<Lang, T>) {
  * while a [Text] node keeps `data`.
  */
 context(element: E)
-operator fun <E : Node, T : Any> Translations<T>.invoke(block: E.(T) -> Unit): E =
+operator fun <E : Node, T : Localized> Translations<T>.invoke(block: E.(T) -> Unit): E =
     bind(element, block)

@@ -18,11 +18,11 @@ import web.storage.localStorage
  */
 class LanguageStateTest {
 
-    private class Copy(val greeting: String)
+    private class Copy(override val i18nLang: Lang, val greeting: String) : Localized
 
     private val copy: Translations<Copy> = Translations(
-        Langs.EN to Copy("Hello"),
-        Langs.ZH_HANS to Copy("你好"),
+        Copy(Langs.EN, "Hello"),
+        Copy(Langs.ZH_HANS, "你好"),
     )
 
     /** The language is page-wide, so it outlives this class: hand the next test a known one. */

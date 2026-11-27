@@ -133,6 +133,7 @@ internal class ElementsPage : DemoPage() {
     companion object : ElementsPageDefaultReference() {
 
         private val elementsEnglish: ElementsTexts = ElementsTexts(
+            i18nLang = Langs.EN,
             title = "Element creation",
             summary = "Every HTML tag has a typed constant in kotlin-browser; dom-kit's createElement carries that " +
                 "type through to the created node.",
@@ -154,6 +155,7 @@ internal class ElementsPage : DemoPage() {
                 "item again built with the same operator.",
         )
         private val elementsChinese: ElementsTexts = ElementsTexts(
+            i18nLang = Langs.ZH_HANS,
             title = "元素创建",
             summary = "kotlin-browser 给每个 HTML 标签都提供了类型化常量，dom-kit 的 createElement 把这个类型一直带到创建结果。",
             typedHeading = "标签决定类型",
@@ -172,10 +174,7 @@ internal class ElementsPage : DemoPage() {
             subtreeCode = "+HtmlTagName.li { textContent = line }",
             subtreeNote = "下面这棵树就是一个表达式：article、标题、段落、列表，列表的每一项同样用这个运算符建。",
         )
-        private val elementsTexts: Translations<ElementsTexts> = Translations(
-            Langs.EN to elementsEnglish,
-            Langs.ZH_HANS to elementsChinese,
-        )
+        private val elementsTexts: Translations<ElementsTexts> = Translations(elementsEnglish, elementsChinese)
         private val SUBTREE: ClassName = ClassName("elements__subtree")
         /** The type name quoted inside the sentence; a token of the API, so it is not translated. */
         private const val TYPED_NODE_TYPE: String = "HTMLParagraphElement"

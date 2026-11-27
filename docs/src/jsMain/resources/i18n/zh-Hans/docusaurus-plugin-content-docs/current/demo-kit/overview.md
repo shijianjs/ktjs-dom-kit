@@ -119,14 +119,16 @@ kit 自带两种语言，并把「语言」当成**数据**，而不是 enum 分
 val language = LanguageState(languages = listOf(Langs.EN, Langs.ZH_HANS, Lang("ja")))
 
 private val siteTexts = Translations(
-    Langs.EN to SiteTexts(siteTitle = "ktjs-dom-kit", …),
-    Langs.ZH_HANS to SiteTexts(siteTitle = "ktjs-dom-kit", …),
-    Lang("ja") to SiteTexts(siteTitle = "ktjs-dom-kit", …),   // 由应用自己注册
+    SiteTexts(i18nLang = Langs.EN, siteTitle = "ktjs-dom-kit", …),
+    SiteTexts(i18nLang = Langs.ZH_HANS, siteTitle = "ktjs-dom-kit", …),
+    SiteTexts(i18nLang = Lang("ja"), siteTitle = "ktjs-dom-kit", …),   // 由应用自己注册
 )
 ```
 
 - `Lang` 是标签之上的 external interface；`Langs` 只放两个内置值，`Lang("ja")` 注册站点有译文的任何
   其他标签。
+- 每个文本对象都实现 `Localized`：它自己声明是哪门语言（`i18nLang`），表按这个建索引。语言只声明一次 ——
+  在写文案的地方 —— 所以表既不可能把语言和文案配错，也不可能装下同一门语言的两份。
 - `LanguageState` 持有语言列表、当前值、`localStorage` 持久化与 `document.documentElement.lang`；语言菜单
   就是从这份列表建的，所以站点没注册的标签根本不会出现。
 - `Translations<T>` 是「一个语言一个文本对象」。缺失的语言回退到**最先声明**的那个 —— 新注册的语言在

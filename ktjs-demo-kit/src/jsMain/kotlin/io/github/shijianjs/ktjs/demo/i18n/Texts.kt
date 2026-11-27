@@ -1,12 +1,16 @@
 package io.github.shijianjs.ktjs.demo.i18n
 
+import io.github.shijianjs.ktjs.dom.i18n.Lang
+import io.github.shijianjs.ktjs.dom.i18n.Localized
+
 /**
  * Every string the layout and the navigation show, in one language.
  *
- * The site keeps one instance per language (`englishSite` / `chineseSite` … in the application) and
- * declares the table with [texts]; a new language is one more entry there plus the same in each page's
- * text class, and no existing string is touched. Body copy of a page is not here: each page owns its
- * own text class the same way.
+ * The site keeps one instance per language (`englishSite` / `chineseSite` … in the application), each
+ * saying which language it is in [i18nLang]; [Translations] gathers them into one table without being
+ * told the language again. A new language is one more instance there plus one in
+ * `LanguageState.languages`, and no existing string is touched. Body copy of a page is not here:
+ * each page owns its own text class the same way.
  *
  * The menu bars use fixed nouns for their buttons ([languageLabel], [themeLabel], [docsLabel]) and put
  * the current value in the menu itself, so opening and choosing never resizes the navbar.
@@ -16,6 +20,7 @@ package io.github.shijianjs.ktjs.demo.i18n
  * translation lands.
  */
 class SiteTexts(
+    override val i18nLang: Lang,
     val siteTitle: String,
     /** Label of this language, shown as the entry in the language menu. */
     val langLabel: String,
@@ -37,4 +42,4 @@ class SiteTexts(
     val systemLabel: String,
     val groupTitles: Map<String, String>,
     val pageTitles: Map<String, String>,
-)
+) : Localized

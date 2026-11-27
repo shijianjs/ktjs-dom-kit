@@ -67,6 +67,7 @@ internal class StylingPage : DemoPage() {
     companion object : StylingPageDefaultReference() {
 
         private val stylingEnglish: StylingTexts = StylingTexts(
+            i18nLang = Langs.EN,
             title = "Stylesheets",
             summary = "A component carries its own sheet and adopts it once; the page and the layout each carry theirs. " +
                 "Nothing is adopted on document, and colours come through as inherited custom properties.",
@@ -87,6 +88,7 @@ internal class StylingPage : DemoPage() {
             chipSelected = "selected",
         )
         private val stylingChinese: StylingTexts = StylingTexts(
+            i18nLang = Langs.ZH_HANS,
             title = "样式表",
             summary = "组件自带一份样式表、adopt 一次；页面和外壳各带一份。document 上不 adopt 任何样式表，" +
                 "颜色通过继承的自定义属性穿过 shadow 边界。",
@@ -105,9 +107,6 @@ internal class StylingPage : DemoPage() {
             chipPlain = "普通",
             chipSelected = "选中",
         )
-        private val stylingTexts: Translations<StylingTexts> = Translations(
-            Langs.EN to stylingEnglish,
-            Langs.ZH_HANS to stylingChinese,
-        )
+        private val stylingTexts: Translations<StylingTexts> = Translations(stylingEnglish, stylingChinese)
     }
 }
