@@ -89,14 +89,14 @@ fun main() {
 
     layout.mount(
         LayoutConfig(
-            menu = siteMenu(),
+            menu = SiteMenu.menu,
             language = language,
             theme = theme,
-            texts = siteTexts,
-            siteVersion = KIT_VERSION,
-            docsUrl = DOCS_URL,
-            apiUrl = API_URL,
-            sourceUrl = SOURCE_URL,
+            texts = SiteTexts.translations,
+            siteVersion = SiteMenu.VERSION,
+            docsUrl = SiteMenu.DOCS_URL,
+            apiUrl = SiteMenu.API_URL,
+            sourceUrl = SiteMenu.SOURCE_URL,
             logoSrc = "img/ktjs-dom-kit-logo.png",
         ),
     )
@@ -118,11 +118,14 @@ kit 自带两种语言，并把「语言」当成**数据**，而不是 enum 分
 ```kotlin
 val language = LanguageState(languages = listOf(Langs.EN, Langs.ZH_HANS, Lang("ja")))
 
-private val siteTexts = Translations(
-    SiteTexts(i18nLang = Langs.EN, siteTitle = "ktjs-dom-kit", …),
-    SiteTexts(i18nLang = Langs.ZH_HANS, siteTitle = "ktjs-dom-kit", …),
-    SiteTexts(i18nLang = Lang("ja"), siteTitle = "ktjs-dom-kit", …),   // 由应用自己注册
-)
+// SiteTexts.kt：一个语言一份文案，收在同名 object 里
+object SiteTexts {
+    private val englishSite = Copy(i18nLang = Langs.EN, siteTitle = "ktjs-dom-kit", …)
+    private val chineseSite = Copy(i18nLang = Langs.ZH_HANS, siteTitle = "ktjs-dom-kit", …)
+    private val japaneseSite = Copy(i18nLang = Lang("ja"), siteTitle = "ktjs-dom-kit", …)   // 由应用自己注册
+
+    val translations = Translations(englishSite, chineseSite, japaneseSite)
+}
 ```
 
 - `Lang` 是标签之上的 external interface；`Langs` 只放两个内置值，`Lang("ja")` 注册站点有译文的任何

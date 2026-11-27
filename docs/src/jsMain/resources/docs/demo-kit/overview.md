@@ -95,14 +95,14 @@ fun main() {
 
     layout.mount(
         LayoutConfig(
-            menu = siteMenu(),
+            menu = SiteMenu.menu,
             language = language,
             theme = theme,
-            texts = siteTexts,
-            siteVersion = KIT_VERSION,
-            docsUrl = DOCS_URL,
-            apiUrl = API_URL,
-            sourceUrl = SOURCE_URL,
+            texts = SiteTexts.translations,
+            siteVersion = SiteMenu.VERSION,
+            docsUrl = SiteMenu.DOCS_URL,
+            apiUrl = SiteMenu.API_URL,
+            sourceUrl = SiteMenu.SOURCE_URL,
             logoSrc = "img/ktjs-dom-kit-logo.png",
         ),
     )
@@ -125,11 +125,14 @@ The kit ships two languages and treats a language as **data**, not an enum branc
 ```kotlin
 val language = LanguageState(languages = listOf(Langs.EN, Langs.ZH_HANS, Lang("ja")))
 
-private val siteTexts = Translations(
-    SiteTexts(i18nLang = Langs.EN, siteTitle = "ktjs-dom-kit", …),
-    SiteTexts(i18nLang = Langs.ZH_HANS, siteTitle = "ktjs-dom-kit", …),
-    SiteTexts(i18nLang = Lang("ja"), siteTitle = "ktjs-dom-kit", …),   // registered by the application
-)
+// SiteTexts.kt: one copy per language, folded into the same-named object
+object SiteTexts {
+    private val englishSite = Copy(i18nLang = Langs.EN, siteTitle = "ktjs-dom-kit", …)
+    private val chineseSite = Copy(i18nLang = Langs.ZH_HANS, siteTitle = "ktjs-dom-kit", …)
+    private val japaneseSite = Copy(i18nLang = Lang("ja"), siteTitle = "ktjs-dom-kit", …)   // registered by the application
+
+    val translations = Translations(englishSite, chineseSite, japaneseSite)
+}
 ```
 
 - `Lang` is an external interface over a tag; `Langs` holds the two built-ins and `Lang("ja")` registers
