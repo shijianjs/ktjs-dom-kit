@@ -6,6 +6,8 @@ import io.github.shijianjs.ktjs.dom.i18n.I18nBinder
 import io.github.shijianjs.ktjs.dom.i18n.Langs
 import io.github.shijianjs.ktjs.demo.page.DemoPage
 import web.dom.TagName
+import web.dom.Text
+import web.dom.document
 import io.github.shijianjs.ktjs.dom.i18n.Translations
 import io.github.shijianjs.ktjs.dom.i18n.invoke
 import io.github.shijianjs.ktjs.demo.page.ExampleBox
@@ -20,6 +22,7 @@ import web.dom.clickEvent
 import web.cssom.ClassName
 import web.events.addHandler
 import web.html.HTMLElement
+import web.html.HTMLParagraphElement
 import web.html.HtmlTagName
 
 /**
@@ -35,6 +38,37 @@ internal class ElementsPage : DemoPage() {
     override val i18nBinder: I18nBinder<ElementsTexts> = I18nBinder(elementsTexts)
 
     private val list: HTMLElement = HtmlTagName.ul()
+
+    /**
+     * A sentence that carries an inline node — the case `textContent` cannot express and a "replace the
+     * text children" helper only pretends to.
+     *
+     * The copy is **two named [Text] nodes the page owns** ([noteLead], [noteTail]), and the quoted
+     * type name between them is an element node ([noteCode]). Each node is appended where it belongs,
+     * in this order, so what a reader sees is what the constructor says: text, code, text. A helper that
+     * rewrote "the node's own text children" would have to decide which text node it means, whether
+     * there is one or three, and on which side of the code they sit — that decision belongs to the page,
+     * not to the binder.
+     */
+    private val noteLead: Text = document.createTextNode("")
+
+    private val noteTail: Text = document.createTextNode("")
+
+    private val noteCode: HTMLElement = HtmlTagName.code {
+        ink()
+        textContent = TYPED_NODE_TYPE
+    }
+
+    /** The paragraph above, built once; the binder writes its two [Text] nodes on every switch. */
+    private val typedNote: HTMLParagraphElement = HtmlTagName.p {
+        i18nBinder {
+            noteLead.data = it.typedNoteLead
+            noteTail.data = it.typedNoteTail
+        }
+        appendChild(noteLead)
+        appendChild(noteCode)
+        appendChild(noteTail)
+    }
 
     private var entries = 0
 
@@ -52,7 +86,7 @@ internal class ElementsPage : DemoPage() {
             ExampleBox.NAME {
                 add(
                     HtmlTagName.h3 { i18nBinder { textContent = it.typedNode } },
-                    HtmlTagName.p { i18nBinder { textContent = it.typedNote } },
+                    typedNote,
                     Row.NAME { add(HtmlTagName.code { ink(); textContent = "HtmlTagName.a { href = … }" }) },
                 )
             },
@@ -119,7 +153,8 @@ internal class ElementsPage : DemoPage() {
             typedHint = "Every node in this example was built from a typed tag — not one string tag name in sight.",
             typedExample = "HtmlTagName.h2 / HtmlTagName.p / HtmlTagName.a / HtmlTagName.code",
             typedNode = "Created with a typed tag",
-            typedNote = "No cast and no querySelector: the created node already is the element type.",
+            typedNoteLead = "No cast and no querySelector: the created node already is an ",
+            typedNoteTail = " — the tag decided the type, not the call site.",
             collectionHeading = "Updating a collection in place",
             collectionHint = "Adding an entry appends one item; nothing is cleared and the page is not rebuilt.",
             addLabel = "Add entry",
@@ -138,7 +173,8 @@ internal class ElementsPage : DemoPage() {
             typedHint = "下面每个节点都是从类型化标签建出来的，一个字符串标签都没有。",
             typedExample = "HtmlTagName.h2 / HtmlTagName.p / HtmlTagName.a / HtmlTagName.code",
             typedNode = "用类型化标签建出来的节点",
-            typedNote = "不需要强转，也不需要 querySelector：建出来的就是那个元素类型。",
+            typedNoteLead = "不需要强转，也不需要 querySelector：建出来的就是 ",
+            typedNoteTail = "，类型由标签决定，不由调用点决定。",
             collectionHeading = "就地更新集合",
             collectionHint = "新增条目只 append 一项，不清空，也不重建页面。",
             addLabel = "新增一条",
@@ -154,6 +190,8 @@ internal class ElementsPage : DemoPage() {
             Langs.ZH_HANS to elementsChinese,
         )
         private val SUBTREE: ClassName = ClassName("elements__subtree")
+        /** The type name quoted inside the sentence; a token of the API, so it is not translated. */
+        private const val TYPED_NODE_TYPE: String = "HTMLParagraphElement"
         /** The lines the built subtree shows, and the code the page quotes next to it. */
         private val SUBTREE_LINES: List<String> = listOf(
             "+HtmlTagName.h3 { textContent = \"…\" }",

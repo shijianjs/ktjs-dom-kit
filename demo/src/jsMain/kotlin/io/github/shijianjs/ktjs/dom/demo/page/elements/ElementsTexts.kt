@@ -10,7 +10,9 @@ internal class ElementsTexts(
     val typedHint: String,
     val typedExample: String,
     val typedNode: String,
-    val typedNote: String,
+    /** The sentence's two text nodes; the inline code between them is not translatable. */
+    val typedNoteLead: String,
+    val typedNoteTail: String,
     val collectionHeading: String,
     val collectionHint: String,
     val addLabel: String,

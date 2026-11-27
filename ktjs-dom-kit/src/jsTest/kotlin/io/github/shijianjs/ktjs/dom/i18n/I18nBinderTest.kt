@@ -6,6 +6,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import web.cssom.ClassName
+import web.dom.Text
+import web.dom.document
+import web.html.HTMLElement
 import web.html.HTMLAnchorElement
 import web.html.HTMLParagraphElement
 import web.html.HtmlTagName
@@ -126,5 +129,44 @@ class I18nBinderTest {
         banner.applyTranslation(Langs.ZH_HANS)
 
         assertEquals("你好", banner.label.textContent, "the default walks the binder it was given")
+    }
+
+    /**
+     * Text and an element node in one paragraph — the shape `textContent` cannot express.
+     *
+     * The page owns two [Text] nodes and appends them on either side of a `code` node, so the block
+     * writes `lead.data` / `tail.data` by name. Nothing here has to guess how many text children the
+     * paragraph has or where the inline node sits: the constructor says it, and a language switch keeps
+     * the `code` node exactly where it was.
+     */
+    @Test
+    fun `a block writes the text nodes the element holds, around an inline node`() {
+        val lead: Text = document.createTextNode("")
+        val tail: Text = document.createTextNode("")
+        val code: HTMLElement = HtmlTagName.code { textContent = "Copy" }
+
+        val paragraph = HtmlTagName.p {
+            i18nBinder {
+                lead.data = it.greeting
+                tail.data = it.note
+            }
+            appendChild(lead)
+            appendChild(code)
+            appendChild(tail)
+        }
+        i18nBinder.apply(Langs.EN)
+
+        assertEquals("Hello", lead.data)
+        assertEquals("Second field", tail.data)
+        assertSame(code, paragraph.childNodes.item(1), "the inline node keeps its position")
+
+        i18nBinder.apply(Langs.ZH_HANS)
+
+        assertEquals("你好", lead.data)
+        assertEquals("第二个字段", tail.data)
+        assertSame(code, paragraph.childNodes.item(1), "a switch rewrites text, it does not rebuild the tree")
+        assertEquals(3, paragraph.childNodes.length, "two text nodes and one code node, still three")
+        assertSame(lead, paragraph.firstChild, "the leading text node stays first")
+        assertSame(tail, paragraph.lastChild, "the trailing text node stays last")
     }
 }
