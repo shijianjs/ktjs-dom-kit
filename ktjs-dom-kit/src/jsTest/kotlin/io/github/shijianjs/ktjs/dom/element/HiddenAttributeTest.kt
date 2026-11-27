@@ -1,10 +1,12 @@
 package io.github.shijianjs.ktjs.dom.element
 
+import web.dom.document
 import web.html.HtmlTagName
 import web.html.Hidden
 import web.html.`true`
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 /**
@@ -34,5 +36,25 @@ class HiddenAttributeTest {
         assertEquals(true, element.hiddenAttr.value)
         element.hiddenAttr.clear()
         assertNull(element.getAttribute("hidden"))
+    }
+
+    /**
+     * The point of the write path is that the element stops being rendered, not that some attribute
+     * string shows up: this puts the element in the document and reads the layout back.
+     */
+    @Test
+    fun trueStopsTheElementFromBeingRendered() {
+        val element = HtmlTagName.div.createElement()
+        for (child in listOf(HtmlTagName.span.createElement())) element.appendChild(child)
+        document.body.appendChild(element)
+        try {
+            assertNotNull(element.offsetParent)
+            element.hiddenAttr.value = true
+            assertNull(element.offsetParent)
+            element.hiddenAttr.value = false
+            assertNotNull(element.offsetParent)
+        } finally {
+            element.remove()
+        }
     }
 }
