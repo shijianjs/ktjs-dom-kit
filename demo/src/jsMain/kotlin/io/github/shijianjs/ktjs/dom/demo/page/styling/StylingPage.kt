@@ -1,17 +1,17 @@
 package io.github.shijianjs.ktjs.dom.demo.page.styling
 
-import io.github.shijianjs.ktjs.demo.i18n.Binder
-import io.github.shijianjs.ktjs.demo.i18n.Lang
-import io.github.shijianjs.ktjs.demo.i18n.Langs
+import io.github.shijianjs.ktjs.dom.i18n.I18nBinder
+import io.github.shijianjs.ktjs.dom.i18n.Lang
+import io.github.shijianjs.ktjs.dom.i18n.Langs
 import io.github.shijianjs.ktjs.demo.page.DemoPage
 import io.github.shijianjs.ktjs.dom.element.invoke
-import io.github.shijianjs.ktjs.demo.i18n.Translations
-import io.github.shijianjs.ktjs.demo.i18n.invoke
+import io.github.shijianjs.ktjs.dom.i18n.Translations
+import io.github.shijianjs.ktjs.dom.i18n.invoke
 import io.github.shijianjs.ktjs.demo.page.ExampleBox
 import io.github.shijianjs.ktjs.demo.page.Row
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
 import io.github.shijianjs.ktjs.demo.page.ink
-import io.github.shijianjs.ktjs.demo.i18n.texts
+import io.github.shijianjs.ktjs.dom.i18n.texts
 import web.html.HtmlTagName
 
 /**
@@ -20,7 +20,7 @@ import web.html.HtmlTagName
  */
 internal class StylingPage : DemoPage() {
 
-    private val texts = Binder(stylingTexts)
+    private val i18nBinder = I18nBinder(stylingTexts)
 
     private val hoverBox = HoverBox.NAME()
 
@@ -29,31 +29,31 @@ internal class StylingPage : DemoPage() {
     init {
         val adopted = SectionBlock.NAME {
             show()
-            texts { setText(it.adoptedHeading, it.adoptedHint) }
+            i18nBinder { setText(it.adoptedHeading, it.adoptedHint) }
         }
         adopted.body.append(
             ExampleBox.NAME { add(hoverBox) },
-            HtmlTagName.p { texts { textContent = it.adoptedNote } },
+            HtmlTagName.p { i18nBinder { textContent = it.adoptedNote } },
             Row.NAME { add(HtmlTagName.code { ink(); textContent = "attachStyledShadow(RESET, BOX_SHEET)" }) },
         )
 
         val ladder = SectionBlock.NAME {
             show()
-            texts { heading.textContent = it.ladderHeading }
+            i18nBinder { heading.textContent = it.ladderHeading }
         }
         ladder.body.append(
-            ExampleBox.NAME { add(HtmlTagName.p { texts { textContent = it.inlineStep } }) },
-            ExampleBox.NAME { add(HtmlTagName.p { texts { textContent = it.sheetStep } }) },
-            ExampleBox.NAME { add(HtmlTagName.p { texts { textContent = it.sharedStep } }) },
+            ExampleBox.NAME { add(HtmlTagName.p { i18nBinder { textContent = it.inlineStep } }) },
+            ExampleBox.NAME { add(HtmlTagName.p { i18nBinder { textContent = it.sheetStep } }) },
+            ExampleBox.NAME { add(HtmlTagName.p { i18nBinder { textContent = it.sharedStep } }) },
         )
 
         val selector = SectionBlock.NAME {
             show()
-            texts { setText(it.selectorHeading, it.selectorHint) }
+            i18nBinder { setText(it.selectorHeading, it.selectorHint) }
         }
         selector.body.append(
             ExampleBox.NAME { add(selectorStrip) },
-            HtmlTagName.p { texts { textContent = it.selectorNote } },
+            HtmlTagName.p { i18nBinder { textContent = it.selectorNote } },
             Row.NAME { add(HtmlTagName.code { ink(); textContent = "compound(className(CHIP), className(SELECTED))" }) },
             Row.NAME { add(HtmlTagName.code { ink(); textContent = "className(ROW) child attributeSelector(\"aria-current\")" }) },
         )
@@ -65,7 +65,7 @@ internal class StylingPage : DemoPage() {
         val current = stylingTexts[lang]
         setTitle(current.title)
         setSummary(current.summary)
-        texts.apply(lang)
+        i18nBinder.apply(lang)
         hoverBox.labelText = current.hoverLabel
         selectorStrip.setLabels(current.chipPlain, current.chipSelected)
     }

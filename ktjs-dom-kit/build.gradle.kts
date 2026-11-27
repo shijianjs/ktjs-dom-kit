@@ -9,8 +9,9 @@ plugins {
  * Generic DOM helpers for Kotlin/JS.
  *
  * `CustomElementAdapter` is the base for custom elements written in Kotlin; `attachShadowRoot` /
- * `attachStyledShadow` attach a shadow root (the latter adopting constructed `CSSStyleSheet`s), and
- * `HTMLElement.inlineStyle` is the typed view used to style a node in place.
+ * `attachStyledShadow` attach a shadow root (the latter adopting constructed `CSSStyleSheet`s),
+ * `HTMLElement.inlineStyle` is the typed view used to style a node in place, and `dom.i18n` is the
+ * generic half of a translated site (`Lang`, `Translations`, `LanguageState`, `I18nBinder`).
  *
  * It wraps no npm package, so the version is its own semantic one instead of the
  * `{npm version}-kt.{revision}` scheme the npm-backed libraries in this repository follow.
@@ -26,7 +27,7 @@ val npmVersions = rootProject.extra["npmVersions"] as Map<String, String>
 
 version = "0.2.0$versionSuffix"
 description =
-    "Generic Kotlin/JS DOM helpers: custom-element base class, shadow-root styles, typed inline styles."
+    "Generic Kotlin/JS DOM helpers: custom-element base class, shadow-root styles, typed inline styles, i18n binding."
 
 kotlin {
     js {

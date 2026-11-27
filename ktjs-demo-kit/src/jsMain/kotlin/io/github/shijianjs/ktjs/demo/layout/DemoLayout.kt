@@ -10,11 +10,11 @@ import io.github.shijianjs.ktjs.vaadin.themablemixin.setTheme
 import io.github.shijianjs.ktjs.vaadin.horizontallayout.HorizontalLayoutVariants
 import io.github.shijianjs.ktjs.vaadin.menubar.MenuBarVariants
 import io.github.shijianjs.ktjs.vaadin.verticallayout.VerticalLayoutVariants
-import io.github.shijianjs.ktjs.demo.i18n.Lang
-import io.github.shijianjs.ktjs.demo.i18n.LanguageState
+import io.github.shijianjs.ktjs.dom.i18n.Lang
+import io.github.shijianjs.ktjs.dom.i18n.LanguageState
 import io.github.shijianjs.ktjs.demo.i18n.SiteTexts
-import io.github.shijianjs.ktjs.demo.i18n.Translations
-import io.github.shijianjs.ktjs.demo.i18n.code
+import io.github.shijianjs.ktjs.dom.i18n.Translations
+import io.github.shijianjs.ktjs.dom.i18n.code
 import io.github.shijianjs.ktjs.demo.nav.DemoMenu
 import io.github.shijianjs.ktjs.demo.nav.Entry
 import io.github.shijianjs.ktjs.demo.nav.Page

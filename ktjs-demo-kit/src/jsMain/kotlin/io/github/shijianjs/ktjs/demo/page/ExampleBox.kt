@@ -34,7 +34,7 @@ import web.html.HtmlTagName
  *
  * [caption] is a node rather than a string slot on [show] for the same reason every string is bound
  * late here: the copy arrives from the page's translation, so a page registers
- * `texts { caption.textContent = it.stepNote }` on the box it is building.
+ * `i18nBinder { caption.textContent = it.stepNote }` on the box it is building.
  */
 class ExampleBox : CustomElementAdapter() {
     /**

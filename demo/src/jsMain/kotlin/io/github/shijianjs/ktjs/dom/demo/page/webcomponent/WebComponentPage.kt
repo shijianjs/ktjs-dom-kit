@@ -1,17 +1,17 @@
 package io.github.shijianjs.ktjs.dom.demo.page.webcomponent
 
 import io.github.shijianjs.ktjs.dom.element.invoke
-import io.github.shijianjs.ktjs.demo.i18n.Binder
-import io.github.shijianjs.ktjs.demo.i18n.Lang
-import io.github.shijianjs.ktjs.demo.i18n.Langs
+import io.github.shijianjs.ktjs.dom.i18n.I18nBinder
+import io.github.shijianjs.ktjs.dom.i18n.Lang
+import io.github.shijianjs.ktjs.dom.i18n.Langs
 import io.github.shijianjs.ktjs.demo.page.DemoPage
-import io.github.shijianjs.ktjs.demo.i18n.Translations
-import io.github.shijianjs.ktjs.demo.i18n.invoke
+import io.github.shijianjs.ktjs.dom.i18n.Translations
+import io.github.shijianjs.ktjs.dom.i18n.invoke
 import io.github.shijianjs.ktjs.demo.page.ExampleBox
 import io.github.shijianjs.ktjs.demo.page.Row
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
 import io.github.shijianjs.ktjs.demo.page.ink
-import io.github.shijianjs.ktjs.demo.i18n.texts
+import io.github.shijianjs.ktjs.dom.i18n.texts
 import io.github.shijianjs.ktjs.dom.demo.page.DemoCustomElements
 import io.github.shijianjs.ktjs.vaadin.button.createButton
 import web.dom.clickEvent
@@ -24,7 +24,7 @@ import web.html.HtmlTagName
  */
 internal class WebComponentPage : DemoPage() {
 
-    private val texts = Binder(webComponentTexts)
+    private val i18nBinder = I18nBinder(webComponentTexts)
 
     private val instanceHost = HtmlTagName.div()
 
@@ -35,11 +35,11 @@ internal class WebComponentPage : DemoPage() {
     init {
         val instances = SectionBlock.NAME {
             show()
-            texts { setText(it.instancesHeading, it.instancesHint) }
+            i18nBinder { setText(it.instancesHeading, it.instancesHint) }
         }
 
         val addInstance = createButton {
-            texts { textContent = it.addInstanceLabel }
+            i18nBinder { textContent = it.addInstanceLabel }
         }
         addInstance.clickEvent.addHandler { appendCounter() }
 
@@ -49,14 +49,14 @@ internal class WebComponentPage : DemoPage() {
                 add(
                     addInstance,
                     instanceHost,
-                    HtmlTagName.p { texts { textContent = it.instancesNote } },
+                    HtmlTagName.p { i18nBinder { textContent = it.instancesNote } },
                 )
             },
         )
 
         val definition = SectionBlock.NAME {
             show()
-            texts { setText(it.definitionHeading, it.definitionHint) }
+            i18nBinder { setText(it.definitionHeading, it.definitionHint) }
         }
         definition.body.append(
             Row.NAME { add(HtmlTagName.code { ink(); textContent = "js { compilerOptions { target = \"es2015\" } }" }) },
@@ -68,7 +68,7 @@ internal class WebComponentPage : DemoPage() {
                 ink()
                 textContent = "val counter: DemoCounter = DemoCounter.NAME() // registers, then creates"
             }) },
-            HtmlTagName.p { texts { textContent = it.definitionNote } },
+            HtmlTagName.p { i18nBinder { textContent = it.definitionNote } },
         )
 
         body.append(instances.root, definition.root, registrySection().root)
@@ -78,7 +78,7 @@ internal class WebComponentPage : DemoPage() {
         val current = webComponentTexts[lang]
         setTitle(current.title)
         setSummary(current.summary)
-        texts.apply(lang)
+        i18nBinder.apply(lang)
 
         incrementLabel = current.incrementLabel
         counters.forEach { it.incrementLabel = incrementLabel }
@@ -99,13 +99,13 @@ internal class WebComponentPage : DemoPage() {
     private fun registrySection(): SectionBlock {
         val section = SectionBlock.NAME {
             show()
-            texts { setText(it.registryHeading, it.registryHint) }
+            i18nBinder { setText(it.registryHeading, it.registryHint) }
         }
 
         section.body.append(
             Row.NAME { add(HtmlTagName.code { ink(); textContent = "DemoCustomElements.TAGS.size // ${DemoCustomElements.TAGS.size}" }) },
             Row.NAME { add(HtmlTagName.code { ink(); textContent = DemoCustomElements.TAGS.joinToString(" ") { "<$it>" } }) },
-            HtmlTagName.p { texts { textContent = it.registryNote } },
+            HtmlTagName.p { i18nBinder { textContent = it.registryNote } },
         )
         return section
     }

@@ -1,4 +1,4 @@
-package io.github.shijianjs.ktjs.demo.i18n
+package io.github.shijianjs.ktjs.dom.i18n
 
 import io.github.shijianjs.ktjs.dom.element.invoke
 import kotlin.test.Test
@@ -12,17 +12,17 @@ import web.html.HtmlTagName
 private val REGISTERED: ClassName = ClassName("registered")
 
 /**
- * What [Binder] promises: registration writes nothing by itself, `apply` runs the blocks with the
+ * What [I18nBinder] promises: registration writes nothing by itself, `apply` runs the blocks with the
  * chosen language, and the call site never spells out the element.
  *
- * These run in a real Chromium: [Binder] holds a [js.collections.WeakMap] and [js.memory.WeakRef], and
- * whether those behave as promised is the browser's answer, not a stub's.
+ * These run in a real Chromium: [I18nBinder] holds a [js.collections.WeakMap] and [js.memory.WeakRef],
+ * and whether those behave as promised is the browser's answer, not a stub's.
  */
-class BinderTest {
+class I18nBinderTest {
 
     private class Copy(val greeting: String, val note: String)
 
-    private val binder: Binder<Copy> = Binder(
+    private val i18nBinder: I18nBinder<Copy> = I18nBinder(
         texts(
             Langs.EN to Copy(greeting = "Hello", note = "Second field"),
             Langs.ZH_HANS to Copy(greeting = "你好", note = "第二个字段"),
@@ -31,21 +31,21 @@ class BinderTest {
 
     @Test
     fun `registration writes nothing until a language is applied`() {
-        val paragraph = HtmlTagName.p { binder { textContent = it.greeting } }
+        val paragraph = HtmlTagName.p { i18nBinder { textContent = it.greeting } }
 
         assertEquals("", paragraph.textContent)
 
-        binder.apply(Langs.EN)
+        i18nBinder.apply(Langs.EN)
         assertEquals("Hello", paragraph.textContent)
-        assertEquals("Hello", binder.current.greeting)
+        assertEquals("Hello", i18nBinder.current.greeting)
     }
 
     @Test
     fun `a language switch rewrites the element already built`() {
-        val paragraph = HtmlTagName.p { binder { textContent = it.greeting } }
-        binder.apply(Langs.EN)
+        val paragraph = HtmlTagName.p { i18nBinder { textContent = it.greeting } }
+        i18nBinder.apply(Langs.EN)
 
-        binder.apply(Langs.ZH_HANS)
+        i18nBinder.apply(Langs.ZH_HANS)
 
         assertEquals("你好", paragraph.textContent)
     }
@@ -53,13 +53,13 @@ class BinderTest {
     @Test
     fun `the block receives the element and writes more than text`() {
         val div = HtmlTagName.div {
-            binder {
+            i18nBinder {
                 textContent = it.greeting
                 title = it.note
                 classList.add(REGISTERED)
             }
         }
-        binder.apply(Langs.EN)
+        i18nBinder.apply(Langs.EN)
 
         assertEquals("Hello", div.textContent)
         assertEquals("Second field", div.title, "a second property is the block's business, not the binder's")
@@ -69,10 +69,10 @@ class BinderTest {
     @Test
     fun `one element takes more than one block, in registration order`() {
         val div = HtmlTagName.div {
-            binder { textContent = it.greeting }
-            binder { title = it.note }
+            i18nBinder { textContent = it.greeting }
+            i18nBinder { title = it.note }
         }
-        binder.apply(Langs.ZH_HANS)
+        i18nBinder.apply(Langs.ZH_HANS)
 
         assertEquals("你好", div.textContent)
         assertEquals("第二个字段", div.title)
@@ -82,14 +82,14 @@ class BinderTest {
     fun `a second block on the same element does not register it twice`() {
         var runs = 0
         val span = HtmlTagName.span {
-            binder {
+            i18nBinder {
                 runs++
                 textContent = it.greeting
             }
-            binder { title = it.note }
+            i18nBinder { title = it.note }
         }
 
-        binder.apply(Langs.EN)
+        i18nBinder.apply(Langs.EN)
         assertEquals(1, runs, "apply walks each element once, however many blocks it has")
     }
 
@@ -97,12 +97,12 @@ class BinderTest {
     fun `the operator returns the element it was registered on`() {
         val link: HTMLAnchorElement = HtmlTagName.a {
             href = "#docs"
-            binder { textContent = it.greeting }
+            i18nBinder { textContent = it.greeting }
         }
-        binder.apply(Langs.EN)
+        i18nBinder.apply(Langs.EN)
 
         assertEquals("A", link.tagName, "the expression keeps the concrete element type")
         assertEquals("Hello", link.textContent)
-        assertSame(link, binder.bind(link) { title = it.note }, "bind hands the node back untouched")
+        assertSame(link, i18nBinder.bind(link) { title = it.note }, "bind hands the node back untouched")
     }
 }

@@ -1,6 +1,6 @@
 package io.github.shijianjs.ktjs.demo.page
 
-import io.github.shijianjs.ktjs.demo.i18n.Lang
+import io.github.shijianjs.ktjs.dom.i18n.Lang
 import io.github.shijianjs.ktjs.demo.nav.Page
 import io.github.shijianjs.ktjs.demo.style.RESET
 import io.github.shijianjs.ktjs.dom.css.rehostLinkedSheet

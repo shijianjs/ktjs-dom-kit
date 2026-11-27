@@ -31,7 +31,8 @@
   `Document.installSheets` / `stylesheetHref`；语法糖全在 `dom.css.dsl`：伪类、at-rule、渐变、
   `@supports`、以及拼选择器的 `Selector` 引擎）、
   `dom.loadjs`、`dom.element`、`dom.webcomponent`（`attr` 委托是它的子包：只给自定义元素作者用，对外的
-  公开面基本就是 `attr`）。
+  公开面基本就是 `attr`）、`dom.i18n`（**通用**的一半：`Lang`/`Langs`、`Translations` + `texts(...)` 建表、
+  `LanguageState`、`I18nBinder` 与它的 `invoke`；站点自己的文案类不在这里）。
   它用 `api(project(":ktjs-wrapper-kit"))` 把 wrapper 那一半也交给页面代码，所以对外 API 仍是完整的一份。
   `dom.loadjs` 的 `invoke` 两个形式都是 `suspend`（单路径，或一个路径列表并发跑完再返回），模块因此 `api` 依赖
   `kotlinx-coroutines-core`（`kotlin-browser` 只把它声明成 `implementation`，不会传给消费方）：页面写
@@ -69,9 +70,15 @@
   是集成测试也是浏览器验收：`./gradlew :demo:e2eTest`（Playwright，含截图与几何断言）。
   - 包按归属切（`io.github.shijianjs.ktjs.demo`）：根包不再放文件，全部按 owner 分包——
     `style/`（`Palette`、`RESET`、`Theme`——站点自己那套「一起变」的视觉，别处都不许重写）、
-    `i18n/`（`Lang`、`LanguageState`、`Translations`、`SiteTexts`、`Binder`）、`nav/`（`DemoMenu` 的
-    `Page`/`Group`/`Entry` 与 `Router`）、`page/`（`DemoPage`、`Blocks`、`PageSheet`、`PageClasses`）、
+    `i18n/`（只剩本站的 `SiteTexts`；通用的 `Lang`/`Langs`/`Translations`/`I18nBinder`/`LanguageState`
+    在 `ktjs-dom-kit` 的 `io.github.shijianjs.ktjs.dom.i18n`，见下条）、`nav/`（`DemoMenu` 的
+    `Page`/`Group`/`Entry` 与 `Router`）、`page/`（`DemoPage`、`PageSheet`、`PageClasses`、示例外壳元素）、
     `layout/`（`DemoLayout`、`LayoutSheet`、`LayoutClasses`）。
+  - i18n 分两层：**通用**的 `dom.i18n`（`Lang`/`Langs`、`Translations` + `texts(...)` 建表、
+    `LanguageState` 持久化与 `<html lang>`、`I18nBinder` + `invoke`）在 `ktjs-dom-kit`，
+    **本站文案**（`SiteTexts` 与各页 text class）留在 demo 侧。绑定形态是
+    `HtmlTagName.p { i18nBinder { textContent = it.intro } }`：元素来自外层块的接收者，设置逻辑
+    全写在 block 里，`I18nBinder` 不替任何调用点决定「写什么」。
   - 名字别用 `shell`：开发语境里 shell 是命令行；这个类是站点布局（`DemoLayout`），配置对象是
     `LayoutConfig`，样式表是 `LAYOUT_SHEET`。同理整站导航菜单叫 `DemoMenu`，不叫 catalog。
   - 没有「元素 helper」层：建节点直接用 `TagName<T>` 的三种写法——父节点已决定就用

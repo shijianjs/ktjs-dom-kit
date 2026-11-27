@@ -1,4 +1,4 @@
-package io.github.shijianjs.ktjs.demo.i18n
+package io.github.shijianjs.ktjs.dom.i18n
 
 import web.dom.document
 import web.storage.localStorage
@@ -17,7 +17,7 @@ import web.storage.localStorage
  */
 class LanguageState(
     val languages: List<Lang> = listOf(Langs.EN, Langs.ZH_HANS),
-    private val storageKey: String = "ktjs-demo-lang",
+    private val storageKey: String = "ktjs-lang",
     initial: Lang = languages.first(),
 ) {
     init {

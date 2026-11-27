@@ -1,4 +1,4 @@
-package io.github.shijianjs.ktjs.demo.i18n
+package io.github.shijianjs.ktjs.dom.i18n
 
 /**
  * One text object per language.
@@ -8,7 +8,7 @@ package io.github.shijianjs.ktjs.demo.i18n
  * An application declares it in one line and gets the resolution rules for free:
  *
  * ```kotlin
- * private val texts: Translations<OverviewTexts> = texts(
+ * private val overviewTexts: Translations<OverviewTexts> = texts(
  *     Langs.EN to overviewEnglish,
  *     Langs.ZH_HANS to overviewChinese,
  * )

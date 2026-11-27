@@ -66,6 +66,7 @@ flowchart LR
 | `attribute/` | the `attr` property delegate: `attr`, `AttributeChange`, the provider and the delegate behind it, and the property-name rule; `attribute/types/` holds the codecs — one per type the delegate knows, plus `enumAttributeCodec` |
 | `css/` | `cssSheet { … }` / `cssText { … }`, and the typed values cssom does not model (`RadialGradientShape`, `radialGradient`, `pointerEventsNone`, `SupportsQuery`, …); `css/dsl/` holds the sugar written inside a sheet — `Pseudos` / `pseudo` / `pseudos`, the `supports { … }` at-rule and `webkitBackgroundClip` |
 | `loadjs/` | a Kotlin port of [`loadjs`](https://github.com/kubetail-org/loadjs): the `Loadjs` object (`Loadjs(…)` is the suspend load — one path, or a list of them — and `Loadjs.bundle(id)` hands out a bundle), the path prefixes (`css!`, `img!`, `module!`, `nomodule!`), and the per-bundle `load` / `ready` / `done` / `isDefined` |
+| `i18n/` | the generic half of a translated site: `Lang` / `Langs` (a BCP 47 tag, registrable), `Translations<T>` declared with `texts(Langs.EN to …)`, `LanguageState` (the active language, persisted, mirrored to `<html lang>`), and `I18nBinder` — where a node registers the block that writes its copy (`HtmlTagName.p { i18nBinder { textContent = it.intro } }`) |
 
 ### Loading scripts
 

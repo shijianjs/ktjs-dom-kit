@@ -1,37 +1,43 @@
-package io.github.shijianjs.ktjs.demo.i18n
+package io.github.shijianjs.ktjs.dom.i18n
 
 import js.collections.WeakMap
 import js.memory.WeakRef
 import web.html.HTMLElement
 
 /**
- * The page's i18n hook: **where a node is created, register what that node does with the copy**.
+ * The site's i18n hook: **where a node is created, register what that node does with the copy**.
  *
  * Nothing is decided here beyond *when*: the block is the consumer's, it receives the text object of
  * the active language and the element as its receiver, and it writes whatever the page wants — text,
  * a label, `alt`, an attribute, two properties at once:
  *
  * ```kotlin
- * HtmlTagName.p { texts { textContent = it.intro } }
- * HtmlTagName.a { href = DOCS; texts { textContent = it.docs } }
- * SectionBlock.NAME { show(); texts { setText(it.demoHeading, it.demoHint) } }
+ * HtmlTagName.p { i18nBinder { textContent = it.intro } }
+ * HtmlTagName.a { href = DOCS; i18nBinder { textContent = it.docs } }
+ * navBar { i18nBinder { label = it.menuLabel } }
  * ```
  *
- * The call site needs no node argument: `texts { … }` takes the element from the enclosing block's
- * receiver (the same mechanism `Pseudos.hover { … }` uses), so registration happens in the block that
- * creates or configures the element. Import the operator at the call site:
- * `import io.github.shijianjs.ktjs.demo.i18n.invoke`.
+ * The call site needs no node argument: `i18nBinder { … }` takes the element from the enclosing
+ * block's receiver (the same mechanism `Pseudos.hover { … }` uses), so registration happens in the
+ * block that creates or configures the element. Import the operator at the call site:
+ * `import io.github.shijianjs.ktjs.dom.i18n.invoke`.
  *
  * [apply] re-runs every block with the text object of the chosen language — no rebuild, no
  * `data-i18n` attributes, and a field that disappears from the text class fails to compile in the
  * block that reads it.
  *
- * **The binder does not keep the page alive.** Elements are keys of a [WeakMap] and the walk holds
- * only a [WeakRef] to each, so an element a dynamic list drops is collected together with its
- * registration; [apply] skips it and drops the reference. A list of elements would have pinned every
- * node a page had ever created.
+ * **The binder does not keep the page alive.** Two structures, two jobs:
+ *
+ * - [bindings] is a [WeakMap]: it owns the lifetime, so a block lives exactly as long as its element.
+ *   A list of `WeakRef<Binding>` would not do — nothing else holds a binding strongly, so the first
+ *   GC would drop it while the element is still on screen, and switching language would silently stop
+ *   updating. Keeping the binding alive instead means holding the element strongly, which pins every
+ *   node a dynamic list has ever created.
+ * - [registered] is a list of [WeakRef]: a [WeakMap] cannot be iterated, and this is the order [apply]
+ *   walks. An element a list drops is collected together with its registration; [apply] skips it and
+ *   drops the reference.
  */
-class Binder<T : Any>(private val translations: Translations<T>) {
+class I18nBinder<T : Any>(private val translations: Translations<T>) {
 
     /** What one element does with the copy: one or more blocks, run in the order they were added. */
     private class Binding<T : Any>(val writes: MutableList<HTMLElement.(T) -> Unit> = mutableListOf())
@@ -87,12 +93,12 @@ class Binder<T : Any>(private val translations: Translations<T>) {
 
 /**
  * Registers [element] — the receiver of the enclosing block — and returns it:
- * `HtmlTagName.p { texts { textContent = it.intro } }`.
+ * `HtmlTagName.p { i18nBinder { textContent = it.intro } }`.
  *
  * `element` is a context parameter, not a parameter of the call: inside `HtmlTagName.p { … }` the
  * receiver is the element being built, and Kotlin fills the context argument from it. Import
- * `…demo.i18n.invoke` at the call site, as with any operator extension.
+ * `…dom.i18n.invoke` at the call site, as with any operator extension.
  */
 context(element: E)
-operator fun <E : HTMLElement, T : Any> Binder<T>.invoke(block: E.(T) -> Unit): E =
+operator fun <E : HTMLElement, T : Any> I18nBinder<T>.invoke(block: E.(T) -> Unit): E =
     bind(element, block)

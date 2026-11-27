@@ -1,8 +1,8 @@
 package io.github.shijianjs.ktjs.demo.layout
 
-import io.github.shijianjs.ktjs.demo.i18n.LanguageState
+import io.github.shijianjs.ktjs.dom.i18n.LanguageState
 import io.github.shijianjs.ktjs.demo.i18n.SiteTexts
-import io.github.shijianjs.ktjs.demo.i18n.Translations
+import io.github.shijianjs.ktjs.dom.i18n.Translations
 import io.github.shijianjs.ktjs.demo.nav.DemoMenu
 import io.github.shijianjs.ktjs.demo.style.Theme
 
