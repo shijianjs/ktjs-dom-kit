@@ -32,13 +32,15 @@
   `@supports`、以及拼选择器的 `Selector` 引擎）、
   `dom.loadjs`、`dom.element`、`dom.webcomponent`（`attr` 委托是它的子包：只给自定义元素作者用，对外的
   公开面基本就是 `attr`）、`dom.i18n`（**通用**的一半：`Lang`/`Langs`、`Localized` 与按它建表的
-  `Translations`、`LanguageState` 与表上的 `invoke`；站点自己的文案类不在这里）。
+  `Translations`、`LanguageState` 与表上的 `invoke`；站点自己的文案类不在这里）、
+  `dom.internal`（内部机械，不对外：`WeakActions`、stylis / emotion 的序列化）。
   **这里没有 binder 那一层**：`Translations<T>` 就是节点绑定的对象，`bind` / `createTextNode` /
   `invoke` / `val current` 都在它身上（`pageTexts { textContent = it.intro }`），所以一个组件持有的东西
   就是它自己的文案表。**作用域**（见 `coding-preferences` 第一节）：当前语言与登记都是页面级事实，
-  归模块级单例 `internal object I18n`（`lang` + `WeakMap<Node, Registration>` + 按顺序的
-  `WeakRef<Registration>` 列表，后者只因为 `WeakMap` 不能遍历）；一份登记是**一个 `Registration` 对象**
-  （节点 + 它的几段写法），状态与方法待在一起；写 `lang` 的只有 `LanguageState` 一处。
+  归模块级单例 `internal object I18n`（`lang` + 一张 `WeakActions<Node>` 登记表）；写 `lang` 的只有
+  `LanguageState` 一处 —— 它也就是「切了就把登记表跑一遍」。
+  登记表本身是通用的：`dom.internal` 的 `WeakActions<K>`（对象 → 挂在它上面的一串动作，键被回收
+  登记即失效，可按键取也可按登记顺序遍历，剪枝也在它里面），i18n 只往里 `add`、切语言时 `runAll`。
   表本身不存状态，`current` 是每次读时查表，手拼的文案（`"Error: " + pageTexts.current.msg`）因此
   不可能落后于切换。
   它用 `api(project(":ktjs-wrapper-kit"))` 把 wrapper 那一半也交给页面代码，所以对外 API 仍是完整的一份。
@@ -102,7 +104,7 @@
     持久化、监听者、以及登记的那一遍重写）。页内嵌了带自己文案的组件、布局缓存着一堆页面，都只剩
     这一次调用，漏掉的组件不会再悄悄沿用旧语言。没有第二处可写当前语言——`internal object I18n`
     的 `lang` 只有它改；也没有实例级切换方法（一个站点只有一种活动语言，局部语言不是需求）。
-    登记随节点走：`WeakMap` 以 `Node` 作键，节点被回收登记即失效。
+    登记随节点走：`WeakActions<Node>` 以 `Node` 作弱键，节点被回收登记即失效。
   - **`bind` 先跑 block、再登记**：block 用 `current` 立即执行一次，所以元素/文本节点一建出来就带当前
     语言的文案，页面上不会先出现空壳、也不必等一次「第一次 apply」。`createTextNode` 因此返回的
     `Text` 已经有 `data`，`+` 上去就是完整的一句。切换时照旧再跑一遍（不重建节点）。
