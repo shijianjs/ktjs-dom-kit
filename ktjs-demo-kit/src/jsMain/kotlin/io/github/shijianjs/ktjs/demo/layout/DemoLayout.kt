@@ -25,7 +25,7 @@ import io.github.shijianjs.ktjs.demo.nav.Page
 import io.github.shijianjs.ktjs.demo.nav.Router
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.element.unaryPlus
-import io.github.shijianjs.ktjs.dom.element.Hidden
+import io.github.shijianjs.ktjs.dom.element.hidden
 import io.github.shijianjs.ktjs.dom.element.inlineStyle
 import io.github.shijianjs.ktjs.dom.webcomponent.CustomElementAdapter
 import io.github.shijianjs.ktjs.dom.webcomponent.attachStyledShadow
@@ -281,7 +281,7 @@ class DemoLayout : CustomElementAdapter() {
         document.body.style.margin = "0"
 
         titleVersion.textContent = config.siteVersion
-        titleVersion.hidden = Hidden(config.siteVersion.isEmpty())
+        titleVersion.hidden = hidden(config.siteVersion.isEmpty())
 
         siteCopy.bind(siteTitle) { textContent = it.siteTitle }
 
@@ -442,7 +442,7 @@ class DemoLayout : CustomElementAdapter() {
             entries += menuEntry("docs:source", menuIcon("lucide:github"), { textContent = it.sourceLabel }) { openLink(url) }
         }
 
-        docsMenu.hidden = Hidden(entries.isEmpty())
+        docsMenu.hidden = hidden(entries.isEmpty())
         if (entries.isEmpty()) return emptyArray()
 
         return arrayOf(

@@ -1,6 +1,6 @@
 package io.github.shijianjs.ktjs.demo.page
 
-import io.github.shijianjs.ktjs.dom.element.Hidden
+import io.github.shijianjs.ktjs.dom.element.hidden
 import io.github.shijianjs.ktjs.dom.element.inlineStyle
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.webcomponent.CustomElementAdapter
@@ -57,7 +57,7 @@ class SectionBlock : CustomElementAdapter() {
     fun setText(heading: String, hintText: String = "") {
         this.heading.textContent = heading
         this.hint.textContent = hintText
-        this.hint.hidden = Hidden(hintText.isEmpty())
+        this.hint.hidden = hidden(hintText.isEmpty())
     }
 
     companion object : SectionBlockDefaultReference(name = "ktjs-demo-section")
