@@ -35,12 +35,12 @@ class LanguageState(
      * Applies the stored language: `<html lang>`, the page's copy, then every listener once.
      *
      * This is the site's one switch — the layout's own labels and menus are listeners, the translation
-     * of every node that carries copy is [I18nBinder.applyTranslation], and a component never has to
+     * of every node that carries copy is [Translations.applyTranslation], and a component never has to
      * be told which language is active.
      */
     fun init() {
         applyDocumentLang()
-        I18nBinder.applyTranslation(current)
+        Translations.applyTranslation(current)
         listeners.forEach { it(current) }
     }
 
@@ -50,7 +50,7 @@ class LanguageState(
         current = lang
         store(lang)
         applyDocumentLang()
-        I18nBinder.applyTranslation(lang)
+        Translations.applyTranslation(lang)
         listeners.forEach { it(lang) }
     }
 

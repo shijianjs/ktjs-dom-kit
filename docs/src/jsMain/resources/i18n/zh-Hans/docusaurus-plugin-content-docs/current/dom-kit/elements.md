@@ -53,7 +53,7 @@ operator fun <T : Node> T.unaryPlus(): T
 
 约束是 `Node` 而不是 `HTMLElement`：一句话本来就是节点拼起来的——`Text` 节点和元素用同一个 `+` 挂进父
 节点，一段文案、一个内联 `code`、又一段文案因此能按顺序排好：
-`HtmlTagName.p { +i18nBinder.createTextNode { data = it.said }; +code; +i18nBinder.createTextNode { data = it.unsaid } }`
+`HtmlTagName.p { +pageTexts.createTextNode { data = it.said }; +code; +pageTexts.createTextNode { data = it.unsaid } }`
 ——建节点、登记写法、放到位置上，一段一行。
 
 父节点取自外层接收者，所以这个运算符只在 `ParentNode` 在作用域内的地方存在——也就是元素的块里，

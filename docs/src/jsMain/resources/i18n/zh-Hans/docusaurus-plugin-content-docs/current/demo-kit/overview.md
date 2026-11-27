@@ -36,7 +36,7 @@ flowchart TB
 | --- | --- |
 | `…ktjs.demo.layout` | [`DemoLayout`](./pages.md) 与 `LayoutConfig` —— 站点布局及它唯一的配置对象；以及布局与其样式表共用的 `LAYOUT_SHEET`、类名 |
 | `…ktjs.demo.nav` | `DemoMenu`、`Group`、`Entry`、`Page`，以及它们背后的 hash `Router` |
-| `…ktjs.demo.i18n` | 本站自己的文案：`SiteTexts`（布局与导航的字符串）。它背后的模型——`Lang`、`LanguageState`、`Translations<T>` / `texts(…)`、`I18nBinder`——在 `ktjs-dom-kit` 的 `…ktjs.dom.i18n` |
+| `…ktjs.demo.i18n` | 本站自己的文案：`SiteTexts`（布局与导航的字符串）。它背后的模型——`Lang`、`LanguageState`、`Translations<T>` / `texts(…)`——在 `ktjs-dom-kit` 的 `…ktjs.dom.i18n` |
 | `…ktjs.demo.page` | [`DemoPage`](./pages.md)、`SectionBlock`、`PageSheet` / `PageClasses`，以及页面放示例用的外壳元素：`ExampleBox`、`Row`、`Col`、`Readout` |
 | `…ktjs.demo.style` | `Theme` / `ThemeMode`（亮色 / 暗色 / 跟随浏览器）、`Palette`（站点上色用的 Lumo 自定义属性）、`RESET`（共享 reset 表） |
 

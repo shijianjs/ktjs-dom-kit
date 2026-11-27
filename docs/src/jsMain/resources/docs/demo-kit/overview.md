@@ -38,7 +38,7 @@ flowchart TB
 | --- | --- |
 | `…ktjs.demo.layout` | [`DemoLayout`](./pages.md) and `LayoutConfig` — the site frame and its one config object; `LAYOUT_SHEET`, the class names the frame and its sheet agree on |
 | `…ktjs.demo.nav` | `DemoMenu`, `Group`, `Entry`, `Page` and the hash `Router` behind them |
-| `…ktjs.demo.i18n` | the site's own copy: `SiteTexts` (the frame and navigation's strings). The model behind it — `Lang`, `LanguageState`, `Translations<T>` / `texts(…)`, `I18nBinder` — lives in `ktjs-dom-kit`'s `…ktjs.dom.i18n` |
+| `…ktjs.demo.i18n` | the site's own copy: `SiteTexts` (the frame and navigation's strings). The model behind it — `Lang`, `LanguageState`, `Translations<T>` / `texts(…)` — lives in `ktjs-dom-kit`'s `…ktjs.dom.i18n` |
 | `…ktjs.demo.page` | [`DemoPage`](./pages.md), `SectionBlock`, `PageSheet` / `PageClasses`, and the example shell elements a page puts its demos in: `ExampleBox`, `Row`, `Col`, `Readout` |
 | `…ktjs.demo.style` | `Theme` / `ThemeMode` (light / dark / follow-the-browser), `Palette` (the Lumo custom properties the site paints with) and `RESET`, the shared reset sheet |
 

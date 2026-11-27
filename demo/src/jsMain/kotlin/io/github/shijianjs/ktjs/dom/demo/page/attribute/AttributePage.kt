@@ -4,7 +4,6 @@ import io.github.shijianjs.ktjs.dom.attribute.Attribute
 import io.github.shijianjs.ktjs.dom.attribute.AttributeWatch
 import io.github.shijianjs.ktjs.dom.attribute.attribute
 import io.github.shijianjs.ktjs.dom.attribute.literalAttribute
-import io.github.shijianjs.ktjs.dom.i18n.I18nBinder
 import io.github.shijianjs.ktjs.dom.i18n.Langs
 import io.github.shijianjs.ktjs.dom.i18n.Translations
 import io.github.shijianjs.ktjs.dom.i18n.invoke
@@ -34,8 +33,6 @@ import js.reflect.unsafeCast
  */
 internal class AttributePage : DemoPage() {
 
-    override val i18nBinder: I18nBinder<AttributeTexts> = I18nBinder(attributeTexts)
-
     private val badge = StepBadge.NAME()
 
     private val readout = Readout.NAME { show() }
@@ -51,17 +48,17 @@ internal class AttributePage : DemoPage() {
     private var typedWatch: AttributeWatch? = null
 
     init {
-        i18nBinder {
+        attributeTexts {
             setTitle(it.title)
             setSummary(it.summary)
         }
         val demo = SectionBlock.NAME {
             show()
-            i18nBinder { setText(it.demoHeading, it.demoHint) }
+            attributeTexts { setText(it.demoHeading, it.demoHint) }
         }
 
         val increment = VaadinTagName.button {
-            i18nBinder { textContent = it.incrementLabel }
+            attributeTexts { textContent = it.incrementLabel }
         }.addTheme(ButtonVariants.primary)
         increment.clickEvent.addHandler {
             badge.step += 1
@@ -69,7 +66,7 @@ internal class AttributePage : DemoPage() {
         }
 
         val external = VaadinTagName.button {
-            i18nBinder { textContent = it.externalLabel }
+            attributeTexts { textContent = it.externalLabel }
         }.addTheme(ButtonVariants.tertiary)
         external.clickEvent.addHandler {
             badge.setAttribute("step", "10")
@@ -80,7 +77,7 @@ internal class AttributePage : DemoPage() {
             ExampleBox.NAME {
                 add(
                     Row.NAME { add(badge, increment, external) },
-                    HtmlTagName.p { i18nBinder { textContent = it.demoNote } },
+                    HtmlTagName.p { attributeTexts { textContent = it.demoNote } },
                     readout.root,
                 )
             },
@@ -88,7 +85,7 @@ internal class AttributePage : DemoPage() {
 
         val declared = SectionBlock.NAME {
             show()
-            i18nBinder { setText(it.declaredHeading, it.declaredHint) }
+            attributeTexts { setText(it.declaredHeading, it.declaredHint) }
         }
         declared.body.append(
             ExampleBox.NAME {
@@ -96,7 +93,7 @@ internal class AttributePage : DemoPage() {
                     Row.NAME {
                         add(HtmlTagName.code { ink(); textContent = "var step: Int by attr(default = 1) { change -> /* repaint */ }" })
                     },
-                    HtmlTagName.p { i18nBinder { textContent = it.declaredNote } },
+                    HtmlTagName.p { attributeTexts { textContent = it.declaredNote } },
                 )
             },
         )
@@ -123,13 +120,13 @@ internal class AttributePage : DemoPage() {
     private fun wrapperSection(): SectionBlock {
         val section = SectionBlock.NAME {
             show()
-            i18nBinder { setText(it.wrapperHeading, it.wrapperHint) }
+            attributeTexts { setText(it.wrapperHeading, it.wrapperHint) }
         }
 
         val target = VaadinTagName.button().apply { textContent = "vaadin-button" }
 
         val toggle = VaadinTagName.button {
-            i18nBinder { textContent = it.wrapperToggleLabel }
+            attributeTexts { textContent = it.wrapperToggleLabel }
         }.addTheme(ButtonVariants.primary)
         toggle.clickEvent.addHandler {
             target.themeAttr.toggle(ButtonVariants.primary.name)
@@ -137,7 +134,7 @@ internal class AttributePage : DemoPage() {
         }
 
         val raw = VaadinTagName.button {
-            i18nBinder { textContent = it.wrapperRawLabel }
+            attributeTexts { textContent = it.wrapperRawLabel }
         }.addTheme(ButtonVariants.tertiary)
         raw.clickEvent.addHandler {
             target.setAttribute("theme", "  primary   small primary ")
@@ -148,7 +145,7 @@ internal class AttributePage : DemoPage() {
             ExampleBox.NAME {
                 add(
                     Row.NAME { add(target, toggle, raw) },
-                    HtmlTagName.p { i18nBinder { textContent = it.wrapperNote } },
+                    HtmlTagName.p { attributeTexts { textContent = it.wrapperNote } },
                     wrapperReadout.root,
                 )
             },
@@ -174,7 +171,7 @@ internal class AttributePage : DemoPage() {
     private fun typedSection(): SectionBlock {
         val section = SectionBlock.NAME {
             show()
-            i18nBinder { setText(it.typedHeading, it.typedHint) }
+            attributeTexts { setText(it.typedHeading, it.typedHint) }
         }
 
         val target = VaadinTagName.button().apply { textContent = "vaadin-button" }
@@ -186,17 +183,17 @@ internal class AttributePage : DemoPage() {
         }
 
         val setLabel = VaadinTagName.button {
-            i18nBinder { textContent = it.labelSetLabel }
+            attributeTexts { textContent = it.labelSetLabel }
         }.addTheme(ButtonVariants.primary)
         setLabel.clickEvent.addHandler { target.ariaLabelAttr.value = "Close" }
 
         val clearLabel = VaadinTagName.button {
-            i18nBinder { textContent = it.labelClearLabel }
+            attributeTexts { textContent = it.labelClearLabel }
         }.addTheme(ButtonVariants.tertiary)
         clearLabel.clickEvent.addHandler { target.ariaLabelAttr.setOrClear(null) }
 
         val density = VaadinTagName.button {
-            i18nBinder { textContent = it.densityLabel }
+            attributeTexts { textContent = it.densityLabel }
         }.addTheme(ButtonVariants.tertiary)
         density.clickEvent.addHandler {
             target.densityAttr.value = Densities.comfortable
@@ -207,7 +204,7 @@ internal class AttributePage : DemoPage() {
             ExampleBox.NAME {
                 add(
                     Row.NAME { add(target, setLabel, clearLabel, density) },
-                    HtmlTagName.p { i18nBinder { textContent = it.typedNote } },
+                    HtmlTagName.p { attributeTexts { textContent = it.typedNote } },
                     typedReadout.root,
                 )
             },

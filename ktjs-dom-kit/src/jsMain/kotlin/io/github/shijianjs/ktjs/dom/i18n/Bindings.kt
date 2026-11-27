@@ -8,16 +8,16 @@ import web.dom.Node
  * The page's two i18n facts, in one place: which language is active, and which nodes carry copy.
  *
  * Both are page-wide by nature — a site shows exactly one language at a time, and a registration is a
- * DOM node plus a callback with no component in it. Holding either on an `I18nBinder` would mean as
- * many copies of the truth as there are components, and a second structure nobody wrote down: *who
+ * DOM node plus a callback with no component in it. Holding either on a translation table would mean
+ * as many copies of the truth as there are tables, and a second structure nobody wrote down: *who
  * walks whom*. That walk is what this object removes. A page that embedded a component with its own
- * copy had to remember `card.applyTranslation(lang)`; a layout holding a cache of pages looped over
- * the cache. Both go stale the moment a component is added and nobody updates the loop.
+ * copy had to remember `cardTexts.applyTranslation(lang)`; a layout holding a cache of pages looped
+ * over the cache. Both go stale the moment a component is added and nobody updates the loop.
  *
  * Here nesting stops mattering: [switch] walks every live registration once, whatever component
  * created it and however deep it sits, and every block resolves its copy from [lang] while it runs —
- * so an `I18nBinder` stores nothing but the [Translations] it was given, and no switch has to be
- * handed down level by level.
+ * so a `Translations` table stores nothing but its copy, and no switch has to be handed down level by
+ * level.
  *
  * Lifetimes are unchanged: the map is [WeakMap]-keyed by node, so a registration lives exactly as
  * long as the node it writes to, and an element a list drops is collected together with its
@@ -32,7 +32,7 @@ internal object Bindings {
      * `en` until something switches: not a guess about the site, because `Translations` falls back to
      * *its own* first declared language for a tag it has no entry for — a site without English copy
      * therefore renders its first language, not an empty page. `LanguageState` and
-     * `I18nBinder.applyTranslation` are the two things that set it, and both go through [switch].
+     * `Translations.applyTranslation` are the two things that set it, and both go through [switch].
      */
     var lang: Lang = Langs.EN
         private set

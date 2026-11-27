@@ -82,21 +82,20 @@ the node, which is the same rule the whole kit follows.
 
 ## Text, and what is not translated
 
-A page owns a text class of its own (`OverviewTexts`, `AttributesTexts`, …) and declares its binder once;
-`WithI18n` asks for nothing else, and the switch reaches it without any per-component call:
+A page owns a text class of its own (`OverviewTexts`, `AttributesTexts`, …) and declares one table for it;
+the table is what the nodes bind to, and the switch reaches it without any per-component call. There is
+no per-component object in between — the copy is the only thing a page hands its nodes:
 
 ```kotlin
-override val i18nBinder: I18nBinder<OverviewTexts> = I18nBinder(
-    texts(
-        Langs.EN to overviewEnglish,
-        Langs.ZH_HANS to overviewChinese,
-    ),
+private val overviewTexts: Translations<OverviewTexts> = texts(
+    Langs.EN to overviewEnglish,
+    Langs.ZH_HANS to overviewChinese,
 )
 
 init {
-    i18nBinder { setTitle(it.title); setSummary(it.summary) }
+    overviewTexts { setTitle(it.title); setSummary(it.summary) }
     ...
-    HtmlTagName.p { i18nBinder { textContent = it.notes } }
+    HtmlTagName.p { overviewTexts { textContent = it.notes } }
 }
 ```
 
@@ -112,9 +111,9 @@ created and bound in one call, so `textContent` never has to decide what to drop
 
 ```kotlin
 private val sentence: HTMLParagraphElement = HtmlTagName.p {
-    +i18nBinder.createTextNode { data = it.sentenceLead }
-    +HtmlTagName.code { textContent = "I18nBinder" }
-    +i18nBinder.createTextNode { data = it.sentenceTail }
+    +overviewTexts.createTextNode { data = it.sentenceLead }
+    +HtmlTagName.code { textContent = "Translations" }
+    +overviewTexts.createTextNode { data = it.sentenceTail }
 }
 ```
 

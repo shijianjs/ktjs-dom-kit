@@ -76,21 +76,19 @@ page.body.append(section.root)
 
 ## 文案，以及什么不翻译
 
-每个页面拥有自己的文本类（`OverviewTexts`、`AttributesTexts` ……），binder 只声明一次；`WithI18n` 不再
-要求别的东西，切换语言也不需要逐组件调用：
+每个页面拥有自己的文本类（`OverviewTexts`、`AttributesTexts` ……），并只声明一张表；表就是节点绑上去
+的那个对象，切换语言也不需要逐组件调用 —— 中间没有「每组件一个」的实体，页面交给节点的只有文案本身：
 
 ```kotlin
-override val i18nBinder: I18nBinder<OverviewTexts> = I18nBinder(
-    texts(
-        Langs.EN to overviewEnglish,
-        Langs.ZH_HANS to overviewChinese,
-    ),
+private val overviewTexts: Translations<OverviewTexts> = texts(
+    Langs.EN to overviewEnglish,
+    Langs.ZH_HANS to overviewChinese,
 )
 
 init {
-    i18nBinder { setTitle(it.title); setSummary(it.summary) }
+    overviewTexts { setTitle(it.title); setSummary(it.summary) }
     ...
-    HtmlTagName.p { i18nBinder { textContent = it.notes } }
+    HtmlTagName.p { overviewTexts { textContent = it.notes } }
 }
 ```
 
@@ -104,9 +102,9 @@ init {
 
 ```kotlin
 private val sentence: HTMLParagraphElement = HtmlTagName.p {
-    +i18nBinder.createTextNode { data = it.sentenceLead }
-    +HtmlTagName.code { textContent = "I18nBinder" }
-    +i18nBinder.createTextNode { data = it.sentenceTail }
+    +overviewTexts.createTextNode { data = it.sentenceLead }
+    +HtmlTagName.code { textContent = "Translations" }
+    +overviewTexts.createTextNode { data = it.sentenceTail }
 }
 ```
 

@@ -1,6 +1,5 @@
 package io.github.shijianjs.ktjs.dom.demo.page.styling
 
-import io.github.shijianjs.ktjs.dom.i18n.I18nBinder
 import io.github.shijianjs.ktjs.dom.i18n.Langs
 import io.github.shijianjs.ktjs.demo.page.DemoPage
 import io.github.shijianjs.ktjs.dom.element.invoke
@@ -19,48 +18,46 @@ import web.html.HtmlTagName
  */
 internal class StylingPage : DemoPage() {
 
-    override val i18nBinder: I18nBinder<StylingTexts> = I18nBinder(stylingTexts)
-
     private val hoverBox = HoverBox.NAME {
-        i18nBinder { labelText = it.hoverLabel }
+        stylingTexts { labelText = it.hoverLabel }
     }
 
     private val selectorStrip = SelectorStrip.NAME {
-        i18nBinder { setLabels(it.chipPlain, it.chipSelected) }
+        stylingTexts { setLabels(it.chipPlain, it.chipSelected) }
     }
 
     init {
-        i18nBinder {
+        stylingTexts {
             setTitle(it.title)
             setSummary(it.summary)
         }
         val adopted = SectionBlock.NAME {
             show()
-            i18nBinder { setText(it.adoptedHeading, it.adoptedHint) }
+            stylingTexts { setText(it.adoptedHeading, it.adoptedHint) }
         }
         adopted.body.append(
             ExampleBox.NAME { add(hoverBox) },
-            HtmlTagName.p { i18nBinder { textContent = it.adoptedNote } },
+            HtmlTagName.p { stylingTexts { textContent = it.adoptedNote } },
             Row.NAME { add(HtmlTagName.code { ink(); textContent = "attachStyledShadow(RESET, BOX_SHEET)" }) },
         )
 
         val ladder = SectionBlock.NAME {
             show()
-            i18nBinder { heading.textContent = it.ladderHeading }
+            stylingTexts { heading.textContent = it.ladderHeading }
         }
         ladder.body.append(
-            ExampleBox.NAME { add(HtmlTagName.p { i18nBinder { textContent = it.inlineStep } }) },
-            ExampleBox.NAME { add(HtmlTagName.p { i18nBinder { textContent = it.sheetStep } }) },
-            ExampleBox.NAME { add(HtmlTagName.p { i18nBinder { textContent = it.sharedStep } }) },
+            ExampleBox.NAME { add(HtmlTagName.p { stylingTexts { textContent = it.inlineStep } }) },
+            ExampleBox.NAME { add(HtmlTagName.p { stylingTexts { textContent = it.sheetStep } }) },
+            ExampleBox.NAME { add(HtmlTagName.p { stylingTexts { textContent = it.sharedStep } }) },
         )
 
         val selector = SectionBlock.NAME {
             show()
-            i18nBinder { setText(it.selectorHeading, it.selectorHint) }
+            stylingTexts { setText(it.selectorHeading, it.selectorHint) }
         }
         selector.body.append(
             ExampleBox.NAME { add(selectorStrip) },
-            HtmlTagName.p { i18nBinder { textContent = it.selectorNote } },
+            HtmlTagName.p { stylingTexts { textContent = it.selectorNote } },
             Row.NAME { add(HtmlTagName.code { ink(); textContent = "compound(className(CHIP), className(SELECTED))" }) },
             Row.NAME { add(HtmlTagName.code { ink(); textContent = "className(ROW) child attributeSelector(\"aria-current\")" }) },
         )

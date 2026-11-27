@@ -28,7 +28,7 @@ class LanguageStateTest {
     /** The language is page-wide, so it outlives this class: hand the next test a known one. */
     @AfterTest
     fun backToEnglish() {
-        I18nBinder.applyTranslation(Langs.EN)
+        Translations.applyTranslation(Langs.EN)
     }
 
     @Test
@@ -36,8 +36,7 @@ class LanguageStateTest {
         val state = LanguageState(listOf(Langs.EN, Langs.ZH_HANS), storageKey = "ktjs-test-lang-switch", initial = Langs.EN)
         state.init()
 
-        val i18nBinder: I18nBinder<Copy> = I18nBinder(copy)
-        val paragraph = HtmlTagName.p { i18nBinder { textContent = it.greeting } }
+        val paragraph = HtmlTagName.p { copy { textContent = it.greeting } }
         assertEquals("Hello", paragraph.textContent, "the stored language was applied before the node was built")
 
         var seenByListener: String? = null
@@ -57,9 +56,8 @@ class LanguageStateTest {
         localStorage.setItem("ktjs-test-lang-stored", "zh-Hans")
         val state = LanguageState(listOf(Langs.EN, Langs.ZH_HANS), storageKey = "ktjs-test-lang-stored", initial = Langs.EN)
         state.init()
-        val i18nBinder: I18nBinder<Copy> = I18nBinder(copy)
 
-        val paragraph = HtmlTagName.p { i18nBinder { textContent = it.greeting } }
+        val paragraph = HtmlTagName.p { copy { textContent = it.greeting } }
 
         assertEquals(Langs.ZH_HANS, state.current)
         assertEquals("你好", paragraph.textContent, "a page built on a Chinese visit never flashes English copy")

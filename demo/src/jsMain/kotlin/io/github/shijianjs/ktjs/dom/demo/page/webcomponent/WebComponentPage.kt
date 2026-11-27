@@ -1,7 +1,6 @@
 package io.github.shijianjs.ktjs.dom.demo.page.webcomponent
 
 import io.github.shijianjs.ktjs.dom.element.invoke
-import io.github.shijianjs.ktjs.dom.i18n.I18nBinder
 import io.github.shijianjs.ktjs.dom.i18n.Langs
 import io.github.shijianjs.ktjs.demo.page.DemoPage
 import io.github.shijianjs.ktjs.dom.i18n.Translations
@@ -23,25 +22,23 @@ import web.html.HtmlTagName
  */
 internal class WebComponentPage : DemoPage() {
 
-    override val i18nBinder: I18nBinder<WebComponentTexts> = I18nBinder(webComponentTexts)
-
     private val instanceHost = HtmlTagName.div()
 
     /** The label a counter is born with: the copy currently in force, not the language's initial one. */
-    private val incrementLabel: String get() = i18nBinder.current.incrementLabel
+    private val incrementLabel: String get() = webComponentTexts.current.incrementLabel
 
     init {
-        i18nBinder {
+        webComponentTexts {
             setTitle(it.title)
             setSummary(it.summary)
         }
         val instances = SectionBlock.NAME {
             show()
-            i18nBinder { setText(it.instancesHeading, it.instancesHint) }
+            webComponentTexts { setText(it.instancesHeading, it.instancesHint) }
         }
 
         val addInstance = VaadinTagName.button {
-            i18nBinder { textContent = it.addInstanceLabel }
+            webComponentTexts { textContent = it.addInstanceLabel }
         }
         addInstance.clickEvent.addHandler { appendCounter() }
 
@@ -51,14 +48,14 @@ internal class WebComponentPage : DemoPage() {
                 add(
                     addInstance,
                     instanceHost,
-                    HtmlTagName.p { i18nBinder { textContent = it.instancesNote } },
+                    HtmlTagName.p { webComponentTexts { textContent = it.instancesNote } },
                 )
             },
         )
 
         val definition = SectionBlock.NAME {
             show()
-            i18nBinder { setText(it.definitionHeading, it.definitionHint) }
+            webComponentTexts { setText(it.definitionHeading, it.definitionHint) }
         }
         definition.body.append(
             Row.NAME { add(HtmlTagName.code { ink(); textContent = "js { compilerOptions { target = \"es2015\" } }" }) },
@@ -70,7 +67,7 @@ internal class WebComponentPage : DemoPage() {
                 ink()
                 textContent = "val counter: DemoCounter = DemoCounter.NAME() // registers, then creates"
             }) },
-            HtmlTagName.p { i18nBinder { textContent = it.definitionNote } },
+            HtmlTagName.p { webComponentTexts { textContent = it.definitionNote } },
         )
 
         body.append(instances.root, definition.root, registrySection().root)
@@ -79,7 +76,7 @@ internal class WebComponentPage : DemoPage() {
     private fun appendCounter() {
         instanceHost.append(
             DemoCounter.NAME {
-                i18nBinder { incrementLabel = it.incrementLabel }
+                webComponentTexts { incrementLabel = it.incrementLabel }
                 incrementLabel = this@WebComponentPage.incrementLabel
             },
         )
@@ -93,13 +90,13 @@ internal class WebComponentPage : DemoPage() {
     private fun registrySection(): SectionBlock {
         val section = SectionBlock.NAME {
             show()
-            i18nBinder { setText(it.registryHeading, it.registryHint) }
+            webComponentTexts { setText(it.registryHeading, it.registryHint) }
         }
 
         section.body.append(
             Row.NAME { add(HtmlTagName.code { ink(); textContent = "DemoCustomElements.TAGS.size // ${DemoCustomElements.TAGS.size}" }) },
             Row.NAME { add(HtmlTagName.code { ink(); textContent = DemoCustomElements.TAGS.joinToString(" ") { "<$it>" } }) },
-            HtmlTagName.p { i18nBinder { textContent = it.registryNote } },
+            HtmlTagName.p { webComponentTexts { textContent = it.registryNote } },
         )
         return section
     }

@@ -64,7 +64,7 @@ abstract class DemoPage : CustomElementAdapter(), Page {
         frame.append(titleElement, summaryElement, linksElement, body)
     }
 
-    /** A page rewrites its own copy through [WithI18n]; the frame carries none of its own. */
+    /** A page binds its own copy to its own table; the frame carries none of its own. */
 
     fun setTitle(text: String) {
         titleElement.textContent = text

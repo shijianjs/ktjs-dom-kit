@@ -2,7 +2,6 @@ package io.github.shijianjs.ktjs.dom.demo.page.overview
 
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.element.unaryPlus
-import io.github.shijianjs.ktjs.dom.i18n.I18nBinder
 import io.github.shijianjs.ktjs.dom.i18n.Langs
 import io.github.shijianjs.ktjs.dom.i18n.Translations
 import io.github.shijianjs.ktjs.dom.i18n.invoke
@@ -23,51 +22,49 @@ import web.html.HtmlTagName
  */
 internal class OverviewPage : DemoPage() {
 
-    override val i18nBinder: I18nBinder<OverviewTexts> = I18nBinder(overviewTexts)
-
     init {
-        i18nBinder {
+        overviewTexts {
             setTitle(it.title)
             setSummary(it.summary)
         }
         addLink(
             HtmlTagName.a {
                 href = "#/elements"
-                i18nBinder { textContent = it.elementsLink }
+                overviewTexts { textContent = it.elementsLink }
             },
         )
         addLink(
             HtmlTagName.a {
                 href = "#/custom-elements"
-                i18nBinder { textContent = it.customElementsLink }
+                overviewTexts { textContent = it.customElementsLink }
             },
         )
         addLink(
             HtmlTagName.a {
                 href = API_URL
                 opensInNewTab()
-                i18nBinder { textContent = it.apiLink }
+                overviewTexts { textContent = it.apiLink }
             },
         )
 
         val purpose = SectionBlock.NAME {
             show()
-            i18nBinder { heading.textContent = it.purposeHeading }
+            overviewTexts { heading.textContent = it.purposeHeading }
         }
 
         val bullets = HtmlTagName.ul {
             List(4) { index ->
-                +HtmlTagName.li { i18nBinder { textContent = it.bullets.getOrNull(index).orEmpty() } }
+                +HtmlTagName.li { overviewTexts { textContent = it.bullets.getOrNull(index).orEmpty() } }
             }
         }
         purpose.body.append(
-            HtmlTagName.p { i18nBinder { textContent = it.body } },
+            HtmlTagName.p { overviewTexts { textContent = it.body } },
             bullets,
         )
 
         val coordinates = SectionBlock.NAME {
             show()
-            i18nBinder { setText(it.coordinatesHeading, it.coordinatesNote) }
+            overviewTexts { setText(it.coordinatesHeading, it.coordinatesNote) }
         }
         coordinates.body.append(
             Row.NAME { add(HtmlTagName.code { ink(); textContent = "implementation(\"io.github.shijianjs:ktjs-dom-kit:0.1.0\")" }) },
@@ -76,7 +73,7 @@ internal class OverviewPage : DemoPage() {
                     HtmlTagName.a {
                         href = "https://github.com/shijianjs/ktjs-dom-kit"
                         opensInNewTab()
-                        i18nBinder { textContent = it.sourceLabel }
+                        overviewTexts { textContent = it.sourceLabel }
                     },
                 )
             },
@@ -84,9 +81,9 @@ internal class OverviewPage : DemoPage() {
 
         val next = SectionBlock.NAME {
             show()
-            i18nBinder { heading.textContent = it.nextHeading }
+            overviewTexts { heading.textContent = it.nextHeading }
         }
-        next.body.append(HtmlTagName.p { i18nBinder { textContent = it.nextBody } })
+        next.body.append(HtmlTagName.p { overviewTexts { textContent = it.nextBody } })
 
         body.append(purpose.root, coordinates.root, next.root)
     }
