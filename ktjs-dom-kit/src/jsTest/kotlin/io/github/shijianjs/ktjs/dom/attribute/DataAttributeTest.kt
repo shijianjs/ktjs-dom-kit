@@ -76,6 +76,22 @@ class DataAttributeTest {
         assertFalse(element.hasAttribute("data-active"))
     }
 
+    /** A reader that looks at the value keeps both states spelled out, `false` included. */
+    @Test
+    fun booleanTextKeepsFalseAsText() {
+        val element = HtmlTagName.div.createElement()
+        val active = element.dataBooleanTextAttribute("active")
+
+        active.value = true
+        assertEquals("true", element.getAttribute("data-active"))
+        assertTrue(active.value)
+
+        active.value = false
+        assertEquals("false", element.getAttribute("data-active"))
+        assertFalse(active.value)
+        assertEquals("false", element.dataset["active"])
+    }
+
     /**
      * A mutation observer reports on a microtask, so this case is a coroutine that waits for real
      * event-loop turns. Both spellings of the attribute feed the same watch: `dataset` is a live view.

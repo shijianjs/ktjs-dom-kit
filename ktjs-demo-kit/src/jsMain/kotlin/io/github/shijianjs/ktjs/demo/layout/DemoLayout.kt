@@ -13,6 +13,9 @@ import io.github.shijianjs.ktjs.vaadin.verticallayout.VerticalLayoutVariants
 import io.github.shijianjs.ktjs.dom.i18n.Lang
 import io.github.shijianjs.ktjs.dom.i18n.LanguageState
 import io.github.shijianjs.ktjs.demo.i18n.SiteTexts
+import io.github.shijianjs.ktjs.demo.marker.dataActionAttr
+import io.github.shijianjs.ktjs.demo.marker.dataMenuAttr
+import io.github.shijianjs.ktjs.demo.marker.dataRouteAttr
 import io.github.shijianjs.ktjs.dom.i18n.Translations
 import io.github.shijianjs.ktjs.dom.i18n.code
 import io.github.shijianjs.ktjs.demo.nav.DemoMenu
@@ -241,9 +244,9 @@ class DemoLayout : CustomElementAdapter() {
         navbarStart.append(drawerToggle, siteLink, titleVersion, breadcrumbs)
         navbar.append(navbarStart, actions)
 
-        docsMenu.dataset["menu"] = "docs"
-        languageMenu.dataset["menu"] = "lang"
-        themeMenu.dataset["menu"] = "theme"
+        docsMenu.dataMenuAttr.value = "docs"
+        languageMenu.dataMenuAttr.value = "lang"
+        themeMenu.dataMenuAttr.value = "theme"
         attachSelection(docsMenu)
         attachSelection(languageMenu)
         attachSelection(themeMenu)
@@ -375,7 +378,7 @@ class DemoLayout : CustomElementAdapter() {
         siteCopy.bind(label) { textContent = titleOf(it, entry) }
         (icon ?: entry.icon.takeIf { !nested })?.let { item.append(navIcon(it)) }
         item.append(label)
-        item.dataset["route"] = entry.id
+        item.dataRouteAttr.value = entry.id
         if (nested) item.slot = SideNavItemSlots.children
         item.role = AriaRole.link
         item.tabIndex = 0
@@ -517,7 +520,7 @@ class DemoLayout : CustomElementAdapter() {
         // `VaadinTagName.menuBarItem` is typed — `TagName<MenuBarItemElement>` — so the builder hands
         // back the wrapper type instead of an `HTMLElement` that had to be created from a string tag.
         return VaadinTagName.menuBarItem {
-            if (action.isNotEmpty()) dataset["action"] = action
+            if (action.isNotEmpty()) dataActionAttr.value = action
             +icon
             val text = +HtmlTagName.span()
             siteCopy.bind(text, label)
@@ -548,7 +551,7 @@ class DemoLayout : CustomElementAdapter() {
     ): MenuBarItem =
         unsafeJso<MenuBarItem> {
             component = HTMLElementOrString(
-                menuItemNode("", icon, bindLabel).also { it.dataset["menu"] = menu },
+                menuItemNode("", icon, bindLabel).also { it.dataMenuAttr.value = menu },
             )
             this.children = children
         }
@@ -571,7 +574,7 @@ class DemoLayout : CustomElementAdapter() {
      */
     private fun attachSelection(menu: MenuBarElement) {
         menu.addEventListener(MenuBarEvents.itemSelected, EventHandler { event ->
-            val action = event.detail.value.componentElement?.dataset?.get("action")
+            val action = event.detail.value.componentElement?.dataActionAttr?.value
             action?.let { menuActions[it]?.invoke() }
         })
     }

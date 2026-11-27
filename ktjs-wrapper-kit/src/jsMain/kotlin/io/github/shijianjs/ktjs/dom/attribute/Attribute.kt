@@ -1,6 +1,7 @@
 package io.github.shijianjs.ktjs.dom.attribute
 
 import io.github.shijianjs.ktjs.dom.attribute.types.BooleanAttributeCodec
+import io.github.shijianjs.ktjs.dom.attribute.types.BooleanTextCodec
 import io.github.shijianjs.ktjs.dom.attribute.types.DoubleAttributeCodec
 import io.github.shijianjs.ktjs.dom.attribute.types.IntAttributeCodec
 import io.github.shijianjs.ktjs.dom.attribute.types.LiteralAttributeCodec
@@ -230,6 +231,17 @@ fun HTMLElement.dataDoubleAttribute(name: String): Attribute<Double> =
  */
 fun HTMLElement.dataBooleanAttribute(name: String): Attribute<Boolean> =
     Attribute(this, name, BooleanAttributeCodec, DatasetKeys)
+
+/**
+ * This element's `data-*` attribute [name] written as the text `true` / `false`.
+ *
+ * Use this when a reader looks at the **value** rather than at presence — a selector spelled
+ * `[data-active='true']`, a test comparing `getAttribute("data-active")`, an `aria-*` style state.
+ * `dataBooleanAttribute` would remove the attribute for `false`, which those readers would see as
+ * "unset" rather than as `false`.
+ */
+fun HTMLElement.dataBooleanTextAttribute(name: String): Attribute<Boolean> =
+    Attribute(this, name, BooleanTextCodec, DatasetKeys)
 
 /** This element's `data-*` attribute [name] read through an arbitrary [codec]; see [dataAttribute]. */
 fun <T> HTMLElement.dataAttribute(name: String, codec: AttributeCodec<T>): Attribute<T> =
