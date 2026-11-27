@@ -13,7 +13,7 @@ import io.github.shijianjs.ktjs.demo.page.Row
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
 import io.github.shijianjs.ktjs.demo.page.ink
 import io.github.shijianjs.ktjs.dom.i18n.texts
-import io.github.shijianjs.ktjs.vaadin.button.createButton
+import io.github.shijianjs.ktjs.vaadin.VaadinTagName
 import io.github.shijianjs.ktjs.vaadin.themablemixin.addTheme
 import io.github.shijianjs.ktjs.vaadin.button.ButtonVariants
 import web.dom.clickEvent
@@ -63,7 +63,7 @@ internal class ElementsPage : DemoPage() {
             i18nBinder { setText(it.collectionHeading, it.collectionHint) }
         }
 
-        val addButton = createButton {
+        val addButton = VaadinTagName.button {
             i18nBinder { textContent = it.addLabel }
         }.addTheme(ButtonVariants.primary)
         addButton.clickEvent.addHandler { appendEntry() }

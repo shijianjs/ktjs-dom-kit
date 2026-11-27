@@ -6,7 +6,7 @@ import io.github.shijianjs.ktjs.dom.webcomponent.CustomElementAdapter
 import io.github.shijianjs.ktjs.vaadin.themablemixin.addTheme
 import io.github.shijianjs.ktjs.vaadin.verticallayout.VerticalLayoutElement
 import io.github.shijianjs.ktjs.vaadin.verticallayout.VerticalLayoutVariants
-import io.github.shijianjs.ktjs.vaadin.verticallayout.createVerticalLayout
+import io.github.shijianjs.ktjs.vaadin.VaadinTagName
 import web.cssom.Display
 import web.cssom.pct
 import web.dom.Node
@@ -28,9 +28,8 @@ class Col : CustomElementAdapter() {
      * The layout inside the host. `internal` because the tests assert the `spacing` variant on it;
      * nothing outside should reach for it — [add] is the way in.
      */
-    internal val layout: VerticalLayoutElement = createVerticalLayout {
+    internal val layout: VerticalLayoutElement = VaadinTagName.verticalLayout {
         addTheme(VerticalLayoutVariants.spacing)
-    }.apply {
         inlineStyle.width = 100.pct
     }
 

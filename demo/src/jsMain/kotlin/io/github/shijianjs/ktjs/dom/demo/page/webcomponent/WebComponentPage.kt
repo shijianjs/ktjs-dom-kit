@@ -12,7 +12,7 @@ import io.github.shijianjs.ktjs.demo.page.SectionBlock
 import io.github.shijianjs.ktjs.demo.page.ink
 import io.github.shijianjs.ktjs.dom.i18n.texts
 import io.github.shijianjs.ktjs.dom.demo.page.DemoCustomElements
-import io.github.shijianjs.ktjs.vaadin.button.createButton
+import io.github.shijianjs.ktjs.vaadin.VaadinTagName
 import web.dom.clickEvent
 import web.events.addHandler
 import web.html.HtmlTagName
@@ -40,7 +40,7 @@ internal class WebComponentPage : DemoPage() {
             i18nBinder { setText(it.instancesHeading, it.instancesHint) }
         }
 
-        val addInstance = createButton {
+        val addInstance = VaadinTagName.button {
             i18nBinder { textContent = it.addInstanceLabel }
         }
         addInstance.clickEvent.addHandler { appendCounter() }

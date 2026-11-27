@@ -6,7 +6,7 @@ import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.webcomponent.CustomElementAdapter
 import io.github.shijianjs.ktjs.vaadin.card.CardElement
 import io.github.shijianjs.ktjs.vaadin.card.CardVariants
-import io.github.shijianjs.ktjs.vaadin.card.createCard
+import io.github.shijianjs.ktjs.vaadin.VaadinTagName
 import io.github.shijianjs.ktjs.vaadin.themablemixin.addTheme
 import web.cssom.Display
 import web.cssom.pct
@@ -18,7 +18,7 @@ import web.html.HtmlTagName
  * The box an example sits on — **as an element**: an `outlined` Vaadin card over the page's surface,
  * with an optional caption line above its content.
  *
- * It was a factory (`createCard { exampleBox(caption) }`) and that was the wrong shape: the
+ * It was a factory (`VaadinTagName.card { exampleBox(caption) }`) and that was the wrong shape: the
  * combination "outlined card + surface + caption" is one thing with one name, and every page restated
  * it. Here the composition is the element's, so a page only says what goes *in* the box.
  *
@@ -41,10 +41,9 @@ class ExampleBox : CustomElementAdapter() {
      * The card the example sits on: `outlined` (the hairline) over [Palette.background] (the page's
      * surface), so the example reads as a cut-out instead of another grey block.
      */
-    val card: CardElement = createCard {
+    val card: CardElement = VaadinTagName.card {
         addTheme(CardVariants.outlined)
-    }.apply {
-        inlineStyle.apply { backgroundColor = Palette.background }
+        inlineStyle.backgroundColor = Palette.background
     }
 
     /** The caption line; hidden until [show] is given text or a page binds its own. */

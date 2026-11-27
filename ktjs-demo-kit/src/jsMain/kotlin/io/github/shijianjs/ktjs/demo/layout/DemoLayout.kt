@@ -27,14 +27,9 @@ import io.github.shijianjs.ktjs.dom.webcomponent.attachStyledShadow
 import io.github.shijianjs.ktjs.iconify.IconifyIconElement
 import io.github.shijianjs.ktjs.iconify.createDecorativeIcon
 import io.github.shijianjs.ktjs.vaadin.applayout.AppLayoutPrimarySections
-import io.github.shijianjs.ktjs.vaadin.applayout.createAppLayout
-import io.github.shijianjs.ktjs.vaadin.applayout.createDrawerToggle
 import io.github.shijianjs.ktjs.vaadin.breadcrumbs.BreadcrumbsItemElement
-import io.github.shijianjs.ktjs.vaadin.breadcrumbs.createBreadcrumbs
-import io.github.shijianjs.ktjs.vaadin.breadcrumbs.createBreadcrumbsItem
 import io.github.shijianjs.ktjs.vaadin.button.ButtonVariants
 import io.github.shijianjs.ktjs.vaadin.horizontallayout.HorizontalLayoutElement
-import io.github.shijianjs.ktjs.vaadin.horizontallayout.createHorizontalLayout
 import io.github.shijianjs.ktjs.vaadin.lumostyles.LumoCustomProperties
 import io.github.shijianjs.ktjs.vaadin.lumostyles.registerLumoIcons
 import io.github.shijianjs.ktjs.vaadin.lumoutility.LumoUtility
@@ -43,12 +38,8 @@ import io.github.shijianjs.ktjs.vaadin.menubar.MenuBarElement
 import io.github.shijianjs.ktjs.vaadin.menubar.MenuBarItem
 import io.github.shijianjs.ktjs.vaadin.menubar.MenuBarItemElement
 import io.github.shijianjs.ktjs.vaadin.menubar.SubMenuItem
-import io.github.shijianjs.ktjs.vaadin.menubar.createMenuBar
 import io.github.shijianjs.ktjs.vaadin.sidenav.SideNavItemElement
-import io.github.shijianjs.ktjs.vaadin.sidenav.createSideNav
-import io.github.shijianjs.ktjs.vaadin.sidenav.createSideNavItem
 import io.github.shijianjs.ktjs.vaadin.verticallayout.VerticalLayoutElement
-import io.github.shijianjs.ktjs.vaadin.verticallayout.createVerticalLayout
 import js.objects.unsafeJso
 import js.reflect.unsafeCast
 import web.aria.AriaHidden
@@ -92,7 +83,7 @@ import web.window.window
  * appended.
  */
 class DemoLayout : CustomElementAdapter() {
-    private val appLayout = createAppLayout()
+    private val appLayout = VaadinTagName.appLayout()
 
     /**
      * The drawer toggle, styled as an icon button: Lumo's default button padding leaves ~10px of blank
@@ -100,7 +91,7 @@ class DemoLayout : CustomElementAdapter() {
      * than as part of it. `theme="icon"` is the button's own variant for exactly one glyph, and
      * [LAYOUT_TOGGLE] removes the box the variant still keeps around it.
      */
-    private val drawerToggle = createDrawerToggle {
+    private val drawerToggle = VaadinTagName.drawerToggle {
         ariaLabelProperty = "Toggle navigation"
         addTheme(ButtonVariants.icon)
         classList.add(LAYOUT_TOGGLE)
@@ -129,7 +120,7 @@ class DemoLayout : CustomElementAdapter() {
     private val titleVersion: HTMLElement = HtmlTagName.span { classList.add(LAYOUT_VERSION) }
 
     /** Left half of the navbar: toggle, optional mark, title, version and breadcrumbs on one line. */
-    private val navbarStart: HorizontalLayoutElement = createHorizontalLayout {
+    private val navbarStart: HorizontalLayoutElement = VaadinTagName.horizontalLayout {
         addTheme(HorizontalLayoutVariants.spacing)
         classList.add(LAYOUT_TOPBAR_START, LumoUtility.AlignItems.CENTER)
     }
@@ -138,19 +129,19 @@ class DemoLayout : CustomElementAdapter() {
      * The navbar's card: the bar keeps no surface of its own and only pads this row, so the row is the
      * white, rounded surface the reader sees, inset by the gutter ([LAYOUT_SHEET]).
      */
-    private val navbar: HorizontalLayoutElement = createHorizontalLayout {
+    private val navbar: HorizontalLayoutElement = VaadinTagName.horizontalLayout {
         addTheme(HorizontalLayoutVariants.spacing)
         classList.add(LAYOUT_TOPBAR, LAYOUT_CARD, LumoUtility.AlignItems.CENTER, LumoUtility.JustifyContent.BETWEEN)
         slot = "navbar"
     }
 
-    private val breadcrumbs = createBreadcrumbs()
+    private val breadcrumbs = VaadinTagName.breadcrumbs()
 
-    private val crumbGroup: BreadcrumbsItemElement = createBreadcrumbsItem()
+    private val crumbGroup: BreadcrumbsItemElement = VaadinTagName.breadcrumbsItem()
 
-    private val crumbPage: BreadcrumbsItemElement = createBreadcrumbsItem()
+    private val crumbPage: BreadcrumbsItemElement = VaadinTagName.breadcrumbsItem()
 
-    private val actions: HorizontalLayoutElement = createHorizontalLayout {
+    private val actions: HorizontalLayoutElement = VaadinTagName.horizontalLayout {
         addTheme(HorizontalLayoutVariants.spacing)
         classList.add(LAYOUT_ACTIONS, LumoUtility.AlignItems.CENTER)
     }
@@ -167,13 +158,13 @@ class DemoLayout : CustomElementAdapter() {
      * theme down to each button it creates.
      */
     private val docsMenu: MenuBarElement =
-        createMenuBar { addTheme(MenuBarVariants.dropdownIndicators, MenuBarVariants.tertiary) }
+        VaadinTagName.menuBar { addTheme(MenuBarVariants.dropdownIndicators, MenuBarVariants.tertiary) }
 
     /** One entry per [Lang]; the label of a language is always that language's own name. */
-    private val languageMenu: MenuBarElement = createMenuBar { addTheme(MenuBarVariants.dropdownIndicators, MenuBarVariants.tertiary) }
+    private val languageMenu: MenuBarElement = VaadinTagName.menuBar { addTheme(MenuBarVariants.dropdownIndicators, MenuBarVariants.tertiary) }
 
     /** Light / dark / follow-the-browser. */
-    private val themeMenu: MenuBarElement = createMenuBar { addTheme(MenuBarVariants.dropdownIndicators, MenuBarVariants.tertiary) }
+    private val themeMenu: MenuBarElement = VaadinTagName.menuBar { addTheme(MenuBarVariants.dropdownIndicators, MenuBarVariants.tertiary) }
 
     /**
      * The whole left column is one `vaadin-side-nav`, the component Vaadin builds for a drawer:
@@ -184,14 +175,14 @@ class DemoLayout : CustomElementAdapter() {
      * the surface the reader sees — inset by the column's padding, and the thing that scrolls when the
      * catalogue is longer than the window.
      */
-    private val sideNav = createSideNav().apply { classList.add(LAYOUT_CARD, LAYOUT_DRAWER) }
+    private val sideNav = VaadinTagName.sideNav().apply { classList.add(LAYOUT_CARD, LAYOUT_DRAWER) }
 
     /**
      * The content column: the page's surface. Like the drawer it is the card, and the column around it
      * is only the gutter — the app layout supplies the column, the card supplies the sheet the reader
      * sees, and the page inside the card is what scrolls ([LAYOUT_SHEET]).
      */
-    private val content: VerticalLayoutElement = createVerticalLayout {
+    private val content: VerticalLayoutElement = VaadinTagName.verticalLayout {
         setTheme(VerticalLayoutVariants.padding, VerticalLayoutVariants.spacing)
         classList.add(LAYOUT_CARD, LAYOUT_CONTENT)
     }
@@ -327,7 +318,7 @@ class DemoLayout : CustomElementAdapter() {
             // A group is a parent item without a path: Vaadin renders it as a collapsible section, and
             // a click toggles the children instead of navigating. It starts expanded so every page
             // stays one click away, the same as the old always-visible group heading.
-            val groupItem = createSideNavItem { expanded = true }
+            val groupItem = VaadinTagName.sideNavItem { expanded = true }
             val groupLabel = HtmlTagName.span()
             groupLabel.textContent = current.groupTitles[group.id] ?: group.id
             group.icon?.let { groupItem.append(navIcon(it)) }
@@ -356,7 +347,7 @@ class DemoLayout : CustomElementAdapter() {
      * rows (and the pages a one-page group lifts up) are marked.
      */
     private fun pageRow(entry: Entry, nested: Boolean, icon: String? = null): SideNavItemElement {
-        val item = createSideNavItem()
+        val item = VaadinTagName.sideNavItem()
         val label = HtmlTagName.span { textContent = titleOf(entry, language.current) }
         (icon ?: entry.icon.takeIf { !nested })?.let { item.append(navIcon(it)) }
         item.append(label)

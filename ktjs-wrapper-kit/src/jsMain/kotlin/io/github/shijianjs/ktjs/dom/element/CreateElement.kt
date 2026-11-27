@@ -39,6 +39,11 @@ fun <T : HTMLElement> TagName<T>.createElement(
  * Same element, same block, same default document — only the spelling differs. `createElement` stays
  * the explicit form for the cases this one cannot express: passing [Document] or naming the call
  * `createElement` in a chain that already reads as one.
+ *
+ * This lives in `ktjs-wrapper-kit` (not in `ktjs-dom-kit`) on purpose: it touches nothing but
+ * `kotlin-browser` types, and a wrapper library's own code and tests must be able to write
+ * `VanillaTagName.xxx { … }` without pulling in emotion and stylis. `ktjs-dom-kit` depends on this
+ * module, so a page that has dom-kit sees the same import.
  */
 operator fun <T : HTMLElement> TagName<T>.invoke(
     block: T.() -> Unit = {},

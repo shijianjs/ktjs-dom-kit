@@ -17,7 +17,7 @@ import io.github.shijianjs.ktjs.demo.page.ExampleBox
 import io.github.shijianjs.ktjs.demo.page.Row
 import io.github.shijianjs.ktjs.demo.page.ink
 import io.github.shijianjs.ktjs.dom.demo.wrapper.themeAttr
-import io.github.shijianjs.ktjs.vaadin.button.createButton
+import io.github.shijianjs.ktjs.vaadin.VaadinTagName
 import io.github.shijianjs.ktjs.vaadin.themablemixin.ThemePropertyMixin
 import io.github.shijianjs.ktjs.vaadin.themablemixin.addTheme
 import io.github.shijianjs.ktjs.vaadin.button.ButtonVariants
@@ -60,7 +60,7 @@ internal class AttributePage : DemoPage() {
             i18nBinder { setText(it.demoHeading, it.demoHint) }
         }
 
-        val increment = createButton {
+        val increment = VaadinTagName.button {
             i18nBinder { textContent = it.incrementLabel }
         }.addTheme(ButtonVariants.primary)
         increment.clickEvent.addHandler {
@@ -68,7 +68,7 @@ internal class AttributePage : DemoPage() {
             showValue()
         }
 
-        val external = createButton {
+        val external = VaadinTagName.button {
             i18nBinder { textContent = it.externalLabel }
         }.addTheme(ButtonVariants.tertiary)
         external.clickEvent.addHandler {
@@ -126,9 +126,9 @@ internal class AttributePage : DemoPage() {
             i18nBinder { setText(it.wrapperHeading, it.wrapperHint) }
         }
 
-        val target = createButton().apply { textContent = "vaadin-button" }
+        val target = VaadinTagName.button().apply { textContent = "vaadin-button" }
 
-        val toggle = createButton {
+        val toggle = VaadinTagName.button {
             i18nBinder { textContent = it.wrapperToggleLabel }
         }.addTheme(ButtonVariants.primary)
         toggle.clickEvent.addHandler {
@@ -136,7 +136,7 @@ internal class AttributePage : DemoPage() {
             showWrapper(target)
         }
 
-        val raw = createButton {
+        val raw = VaadinTagName.button {
             i18nBinder { textContent = it.wrapperRawLabel }
         }.addTheme(ButtonVariants.tertiary)
         raw.clickEvent.addHandler {
@@ -177,7 +177,7 @@ internal class AttributePage : DemoPage() {
             i18nBinder { setText(it.typedHeading, it.typedHint) }
         }
 
-        val target = createButton().apply { textContent = "vaadin-button" }
+        val target = VaadinTagName.button().apply { textContent = "vaadin-button" }
         var observed = 0
 
         typedWatch = target.ariaLabelAttr.observe {
@@ -185,17 +185,17 @@ internal class AttributePage : DemoPage() {
             showTyped(target, observed)
         }
 
-        val setLabel = createButton {
+        val setLabel = VaadinTagName.button {
             i18nBinder { textContent = it.labelSetLabel }
         }.addTheme(ButtonVariants.primary)
         setLabel.clickEvent.addHandler { target.ariaLabelAttr.value = "Close" }
 
-        val clearLabel = createButton {
+        val clearLabel = VaadinTagName.button {
             i18nBinder { textContent = it.labelClearLabel }
         }.addTheme(ButtonVariants.tertiary)
         clearLabel.clickEvent.addHandler { target.ariaLabelAttr.setOrClear(null) }
 
-        val density = createButton {
+        val density = VaadinTagName.button {
             i18nBinder { textContent = it.densityLabel }
         }.addTheme(ButtonVariants.tertiary)
         density.clickEvent.addHandler {

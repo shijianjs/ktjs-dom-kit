@@ -6,7 +6,7 @@ import io.github.shijianjs.ktjs.dom.webcomponent.CustomElementAdapter
 import io.github.shijianjs.ktjs.vaadin.themablemixin.addTheme
 import io.github.shijianjs.ktjs.vaadin.verticallayout.VerticalLayoutElement
 import io.github.shijianjs.ktjs.vaadin.verticallayout.VerticalLayoutVariants
-import io.github.shijianjs.ktjs.vaadin.verticallayout.createVerticalLayout
+import io.github.shijianjs.ktjs.vaadin.VaadinTagName
 import web.cssom.pct
 import web.html.HTMLElement
 import web.html.HtmlTagName
@@ -35,7 +35,7 @@ class SectionBlock : CustomElementAdapter() {
     val hint: HTMLElement = HtmlTagName.p().apply { classList.add(SECTION_HINT) }
 
     /** The vertical group the examples go into; it keeps the component's gap between them. */
-    val body: VerticalLayoutElement = createVerticalLayout { addTheme(VerticalLayoutVariants.spacing) }
+    val body: VerticalLayoutElement = VaadinTagName.verticalLayout { addTheme(VerticalLayoutVariants.spacing) }
 
     /** The section nodes themselves are this element; a page appends it to its body. */
     val root: HTMLElement get() = this

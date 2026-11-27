@@ -5,7 +5,7 @@ import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.webcomponent.CustomElementAdapter
 import io.github.shijianjs.ktjs.vaadin.horizontallayout.HorizontalLayoutElement
 import io.github.shijianjs.ktjs.vaadin.horizontallayout.HorizontalLayoutVariants
-import io.github.shijianjs.ktjs.vaadin.horizontallayout.createHorizontalLayout
+import io.github.shijianjs.ktjs.vaadin.VaadinTagName
 import io.github.shijianjs.ktjs.vaadin.themablemixin.addTheme
 import web.cssom.Display
 import web.cssom.pct
@@ -29,9 +29,8 @@ class Row : CustomElementAdapter() {
      * The layout inside the host. `internal` because the tests assert the `spacing` variant and the
      * `.row` class on it; nothing outside should reach for it — [add] is the way in.
      */
-    internal val layout: HorizontalLayoutElement = createHorizontalLayout {
+    internal val layout: HorizontalLayoutElement = VaadinTagName.horizontalLayout {
         addTheme(HorizontalLayoutVariants.spacing)
-    }.apply {
         classList.add(ROW)
         inlineStyle.width = 100.pct
     }

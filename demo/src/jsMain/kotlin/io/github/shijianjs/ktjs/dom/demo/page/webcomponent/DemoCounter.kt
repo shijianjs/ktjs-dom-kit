@@ -7,7 +7,7 @@ import io.github.shijianjs.ktjs.dom.css.cssSheet
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.webcomponent.CustomElementAdapter
 import io.github.shijianjs.ktjs.dom.webcomponent.attachStyledShadow
-import io.github.shijianjs.ktjs.vaadin.button.createButton
+import io.github.shijianjs.ktjs.vaadin.VaadinTagName
 import web.cssom.AlignItems
 import web.cssom.ClassName
 import web.cssom.CSSStyleSheet
@@ -30,7 +30,7 @@ import web.html.HtmlTagName
 class DemoCounter : CustomElementAdapter() {
     private val valueElement: HTMLSpanElement = HtmlTagName.span { classList.add(VALUE) }
 
-    private val incrementElement = createButton().apply {
+    private val incrementElement = VaadinTagName.button().apply {
         classList.add(INCREMENT)
         textContent = "+"
     }

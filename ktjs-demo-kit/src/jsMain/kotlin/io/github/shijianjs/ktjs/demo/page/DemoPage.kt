@@ -10,7 +10,7 @@ import io.github.shijianjs.ktjs.dom.webcomponent.attachStyledShadow
 import io.github.shijianjs.ktjs.vaadin.themablemixin.addTheme
 import io.github.shijianjs.ktjs.vaadin.verticallayout.VerticalLayoutVariants
 import io.github.shijianjs.ktjs.vaadin.verticallayout.VerticalLayoutElement
-import io.github.shijianjs.ktjs.vaadin.verticallayout.createVerticalLayout
+import io.github.shijianjs.ktjs.vaadin.VaadinTagName
 import js.array.jsArrayOf
 import web.components.ShadowRoot
 import web.cssom.CSSStyleSheet
@@ -45,7 +45,8 @@ abstract class DemoPage : CustomElementAdapter(), Page {
      * up touching (a card's bottom edge right against the next section's title). The gap belongs to the
      * container, so a page does not have to put a margin on every section it creates.
      */
-    val body: VerticalLayoutElement = createVerticalLayout { addTheme(VerticalLayoutVariants.spacing) }.apply {
+    val body: VerticalLayoutElement = VaadinTagName.verticalLayout {
+        addTheme(VerticalLayoutVariants.spacing)
         // The page is the column: its body spans the frame instead of hugging its widest section.
         inlineStyle.width = 100.pct
     }

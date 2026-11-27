@@ -25,8 +25,8 @@
   `semanticModules`）。内容：**页面侧**那一半（`cssSheet { … }` 经 `@emotion/serialize` + `stylis`、
   `dom.loadjs`——从上游 `loadjs` 翻译成 Kotlin 的加载器，不再解析 npm 包），加上**写自定义元素**那一半
   （`dom.webcomponent` 的 `CustomElementAdapter` 与 shadow
-  root、`dom.element` 的 `createElement` / `invoke` / `unaryPlus` 与 `inlineStyle`、`dom.webcomponent.attr`
-  里的 `attr` 委托与 `AttributeChange`）。包按关注点分：`dom.css`（`cssSheet` 与把外部样式表搬进
+  root、`dom.element` 的 `unaryPlus` 与 `inlineStyle`、`dom.webcomponent.attr`
+  里的 `attr` 委托与 `AttributeChange`；同包的 `createElement` / `invoke` 在 `ktjs-wrapper-kit`，见下）。包按关注点分：`dom.css`（`cssSheet` 与把外部样式表搬进
   shadow 树的那几个函数：`ShadowRoot.adoptSheets` / `linkSheets` / `rehostLinkedSheet`、
   `Document.installSheets` / `stylesheetHref`；语法糖全在 `dom.css.dsl`：伪类、at-rule、渐变、
   `@supports`、以及拼选择器的 `Selector` 引擎）、
@@ -40,11 +40,12 @@
   `kotlinx-coroutines-core`（`kotlin-browser` 只把它声明成 `implementation`，不会传给消费方）：页面写
   `launch { Loadjs(…) }` 时不用自己再加一行。
 - `ktjs-wrapper-kit`：发布模块，**只放「操作别人的元素」那一层**，也是各 wrapper 库（`ktjs-vaadin`、
-  `ktjs-iconify`、`ktjs-echarts` …）唯一该依赖的 DOM 库。内容就是 `dom.attribute` 里对 wrapper 有用的
-  部分：`Attribute`、`TokenListAttribute`、`JsonAttribute`、`AttributeCodec`、`TokenCodec` 与 `dom.attribute.types`、
-  `AttributeWatch`。它**只依赖 `kotlin-browser`**（无 npm、无 csstype），这正是拆分的理由：只要
-  `Card.headerAttr` 的消费方不该被拖进 emotion 与 stylis。包名与拆分前逐字相同，所以是「构件拆分」
-  不是「API 改名」。
+  `ktjs-iconify`、`ktjs-echarts` …）唯一该依赖的 DOM 库。内容是对 wrapper 有用的那部分：`dom.attribute`
+  里的 `Attribute`、`TokenListAttribute`、`JsonAttribute`、`AttributeCodec`、`TokenCodec` 与
+  `dom.attribute.types`、`AttributeWatch`，外加 **`dom.element` 的元素创建**：`TagName<T>.createElement`
+  与 `operator fun TagName<T>.invoke`（`VaadinTagName.button { … }` 靠的就是它）。创建放这里不是因为它
+  「操作别人的元素」，而是因为它只用 `kotlin-browser`：wrapper 库自己的测试要写
+  `VanillaTagName.xxx { … }`，不能为了一行创建把 emotion 与 stylis 拖进 ktest 的 classpath。
   - **两个 attribute 包的分工**（名字相近，别混）：`dom.attribute` = 操作**别人的**元素（wrapper 侧，
     只有 `Attribute` 家族与 codec，纯读写的值对象）；`dom.webcomponent.attr` = 给**自己写的**自定义元素
     用（`attr` 委托、`AttributeProvider`/`AttributeName`/`AttributeChange`）。后者留在 `ktjs-dom-kit`：
