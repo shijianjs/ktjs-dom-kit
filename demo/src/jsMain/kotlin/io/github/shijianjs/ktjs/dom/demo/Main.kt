@@ -28,14 +28,14 @@ fun main() {
 
     layout.mount(
         LayoutConfig(
-            menu = siteMenu(),
+            menu = SiteMenu.menu,
             language = language,
             theme = theme,
-            texts = siteTexts,
-            siteVersion = KIT_VERSION,
-            docsUrl = DOCS_URL,
-            apiUrl = API_URL,
-            sourceUrl = SOURCE_URL,
+            texts = SiteTexts.translations,
+            siteVersion = SiteMenu.VERSION,
+            docsUrl = SiteMenu.DOCS_URL,
+            apiUrl = SiteMenu.API_URL,
+            sourceUrl = SiteMenu.SOURCE_URL,
             // The same file the documentation and the README show; the demo build scales it down.
             logoSrc = "img/ktjs-dom-kit-logo.png",
         ),

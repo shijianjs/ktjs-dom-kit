@@ -10,8 +10,8 @@ import io.github.shijianjs.ktjs.demo.page.Row
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
 import io.github.shijianjs.ktjs.demo.page.ink
 import io.github.shijianjs.ktjs.demo.page.opensInNewTab
-import io.github.shijianjs.ktjs.dom.demo.API_URL
 import web.html.HtmlTagName
+import io.github.shijianjs.ktjs.dom.demo.SiteMenu
 
 /**
  * Landing page: what the library is, how it is consumed, where the reference lives.
@@ -40,7 +40,7 @@ internal class OverviewPage : DemoPage() {
         )
         addLink(
             HtmlTagName.a {
-                href = API_URL
+                href = SiteMenu.API_URL
                 opensInNewTab()
                 overviewTexts { textContent = it.apiLink }
             },

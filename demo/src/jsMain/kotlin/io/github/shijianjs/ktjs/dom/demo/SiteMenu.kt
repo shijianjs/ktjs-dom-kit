@@ -10,37 +10,53 @@ import io.github.shijianjs.ktjs.dom.demo.page.styling.StylingPage
 import io.github.shijianjs.ktjs.dom.demo.page.webcomponent.WebComponentPage
 import io.github.shijianjs.ktjs.dom.element.invoke
 
-/** Version the page reports; keep it the module's `version`. */
-const val KIT_VERSION: String = "0.1.0"
+object SiteMenu {
 
-/** Dokka entry point of the API reference, deployed next to the docs site. */
-const val API_URL: String = "https://shijianjs.github.io/ktjs-dom-kit/api/"
+    /** Version the page reports; keep it the module's `version`. */
+    const val VERSION: String = "0.1.0"
 
-/** The documentation site of this kit; its guide pages describe the very demo next to it. */
-const val DOCS_URL: String = "https://shijianjs.github.io/ktjs-dom-kit/"
+    /** The documentation site of this kit; its guide pages describe the very demo next to it. */
+    const val DOCS_URL: String = "https://shijianjs.github.io/ktjs-dom-kit/"
 
-/** Source repository, linked from the navbar's link menu. */
-const val SOURCE_URL: String = "https://github.com/shijianjs/ktjs-dom-kit"
+    /** Dokka entry point of the API reference, deployed next to the docs site. */
+    const val API_URL: String = "https://shijianjs.github.io/ktjs-dom-kit/api/"
 
-private val OVERVIEW: Group = Group("overview", "lucide:home")
+    /** Source repository, linked from the navbar's link menu. */
+    const val SOURCE_URL: String = "https://github.com/shijianjs/ktjs-dom-kit"
 
-private val DOM: Group = Group("dom", "lucide:layers")
+    /** Group ids; `SiteTexts.groupTitles` is keyed by these. */
+    object Groups {
+        const val COMPONENTS: String = "components"
+        const val DOM: String = "dom"
+        const val OVERVIEW: String = "overview"
+    }
 
-private val COMPONENTS: Group = Group("components", "lucide:package")
+    /** Page ids; the router keys pages by them, `SiteTexts.pageTitles` is keyed by these. */
+    object Pages {
+        const val ATTRIBUTES: String = "attributes"
+        const val CUSTOM_ELEMENTS: String = "custom-elements"
+        const val ELEMENTS: String = "elements"
+        const val OVERVIEW: String = "overview"
+        const val STYLESHEETS: String = "stylesheets"
+    }
 
-/**
- * The site: one entry per page. Adding a page means adding one entry here and its titles in
- * [siteTexts] — the sidebar, the breadcrumb, the router and the page cache all derive from this list.
- *
- * The icon is an Iconify name drawn in the sidebar row; the group's icon is drawn on the collapsible
- * parent row. Pages without a natural icon simply omit it.
- */
-fun siteMenu(): DemoMenu = DemoMenu(
-    listOf(
-        Entry("overview", OVERVIEW, "lucide:sparkles") { OverviewPage.NAME() },
-        Entry("elements", DOM, "lucide:code-xml") { ElementsPage.NAME() },
-        Entry("attributes", DOM, "lucide:tags") { AttributePage.NAME() },
-        Entry("stylesheets", DOM, "lucide:paintbrush") { StylingPage.NAME() },
-        Entry("custom-elements", COMPONENTS, "lucide:puzzle") { WebComponentPage.NAME() },
-    ),
-)
+    private val overview: Group = Group(Groups.OVERVIEW, "lucide:home")
+
+    private val dom: Group = Group(Groups.DOM, "lucide:layers")
+
+    private val components: Group = Group(Groups.COMPONENTS, "lucide:package")
+
+    /**
+     * The site: one entry per page. Adding a page means one entry here and its titles in
+     * [SiteTexts]; the sidebar, the breadcrumb and the router all derive from this list.
+     */
+    val menu: DemoMenu = DemoMenu(
+        listOf(
+            Entry(Pages.OVERVIEW, overview, "lucide:sparkles") { OverviewPage.NAME() },
+            Entry(Pages.ELEMENTS, dom, "lucide:code-xml") { ElementsPage.NAME() },
+            Entry(Pages.ATTRIBUTES, dom, "lucide:tags") { AttributePage.NAME() },
+            Entry(Pages.STYLESHEETS, dom, "lucide:paintbrush") { StylingPage.NAME() },
+            Entry(Pages.CUSTOM_ELEMENTS, components, "lucide:puzzle") { WebComponentPage.NAME() },
+        ),
+    )
+}
