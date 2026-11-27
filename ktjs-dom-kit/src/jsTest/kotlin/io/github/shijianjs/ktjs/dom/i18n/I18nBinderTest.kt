@@ -51,7 +51,7 @@ class I18nBinderTest {
         mine.apply(Langs.ZH_HANS)
 
         assertEquals("我的", a.textContent)
-        assertEquals("", b.textContent, "the neighbour switches when it is asked to, not when I switch")
+        assertEquals("other", b.textContent, "the neighbour switches when it is asked to, not when I switch")
         assertEquals("other", other.current.greeting, "an untouched binder keeps the copy it resolved")
     }
 
@@ -96,14 +96,14 @@ class I18nBinderTest {
     }
 
     @Test
-    fun `registration writes nothing until a language is applied`() {
+    fun `a binding writes the copy of the language in force right away`() {
         val paragraph = HtmlTagName.p { i18nBinder { textContent = it.greeting } }
 
-        assertEquals("", paragraph.textContent)
+        assertEquals("Hello", paragraph.textContent, "the block ran before it was registered, with `current`")
 
-        i18nBinder.apply(Langs.EN)
-        assertEquals("Hello", paragraph.textContent)
-        assertEquals("Hello", i18nBinder.current.greeting)
+        i18nBinder.apply(Langs.ZH_HANS)
+        assertEquals("你好", paragraph.textContent)
+        assertEquals("你好", i18nBinder.current.greeting)
     }
 
     @Test
@@ -154,9 +154,10 @@ class I18nBinderTest {
             }
             i18nBinder { title = it.note }
         }
+        assertEquals(1, runs, "the block ran once while being bound")
 
         i18nBinder.apply(Langs.EN)
-        assertEquals(1, runs, "apply walks each element once, however many blocks it has")
+        assertEquals(2, runs, "apply walks each element once, however many blocks it has")
     }
 
     @Test
@@ -186,7 +187,7 @@ class I18nBinderTest {
     @Test
     fun `implementing WithI18n is enough to be switched`() {
         val banner = Banner()
-        assertEquals("", banner.label.textContent, "nothing is written before the first switch")
+        assertEquals("Hello", banner.label.textContent, "the label carries copy from the moment it is built")
 
         banner.applyTranslation(Langs.ZH_HANS)
 
@@ -214,11 +215,7 @@ class I18nBinderTest {
 
         val lead: Text = paragraph.firstChild as Text
         val tail: Text = paragraph.lastChild as Text
-        assertEquals("", lead.data, "creation writes nothing; the first apply does")
-
-        i18nBinder.apply(Langs.EN)
-
-        assertEquals("Hello", lead.data)
+        assertEquals("Hello", lead.data, "the node is born holding the current copy")
         assertEquals("Second field", tail.data)
         assertSame(code, paragraph.childNodes.item(1), "the inline node keeps its position")
 

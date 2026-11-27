@@ -97,6 +97,9 @@
     自己注册的节点（组件自己切自己）；`I18nBinder.applyTranslation(lang)` 先把每个活着的 binder 的 `current`
     解析一遍，再走一遍全部登记。所以页内嵌了带自己文案的组件、或者布局缓存着一堆页面，都只剩一次调用；
     漏掉的组件不会再悄悄沿用旧语言。登记随节点走：`WeakMap` 以 `Node` 作键，节点被回收登记即失效。
+  - **`bind` 先跑 block、再登记**：block 用 `current` 立即执行一次，所以元素/文本节点一建出来就带当前
+    语言的文案，页面上不会先出现空壳、也不必等一次「第一次 apply」。`createTextNode` 因此返回的
+    `Text` 已经有 `data`，`+` 上去就是完整的一句。切换时照旧再跑一遍（不重建节点）。
   - 页面只声明 `override val i18nBinder: I18nBinder<XxxTexts>`，`applyTranslation` 由 `WithI18n`
     的默认实现提供（`Page : WithI18n`，`DemoPage` 因此是 `abstract class`）；标题、摘要这类没被节点
     承载的文案也走 `i18nBinder { setTitle(it.title) }`，所以这里五个页面一个 `applyTranslation` 都不写。

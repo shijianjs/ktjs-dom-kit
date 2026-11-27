@@ -65,6 +65,10 @@ class I18nBinder<T : Any>(internal val translations: Translations<T>) {
     /**
      * Registers [node] and returns it, still typed as the concrete node.
      *
+     * [block] runs **before** it is registered, with [current]: a node built now already carries the
+     * copy of the language in force, so nothing on screen waits for a switch that may never come. Then
+     * it is stored, and runs again on every [apply] / [applyTranslation].
+     *
      * The same node may be registered more than once — a card whose title comes from one field and
      * whose `name` from another — and every block runs, in registration order.
      *
@@ -72,6 +76,7 @@ class I18nBinder<T : Any>(internal val translations: Translations<T>) {
      * inline element splits it, and a `DocumentFragment` is a node as well.
      */
     fun <E : Node> bind(node: E, block: E.(T) -> Unit): E {
+        node.block(current)
         @Suppress("UNCHECKED_CAST")
         val typed = block as Node.(T) -> Unit
         Bindings.register(this, node) { target, copy -> typed(target, copy as T) }
@@ -90,10 +95,9 @@ class I18nBinder<T : Any>(internal val translations: Translations<T>) {
      * }
      * ```
      *
-     * The node starts empty and the block runs on the first [apply], exactly like any other binding:
-     * creation never writes copy, so the position and the wording stay two separate decisions. Where
-     * that node sits is still the caller's business — `+` appends it, and a page that wants to reach
-     * it later keeps the return value in a field.
+     * The node comes back holding the current language's copy, because [bind] runs the block before
+     * registering it. Where that node sits is still the caller's business — `+` appends it, and a page
+     * that wants to reach it later keeps the return value in a field.
      */
     fun createTextNode(block: Text.(T) -> Unit): Text = bind(document.createTextNode(""), block)
 
