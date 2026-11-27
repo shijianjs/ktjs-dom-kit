@@ -6,8 +6,7 @@ import web.cssom.ClassName
  * The class names of a page that a sheet and a node builder in **different files** agree on.
  *
  * A name lives here only when the rule that selects it and the node that carries it sit in different
- * files (`PageSheet` declares the rules, `DemoPage` / `Blocks` create the nodes). A name used by a
- * single file is declared in that file instead, next to its sheet. A name that only exists as a hook
+ * files (`PageSheet` declares the rules, `DemoPage` creates the nodes). A name used by a single file is declared in that file instead, next to its sheet. A name that only exists as a hook
  * for a test is not a class at all — a test selects the element by its role (`[slot='drawer']`,
  * `vaadin-app-layout`, …).
  */

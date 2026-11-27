@@ -8,15 +8,15 @@ import io.github.shijianjs.ktjs.demo.i18n.Binder
 import io.github.shijianjs.ktjs.demo.i18n.Lang
 import io.github.shijianjs.ktjs.demo.i18n.Langs
 import io.github.shijianjs.ktjs.demo.i18n.Translations
+import io.github.shijianjs.ktjs.demo.i18n.invoke
 import io.github.shijianjs.ktjs.demo.i18n.texts
 import io.github.shijianjs.ktjs.demo.page.DemoPage
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.demo.page.Readout
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
-import io.github.shijianjs.ktjs.demo.page.Blocks.codeText
-import io.github.shijianjs.ktjs.demo.page.Blocks.paragraph
 import io.github.shijianjs.ktjs.demo.page.ExampleBox
 import io.github.shijianjs.ktjs.demo.page.Row
+import io.github.shijianjs.ktjs.demo.page.ink
 import io.github.shijianjs.ktjs.dom.demo.wrapper.themeAttr
 import io.github.shijianjs.ktjs.vaadin.button.createButton
 import io.github.shijianjs.ktjs.vaadin.themablemixin.ThemePropertyMixin
@@ -26,6 +26,7 @@ import io.github.shijianjs.ktjs.vaadin.theme.name
 import web.dom.clickEvent
 import web.events.addHandler
 import web.html.HTMLElement
+import web.html.HtmlTagName
 import js.reflect.unsafeCast
 
 /**
@@ -51,17 +52,22 @@ internal class AttributePage : DemoPage() {
     private var typedWatch: AttributeWatch? = null
 
     init {
-        val demo = SectionBlock.NAME { show() }
-        texts.bind(demo.heading, { it.demoHeading })
-        texts.bind(demo.hint, { it.demoHint })
+        val demo = SectionBlock.NAME {
+            show()
+            texts { setText(it.demoHeading, it.demoHint) }
+        }
 
-        val increment = texts.bind(createButton(), { it.incrementLabel }).addTheme(ButtonVariants.primary)
+        val increment = createButton {
+            texts { textContent = it.incrementLabel }
+        }.addTheme(ButtonVariants.primary)
         increment.clickEvent.addHandler {
             badge.step += 1
             showValue()
         }
 
-        val external = texts.bind(createButton(), { it.externalLabel }).addTheme(ButtonVariants.tertiary)
+        val external = createButton {
+            texts { textContent = it.externalLabel }
+        }.addTheme(ButtonVariants.tertiary)
         external.clickEvent.addHandler {
             badge.setAttribute("step", "10")
             showValue()
@@ -69,18 +75,25 @@ internal class AttributePage : DemoPage() {
 
         demo.body.append(
             ExampleBox.NAME {
-                add(Row.NAME { add(badge, increment, external) }, texts.bind(paragraph(), { it.demoNote }), readout.root)
+                add(
+                    Row.NAME { add(badge, increment, external) },
+                    HtmlTagName.p { texts { textContent = it.demoNote } },
+                    readout.root,
+                )
             },
         )
 
-        val declared = SectionBlock.NAME { show() }
-        texts.bind(declared.heading, { it.declaredHeading })
-        texts.bind(declared.hint, { it.declaredHint })
+        val declared = SectionBlock.NAME {
+            show()
+            texts { setText(it.declaredHeading, it.declaredHint) }
+        }
         declared.body.append(
             ExampleBox.NAME {
                 add(
-                    Row.NAME { add(codeText("var step: Int by attr(default = 1) { change -> /* repaint */ }")) },
-                    texts.bind(paragraph(), { it.declaredNote }),
+                    Row.NAME {
+                        add(HtmlTagName.code { ink(); textContent = "var step: Int by attr(default = 1) { change -> /* repaint */ }" })
+                    },
+                    HtmlTagName.p { texts { textContent = it.declaredNote } },
                 )
             },
         )
@@ -112,19 +125,24 @@ internal class AttributePage : DemoPage() {
      * raw `setAttribute`, and both land in the same readout.
      */
     private fun wrapperSection(): SectionBlock {
-        val section = SectionBlock.NAME { show() }
-        texts.bind(section.heading, { it.wrapperHeading })
-        texts.bind(section.hint, { it.wrapperHint })
+        val section = SectionBlock.NAME {
+            show()
+            texts { setText(it.wrapperHeading, it.wrapperHint) }
+        }
 
         val target = createButton().apply { textContent = "vaadin-button" }
 
-        val toggle = texts.bind(createButton(), { it.wrapperToggleLabel }).addTheme(ButtonVariants.primary)
+        val toggle = createButton {
+            texts { textContent = it.wrapperToggleLabel }
+        }.addTheme(ButtonVariants.primary)
         toggle.clickEvent.addHandler {
             target.themeAttr.toggle(ButtonVariants.primary.name)
             showWrapper(target)
         }
 
-        val raw = texts.bind(createButton(), { it.wrapperRawLabel }).addTheme(ButtonVariants.tertiary)
+        val raw = createButton {
+            texts { textContent = it.wrapperRawLabel }
+        }.addTheme(ButtonVariants.tertiary)
         raw.clickEvent.addHandler {
             target.setAttribute("theme", "  primary   small primary ")
             showWrapper(target)
@@ -132,7 +150,11 @@ internal class AttributePage : DemoPage() {
 
         section.body.append(
             ExampleBox.NAME {
-                add(Row.NAME { add(target, toggle, raw) }, texts.bind(paragraph(), { it.wrapperNote }), wrapperReadout.root)
+                add(
+                    Row.NAME { add(target, toggle, raw) },
+                    HtmlTagName.p { texts { textContent = it.wrapperNote } },
+                    wrapperReadout.root,
+                )
             },
         )
         showWrapper(target)
@@ -154,9 +176,10 @@ internal class AttributePage : DemoPage() {
      * browser really delivered a change: `observe` is a `MutationObserver`, not a hook on the setter.
      */
     private fun typedSection(): SectionBlock {
-        val section = SectionBlock.NAME { show() }
-        texts.bind(section.heading, { it.typedHeading })
-        texts.bind(section.hint, { it.typedHint })
+        val section = SectionBlock.NAME {
+            show()
+            texts { setText(it.typedHeading, it.typedHint) }
+        }
 
         val target = createButton().apply { textContent = "vaadin-button" }
         var observed = 0
@@ -166,13 +189,19 @@ internal class AttributePage : DemoPage() {
             showTyped(target, observed)
         }
 
-        val setLabel = texts.bind(createButton(), { it.labelSetLabel }).addTheme(ButtonVariants.primary)
+        val setLabel = createButton {
+            texts { textContent = it.labelSetLabel }
+        }.addTheme(ButtonVariants.primary)
         setLabel.clickEvent.addHandler { target.ariaLabelAttr.value = "Close" }
 
-        val clearLabel = texts.bind(createButton(), { it.labelClearLabel }).addTheme(ButtonVariants.tertiary)
+        val clearLabel = createButton {
+            texts { textContent = it.labelClearLabel }
+        }.addTheme(ButtonVariants.tertiary)
         clearLabel.clickEvent.addHandler { target.ariaLabelAttr.setOrClear(null) }
 
-        val density = texts.bind(createButton(), { it.densityLabel }).addTheme(ButtonVariants.tertiary)
+        val density = createButton {
+            texts { textContent = it.densityLabel }
+        }.addTheme(ButtonVariants.tertiary)
         density.clickEvent.addHandler {
             target.densityAttr.value = Densities.comfortable
             showTyped(target, observed)
@@ -180,7 +209,11 @@ internal class AttributePage : DemoPage() {
 
         section.body.append(
             ExampleBox.NAME {
-                add(Row.NAME { add(target, setLabel, clearLabel, density) }, texts.bind(paragraph(), { it.typedNote }), typedReadout.root)
+                add(
+                    Row.NAME { add(target, setLabel, clearLabel, density) },
+                    HtmlTagName.p { texts { textContent = it.typedNote } },
+                    typedReadout.root,
+                )
             },
         )
         showTyped(target, observed)

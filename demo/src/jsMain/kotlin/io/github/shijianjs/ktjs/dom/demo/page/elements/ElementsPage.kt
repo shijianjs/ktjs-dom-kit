@@ -8,12 +8,11 @@ import io.github.shijianjs.ktjs.demo.i18n.Langs
 import io.github.shijianjs.ktjs.demo.page.DemoPage
 import web.dom.TagName
 import io.github.shijianjs.ktjs.demo.i18n.Translations
-import io.github.shijianjs.ktjs.demo.page.Blocks.codeText
-import io.github.shijianjs.ktjs.demo.page.Blocks.heading
-import io.github.shijianjs.ktjs.demo.page.Blocks.paragraph
+import io.github.shijianjs.ktjs.demo.i18n.invoke
 import io.github.shijianjs.ktjs.demo.page.ExampleBox
 import io.github.shijianjs.ktjs.demo.page.Row
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
+import io.github.shijianjs.ktjs.demo.page.ink
 import io.github.shijianjs.ktjs.demo.i18n.texts
 import io.github.shijianjs.ktjs.vaadin.button.createButton
 import io.github.shijianjs.ktjs.vaadin.themablemixin.addTheme
@@ -41,47 +40,61 @@ internal class ElementsPage : DemoPage() {
     private var entries = 0
 
     init {
-        val typed = SectionBlock.NAME { show() }
-        texts.bind(typed.heading, { it.typedHeading })
-        texts.bind(typed.hint, { it.typedHint })
+        val typed = SectionBlock.NAME {
+            show()
+            texts { setText(it.typedHeading, it.typedHint) }
+        }
         typed.body.append(
-            ExampleBox.NAME { add(texts.bind(paragraph(), { it.typedExample })) },
+            ExampleBox.NAME { add(HtmlTagName.p { texts { textContent = it.typedExample } }) },
             ExampleBox.NAME {
                 add(
-                    texts.bind(heading(3), { it.typedNode }),
-                    texts.bind(paragraph(), { it.typedNote }),
-                    Row.NAME { add(codeText("HtmlTagName.a { href = … }")) },
+                    HtmlTagName.h3 { texts { textContent = it.typedNode } },
+                    HtmlTagName.p { texts { textContent = it.typedNote } },
+                    Row.NAME { add(HtmlTagName.code { ink(); textContent = "HtmlTagName.a { href = … }" }) },
                 )
             },
         )
 
-        val collection = SectionBlock.NAME { show() }
-        texts.bind(collection.heading, { it.collectionHeading })
-        texts.bind(collection.hint, { it.collectionHint })
+        val collection = SectionBlock.NAME {
+            show()
+            texts { setText(it.collectionHeading, it.collectionHint) }
+        }
 
-        val addButton = texts.bind(createButton(), { it.addLabel }).addTheme(ButtonVariants.primary)
+        val addButton = createButton {
+            texts { textContent = it.addLabel }
+        }.addTheme(ButtonVariants.primary)
         addButton.clickEvent.addHandler { appendEntry() }
 
         collection.body.append(
-            ExampleBox.NAME { add(addButton, list, texts.bind(paragraph(), { it.collectionNote })) },
+            ExampleBox.NAME {
+                add(
+                    addButton,
+                    list,
+                    HtmlTagName.p { texts { textContent = it.collectionNote } },
+                )
+            },
         )
 
-        val subtree = SectionBlock.NAME { show() }
-        texts.bind(subtree.heading, { it.subtreeHeading })
-        texts.bind(subtree.hint, { it.subtreeHint })
+        val subtree = SectionBlock.NAME {
+            show()
+            texts { setText(it.subtreeHeading, it.subtreeHint) }
+        }
 
         val built = HtmlTagName.article {
             classList.add(SUBTREE)
             +HtmlTagName.h3 { textContent = "article > h3" }
-            texts.bind(+HtmlTagName.p {}, { it.subtreeNote })
+            +HtmlTagName.p { texts { textContent = it.subtreeNote } }
             +HtmlTagName.ul {
-                SUBTREE_LINES.forEach { line -> +HtmlTagName.li { +codeText(line) } }
+                SUBTREE_LINES.forEach { line -> +HtmlTagName.li { +HtmlTagName.code { ink(); textContent = line } } }
             }
         }
 
         subtree.body.append(
             ExampleBox.NAME {
-                add(built, Row.NAME { add(texts.bind(codeText(""), { it.subtreeCode })) })
+                add(
+                    built,
+                    Row.NAME { add(HtmlTagName.code { ink(); texts { textContent = it.subtreeCode } }) },
+                )
             },
         )
 
@@ -148,8 +161,8 @@ internal class ElementsPage : DemoPage() {
         /** The lines the built subtree shows, and the code the page quotes next to it. */
         private val SUBTREE_LINES: List<String> = listOf(
             "+HtmlTagName.h3 { textContent = \"…\" }",
-            "texts.bind(+HtmlTagName.p { }, { it.subtreeNote })",
-            "+HtmlTagName.ul { lines.forEach { +HtmlTagName.li { +codeText(it) } } }",
+            "+HtmlTagName.p { texts { textContent = it.subtreeNote } }",
+            "+HtmlTagName.ul { lines.forEach { +HtmlTagName.li { +HtmlTagName.code { ink(); textContent = it } } } }",
         )
     }
 }

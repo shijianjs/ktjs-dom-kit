@@ -28,12 +28,13 @@ import web.html.HtmlTagName
  * to it instead of appending to the host:
  *
  * ```kotlin
- * val box = ExampleBox.NAME { add(readout, texts.bind(paragraph(), { it.stepNote })) }
+ * val box = ExampleBox.NAME { add(readout) }
  * val titled = ExampleBox.NAME { show(copy.caption); add(swatch) }
  * ```
  *
  * [caption] is a node rather than a string slot on [show] for the same reason every string is bound
- * late here: the copy arrives from the page's translation, so a page binds the node's text.
+ * late here: the copy arrives from the page's translation, so a page registers
+ * `texts { caption.textContent = it.stepNote }` on the box it is building.
  */
 class ExampleBox : CustomElementAdapter() {
     /**

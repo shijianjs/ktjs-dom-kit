@@ -1,77 +1,98 @@
 package io.github.shijianjs.ktjs.demo.i18n
 
-import web.dom.ChildNode
-import web.dom.Node
-import web.dom.document
+import js.collections.WeakMap
+import js.memory.WeakRef
 import web.html.HTMLElement
 
 /**
- * Binds the nodes of one page to the fields of its text class.
+ * The page's i18n hook: **where a node is created, register what that node does with the copy**.
  *
- * A page keeps a [Translations] of its text class, hands it here, and registers each node once with
- * the field it reads. [apply] walks the registrations and rewrites the node's own text in place — no
- * rebuild, no `data-i18n` attributes, and a field that disappears from the text class fails to
- * compile at the binding that used it.
+ * Nothing is decided here beyond *when*: the block is the consumer's, it receives the text object of
+ * the active language and the element as its receiver, and it writes whatever the page wants — text,
+ * a label, `alt`, an attribute, two properties at once:
  *
- * A node whose copy does not live in `textContent` registers the property it does live in
- * ([bind]'s `set` overload): component labels, `helperText`, `placeholder`, a tooltip's `text`.
- * Both overloads keep the same rule for empty copy — the node is hidden, so a section that declares
- * no hint leaves no blank line behind.
+ * ```kotlin
+ * HtmlTagName.p { texts { textContent = it.intro } }
+ * HtmlTagName.a { href = DOCS; texts { textContent = it.docs } }
+ * SectionBlock.NAME { show(); texts { setText(it.demoHeading, it.demoHint) } }
+ * ```
+ *
+ * The call site needs no node argument: `texts { … }` takes the element from the enclosing block's
+ * receiver (the same mechanism `Pseudos.hover { … }` uses), so registration happens in the block that
+ * creates or configures the element. Import the operator at the call site:
+ * `import io.github.shijianjs.ktjs.demo.i18n.invoke`.
+ *
+ * [apply] re-runs every block with the text object of the chosen language — no rebuild, no
+ * `data-i18n` attributes, and a field that disappears from the text class fails to compile in the
+ * block that reads it.
+ *
+ * **The binder does not keep the page alive.** Elements are keys of a [WeakMap] and the walk holds
+ * only a [WeakRef] to each, so an element a dynamic list drops is collected together with its
+ * registration; [apply] skips it and drops the reference. A list of elements would have pinned every
+ * node a page had ever created.
  */
 class Binder<T : Any>(private val translations: Translations<T>) {
-    /** node, the field it shows, and how that field is written onto it. */
-    private val bindings: MutableList<Triple<HTMLElement, (T) -> String, (String) -> Unit>> = mutableListOf()
+
+    /** What one element does with the copy: one or more blocks, run in the order they were added. */
+    private class Binding<T : Any>(val writes: MutableList<HTMLElement.(T) -> Unit> = mutableListOf())
+
+    /** element → its blocks. Weak: an element the page no longer keeps is not held here. */
+    private val bindings: WeakMap<HTMLElement, Binding<T>> = WeakMap()
+
+    /** Only the order [apply] walks — a [WeakMap] cannot be iterated, an element list would pin them. */
+    private val registered: MutableList<WeakRef<HTMLElement>> = mutableListOf()
 
     /** The copy [apply] last resolved, for text a page composes itself (`"Error: " + message`). */
-    var current: T = translations.languages.first().let { translations[it] }
+    var current: T = translations[translations.languages.first()]
         private set
 
     /**
-     * Registers [node] to show [field] of the text class as its own text; returns the node
-     * unchanged, still typed as the concrete element, so a binding can be chained into its API.
+     * Registers [node] and returns it, still typed as the concrete element.
      *
-     * Only the node's text children are rewritten — element children (a slotted tooltip, a prefix
-     * icon) stay where they are. `textContent` would drop them, and a language switch happens after
-     * the page has already been built, so dropping them is silent until the next hover.
+     * The same element may be registered more than once — a card whose title comes from one field and
+     * whose `name` from another — and every block runs, in registration order.
      */
-    fun <E : HTMLElement> bind(node: E, field: (T) -> String): E {
-        bindings += Triple(node, field) { text -> node.replaceOwnText(text) }
+    fun <E : HTMLElement> bind(node: E, block: E.(T) -> Unit): E {
+        @Suppress("UNCHECKED_CAST")
+        val write = block as HTMLElement.(T) -> Unit
+        val binding = bindings.get(node)
+        if (binding == null) {
+            bindings.set(node, Binding(mutableListOf(write)))
+            registered += WeakRef(node)
+        } else {
+            binding.writes += write
+        }
         return node
     }
 
     /**
-     * Registers [node] to show [field] of the text class through [set], for copy that lives in a
-     * property rather than in `textContent` (`label`, `helperText`, `placeholder`, `text`).
-     */
-    fun <E : HTMLElement> bind(node: E, field: (T) -> String, set: (String) -> Unit): E {
-        bindings += Triple(node, field, set)
-        return node
-    }
-
-    /**
-     * Rewrites every registered node from the text class of [lang].
-     *
-     * The `hidden` attribute follows the text: `SectionBlock` hides an empty hint line, and a page
-     * that rewrites its sections through a binder never calls `setText` again — without this the
-     * hint would appear at construction and stay hidden for every later language.
+     * Rewrites every registered element with the text object of [lang], and drops the registrations
+     * whose element has been collected since the last switch.
      */
     fun apply(lang: Lang) {
         current = translations[lang]
-        bindings.forEach { (node, field, set) ->
-            val text = field(current)
-            set(text)
-            node.toggleAttribute("hidden", text.isEmpty())
+        val alive = mutableListOf<WeakRef<HTMLElement>>()
+        for (ref in registered) {
+            val node = ref.deref() ?: continue
+            val binding = bindings.get(node) ?: continue
+            for (write in binding.writes) write(node, current)
+            alive += ref
+        }
+        if (alive.size != registered.size) {
+            registered.clear()
+            registered.addAll(alive)
         }
     }
 }
 
-/** Replaces the text children of this node with [text], leaving its element children untouched. */
-private fun HTMLElement.replaceOwnText(text: String) {
-    var child: ChildNode? = firstChild
-    while (child != null) {
-        val next = child.nextSibling
-        if (child.nodeType == Node.TEXT_NODE) removeChild(child)
-        child = next
-    }
-    insertBefore(document.createTextNode(text), firstChild)
-}
+/**
+ * Registers [element] — the receiver of the enclosing block — and returns it:
+ * `HtmlTagName.p { texts { textContent = it.intro } }`.
+ *
+ * `element` is a context parameter, not a parameter of the call: inside `HtmlTagName.p { … }` the
+ * receiver is the element being built, and Kotlin fills the context argument from it. Import
+ * `…demo.i18n.invoke` at the call site, as with any operator extension.
+ */
+context(element: E)
+operator fun <E : HTMLElement, T : Any> Binder<T>.invoke(block: E.(T) -> Unit): E =
+    bind(element, block)

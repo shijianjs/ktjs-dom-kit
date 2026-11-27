@@ -5,14 +5,14 @@ import io.github.shijianjs.ktjs.dom.element.unaryPlus
 import io.github.shijianjs.ktjs.demo.i18n.Binder
 import io.github.shijianjs.ktjs.demo.i18n.Lang
 import io.github.shijianjs.ktjs.demo.i18n.Langs
-import io.github.shijianjs.ktjs.demo.page.DemoPage
 import io.github.shijianjs.ktjs.demo.i18n.Translations
-import io.github.shijianjs.ktjs.demo.page.Blocks.anchor
-import io.github.shijianjs.ktjs.demo.page.Blocks.codeText
-import io.github.shijianjs.ktjs.demo.page.Blocks.paragraph
+import io.github.shijianjs.ktjs.demo.i18n.invoke
+import io.github.shijianjs.ktjs.demo.i18n.texts
+import io.github.shijianjs.ktjs.demo.page.DemoPage
 import io.github.shijianjs.ktjs.demo.page.Row
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
-import io.github.shijianjs.ktjs.demo.i18n.texts
+import io.github.shijianjs.ktjs.demo.page.ink
+import io.github.shijianjs.ktjs.demo.page.opensInNewTab
 import io.github.shijianjs.ktjs.dom.demo.API_URL
 import web.html.HtmlTagName
 
@@ -27,31 +27,63 @@ internal class OverviewPage : DemoPage() {
     private val texts = Binder(overviewTexts)
 
     init {
-        addLink(texts.bind(anchor("", "#/elements"), { it.elementsLink }))
-        addLink(texts.bind(anchor("", "#/custom-elements"), { it.customElementsLink }))
-        addLink(texts.bind(anchor("", API_URL, external = true), { it.apiLink }))
+        addLink(
+            HtmlTagName.a {
+                href = "#/elements"
+                texts { textContent = it.elementsLink }
+            },
+        )
+        addLink(
+            HtmlTagName.a {
+                href = "#/custom-elements"
+                texts { textContent = it.customElementsLink }
+            },
+        )
+        addLink(
+            HtmlTagName.a {
+                href = API_URL
+                opensInNewTab()
+                texts { textContent = it.apiLink }
+            },
+        )
 
-        val purpose = SectionBlock.NAME { show() }
-        texts.bind(purpose.heading, { it.purposeHeading })
+        val purpose = SectionBlock.NAME {
+            show()
+            texts { heading.textContent = it.purposeHeading }
+        }
 
         val bullets = HtmlTagName.ul {
             List(4) { index ->
-                texts.bind(+HtmlTagName.li()) { it.bullets.getOrNull(index).orEmpty() }
+                +HtmlTagName.li { texts { textContent = it.bullets.getOrNull(index).orEmpty() } }
             }
         }
-        purpose.body.append(texts.bind(paragraph(), { it.body }), bullets)
-
-        val coordinates = SectionBlock.NAME { show() }
-        texts.bind(coordinates.heading, { it.coordinatesHeading })
-        texts.bind(coordinates.hint, { it.coordinatesNote })
-        coordinates.body.append(
-            Row.NAME { add(codeText("implementation(\"io.github.shijianjs:ktjs-dom-kit:0.1.0\")")) },
-            Row.NAME { add(texts.bind(anchor("", "https://github.com/shijianjs/ktjs-dom-kit", external = true), { it.sourceLabel })) },
+        purpose.body.append(
+            HtmlTagName.p { texts { textContent = it.body } },
+            bullets,
         )
 
-        val next = SectionBlock.NAME { show() }
-        texts.bind(next.heading, { it.nextHeading })
-        next.body.append(texts.bind(paragraph(), { it.nextBody }))
+        val coordinates = SectionBlock.NAME {
+            show()
+            texts { setText(it.coordinatesHeading, it.coordinatesNote) }
+        }
+        coordinates.body.append(
+            Row.NAME { add(HtmlTagName.code { ink(); textContent = "implementation(\"io.github.shijianjs:ktjs-dom-kit:0.1.0\")" }) },
+            Row.NAME {
+                add(
+                    HtmlTagName.a {
+                        href = "https://github.com/shijianjs/ktjs-dom-kit"
+                        opensInNewTab()
+                        texts { textContent = it.sourceLabel }
+                    },
+                )
+            },
+        )
+
+        val next = SectionBlock.NAME {
+            show()
+            texts { heading.textContent = it.nextHeading }
+        }
+        next.body.append(HtmlTagName.p { texts { textContent = it.nextBody } })
 
         body.append(purpose.root, coordinates.root, next.root)
     }

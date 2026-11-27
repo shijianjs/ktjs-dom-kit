@@ -6,11 +6,11 @@ import io.github.shijianjs.ktjs.demo.i18n.Lang
 import io.github.shijianjs.ktjs.demo.i18n.Langs
 import io.github.shijianjs.ktjs.demo.page.DemoPage
 import io.github.shijianjs.ktjs.demo.i18n.Translations
-import io.github.shijianjs.ktjs.demo.page.Blocks.codeText
-import io.github.shijianjs.ktjs.demo.page.Blocks.paragraph
+import io.github.shijianjs.ktjs.demo.i18n.invoke
 import io.github.shijianjs.ktjs.demo.page.ExampleBox
 import io.github.shijianjs.ktjs.demo.page.Row
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
+import io.github.shijianjs.ktjs.demo.page.ink
 import io.github.shijianjs.ktjs.demo.i18n.texts
 import io.github.shijianjs.ktjs.dom.demo.page.DemoCustomElements
 import io.github.shijianjs.ktjs.vaadin.button.createButton
@@ -33,26 +33,42 @@ internal class WebComponentPage : DemoPage() {
     private var incrementLabel: String = webComponentEnglish.incrementLabel
 
     init {
-        val instances = SectionBlock.NAME { show() }
-        texts.bind(instances.heading, { it.instancesHeading })
-        texts.bind(instances.hint, { it.instancesHint })
+        val instances = SectionBlock.NAME {
+            show()
+            texts { setText(it.instancesHeading, it.instancesHint) }
+        }
 
-        val addInstance = texts.bind(createButton(), { it.addInstanceLabel })
+        val addInstance = createButton {
+            texts { textContent = it.addInstanceLabel }
+        }
         addInstance.clickEvent.addHandler { appendCounter() }
 
         appendCounter()
         instances.body.append(
-            ExampleBox.NAME { add(addInstance, instanceHost, texts.bind(paragraph(), { it.instancesNote })) },
+            ExampleBox.NAME {
+                add(
+                    addInstance,
+                    instanceHost,
+                    HtmlTagName.p { texts { textContent = it.instancesNote } },
+                )
+            },
         )
 
-        val definition = SectionBlock.NAME { show() }
-        texts.bind(definition.heading, { it.definitionHeading })
-        texts.bind(definition.hint, { it.definitionHint })
+        val definition = SectionBlock.NAME {
+            show()
+            texts { setText(it.definitionHeading, it.definitionHint) }
+        }
         definition.body.append(
-            Row.NAME { add(codeText("js { compilerOptions { target = \"es2015\" } }")) },
-            Row.NAME { add(codeText("companion object : DemoCounterDefaultReference() // generated: demo-counter")) },
-            Row.NAME { add(codeText("val counter: DemoCounter = DemoCounter.NAME() // registers, then creates")) },
-            texts.bind(paragraph(), { it.definitionNote }),
+            Row.NAME { add(HtmlTagName.code { ink(); textContent = "js { compilerOptions { target = \"es2015\" } }" }) },
+            Row.NAME { add(HtmlTagName.code {
+                ink()
+                textContent = "companion object : DemoCounterDefaultReference() // generated: demo-counter"
+            }) },
+            Row.NAME { add(HtmlTagName.code {
+                ink()
+                textContent = "val counter: DemoCounter = DemoCounter.NAME() // registers, then creates"
+            }) },
+            HtmlTagName.p { texts { textContent = it.definitionNote } },
         )
 
         body.append(instances.root, definition.root, registrySection().root)
@@ -81,14 +97,15 @@ internal class WebComponentPage : DemoPage() {
      * `init` — so this page shows every tag the demo ships, not only the ones it has touched.
      */
     private fun registrySection(): SectionBlock {
-        val section = SectionBlock.NAME { show() }
-        texts.bind(section.heading, { it.registryHeading })
-        texts.bind(section.hint, { it.registryHint })
+        val section = SectionBlock.NAME {
+            show()
+            texts { setText(it.registryHeading, it.registryHint) }
+        }
 
         section.body.append(
-            Row.NAME { add(codeText("DemoCustomElements.TAGS.size // ${DemoCustomElements.TAGS.size}")) },
-            Row.NAME { add(codeText(DemoCustomElements.TAGS.joinToString(" ") { "<$it>" })) },
-            texts.bind(paragraph(), { it.registryNote }),
+            Row.NAME { add(HtmlTagName.code { ink(); textContent = "DemoCustomElements.TAGS.size // ${DemoCustomElements.TAGS.size}" }) },
+            Row.NAME { add(HtmlTagName.code { ink(); textContent = DemoCustomElements.TAGS.joinToString(" ") { "<$it>" } }) },
+            HtmlTagName.p { texts { textContent = it.registryNote } },
         )
         return section
     }
