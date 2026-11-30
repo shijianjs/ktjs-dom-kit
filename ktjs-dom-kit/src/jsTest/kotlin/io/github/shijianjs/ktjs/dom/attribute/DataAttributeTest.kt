@@ -13,6 +13,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.js.unsafeCast
+import web.timers.setTimeout
 
 /**
  * `data-*` through `dataset`: the dashed name is the storage detail, and both spellings address the
@@ -120,9 +121,6 @@ unTest hands back coroutines-test's Promise type. */
 
     /** One real event-loop turn; the mutation records flush on the microtask checkpoint before it. */
     private suspend fun nextTask() {
-        // `setTimeout` is the only way to get a macrotask, and it is not part of kotlin-browser's
-        // `web.*` surface (the `kotlinx.browser` copy is a separate type system, which detekt
-        // forbids here). The one call that needs it stays untyped, the rest of the test does not.
-        Promise<Unit> { resolve, _ -> js("setTimeout(resolve, 0)") }.await()
+        Promise<Unit> { resolve, _ -> setTimeout({ resolve(Unit) }, 0) }.await()
     }
 }
