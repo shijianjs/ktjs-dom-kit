@@ -5,9 +5,8 @@ import kotlin.js.js
 import web.dom.document
 import web.events.ERROR
 import web.events.Event
-import web.events.EventHandler
 import web.events.LOAD
-import web.events.addEventListener
+import web.events.addEventHandler
 import web.html.HTMLScriptElement
 import web.html.HTMLElement
 import web.html.HtmlTagName
@@ -201,11 +200,11 @@ class LoadFile internal constructor(
         val element = checkNotNull(element) { "no element was made for this attempt" }
 
         return suspendCoroutine { continuation ->
-            // `Event.LOAD` / `Event.ERROR`: the typed constants, not `EventType("load")` strings. The
-            // listener comes from `web.events.addEventListener` (the member overload is internal) and
-            // takes a handler before `options`, so it is passed positionally rather than as a lambda.
-            element.addEventListener(Event.LOAD, EventHandler { continuation.resume(true) })
-            element.addEventListener(Event.ERROR, EventHandler { continuation.resume(false) })
+            // `Event.LOAD` / `Event.ERROR`: the typed constants, not `EventType("load")` strings.
+            // `addEventHandler` returns the remover and takes the handler as a lambda — the member
+            // `addEventListener` is internal since kotlin-wrappers 2026.11.4.
+            element.addEventHandler(Event.LOAD) { continuation.resume(true) }
+            element.addEventHandler(Event.ERROR) { continuation.resume(false) }
 
             // `!== false` upstream: only an explicit `false` opts out, not `null`/`undefined`.
             if (before?.invoke(path, element) != false) document.head.appendChild(element)

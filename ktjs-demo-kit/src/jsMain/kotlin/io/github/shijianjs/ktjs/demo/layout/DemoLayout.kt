@@ -64,7 +64,7 @@ import web.dom.clickEvent
 import web.dom.document
 import web.events.EventHandler
 import web.events.addHandler
-import web.events.addEventListener
+import web.events.addEventHandler
 import web.html.HTMLAnchorElement
 import web.html.HTMLElement
 import web.html.HtmlTagName
@@ -573,10 +573,10 @@ class DemoLayout : CustomElementAdapter() {
      * is keyed by.
      */
     private fun attachSelection(menu: MenuBarElement) {
-        menu.addEventListener(MenuBarEvents.itemSelected, EventHandler { event ->
+        menu.addEventHandler(MenuBarEvents.itemSelected) { event ->
             val action = event.detail.value.componentElement?.dataActionAttr?.value
             action?.let { menuActions[it]?.invoke() }
-        })
+        }
     }
 
     /**

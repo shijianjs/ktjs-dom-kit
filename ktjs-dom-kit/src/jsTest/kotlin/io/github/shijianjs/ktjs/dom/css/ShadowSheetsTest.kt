@@ -26,7 +26,7 @@ import web.dom.document
 import web.events.Event
 import web.events.EventHandler
 import web.events.LOAD
-import web.events.addEventListener
+import web.events.addEventHandler
 import web.html.HTMLElement
 import web.html.HTMLLinkElement
 import web.html.HtmlTagName
@@ -197,7 +197,7 @@ class ShadowSheetsTest {
     private suspend fun HTMLLinkElement.awaitLoad() {
         if (sheet != null) return
         suspendCoroutine { continuation ->
-            addEventListener(Event.LOAD, EventHandler { continuation.resume(Unit) })
+            addEventHandler(Event.LOAD) { continuation.resume(Unit) }
         }
     }
 

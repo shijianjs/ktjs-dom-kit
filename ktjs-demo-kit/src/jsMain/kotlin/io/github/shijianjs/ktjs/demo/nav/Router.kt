@@ -3,7 +3,7 @@ package io.github.shijianjs.ktjs.demo.nav
 import web.events.Event
 import web.events.EventType
 import web.events.EventHandler
-import web.events.addEventListener
+import web.events.addEventHandler
 import web.location.location
 import web.window.window
 
@@ -43,7 +43,7 @@ class Router(
 
     /** Dispatches the route already in the URL and subscribes to fragment changes. */
     fun start() {
-        window.addEventListener(EventType<Event>("hashchange"), EventHandler { onRoute(current()) })
+        window.addEventHandler(EventType<Event>("hashchange")) { onRoute(current()) }
         onRoute(current())
     }
 }
