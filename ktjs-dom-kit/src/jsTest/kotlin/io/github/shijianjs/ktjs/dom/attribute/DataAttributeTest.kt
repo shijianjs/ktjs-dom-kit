@@ -1,12 +1,12 @@
 package io.github.shijianjs.ktjs.dom.attribute
 
 import io.github.shijianjs.ktjs.dom.element.createElement
-import kotlinx.browser.window
 import kotlinx.coroutines.await
 import kotlinx.coroutines.test.runTest
 import kotlin.js.Promise
 import kotlinx.coroutines.test.TestScope
 import web.dom.document
+import web.window.window
 import web.html.HtmlTagName
 import kotlin.test.Test
 import kotlin.test.assertEquals
