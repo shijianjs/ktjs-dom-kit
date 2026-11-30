@@ -6,7 +6,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.js.Promise
 import kotlinx.coroutines.test.TestScope
 import web.dom.document
-import web.window.window
 import web.html.HtmlTagName
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -21,7 +20,8 @@ import kotlin.js.unsafeCast
  */
 class DataAttributeTest {
 
-    /** As in the other coroutine test cases: unTest hands back coroutines-test's Promise type. */
+    /** As in the other coroutine test cases: 
+unTest hands back coroutines-test's Promise type. */
     private fun running(block: suspend TestScope.() -> Unit): Promise<Unit> =
         runTest(testBody = block).unsafeCast<Promise<Unit>>()
 
@@ -120,6 +120,9 @@ class DataAttributeTest {
 
     /** One real event-loop turn; the mutation records flush on the microtask checkpoint before it. */
     private suspend fun nextTask() {
-        Promise<Unit> { resolve, _ -> window.setTimeout({ resolve(Unit) }, 0) }.await()
+        // `setTimeout` is the only way to get a macrotask, and it is not part of kotlin-browser's
+        // `web.*` surface (the `kotlinx.browser` copy is a separate type system, which detekt
+        // forbids here). The one call that needs it stays untyped, the rest of the test does not.
+        Promise<Unit> { resolve, _ -> js("setTimeout(resolve, 0)") }.await()
     }
 }
