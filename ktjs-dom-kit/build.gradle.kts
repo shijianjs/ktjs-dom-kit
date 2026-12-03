@@ -16,7 +16,7 @@ plugins {
  * It wraps no npm package, so the version is its own semantic one instead of the
  * `{npm version}-kt.{revision}` scheme the npm-backed libraries in this repository follow.
  *
- * The module shares the root build's KMP settings (`-Xir-dce=false`, ES2015 target, detekt) through
+ * The module shares the root build's KMP settings (`-Xir-dce=false`, ES2020 target, detekt) through
  * the `subprojects` blocks, so it needs no local copy of those workarounds.
  */
 // Empty in a release build, `-SNAPSHOT` in a working tree: see the note in the root build script.
@@ -62,8 +62,8 @@ kotlin {
             // `cssSheet` serializes csstype rules with emotion's own text pipeline: serializeStyles
             // writes declarations, stylis resolves the nested selectors. `implementation` since
             // neither type is in the public API.
-            implementation(npm("@emotion/serialize", npmVersions.getValue("@emotion/serialize")))
-            implementation(npm("stylis", npmVersions.getValue("stylis")))
+            npm("@emotion/serialize", npmVersions.getValue("@emotion/serialize"))
+            npm("stylis", npmVersions.getValue("stylis"))
             // `dom.loadjs` is written in Kotlin — no npm package, nothing to bind: the upstream
             // source is ~320 lines of stable ES5, so the loader is owned here instead of resolved.
             //

@@ -42,7 +42,7 @@ kotlin {
             // bring it along. Version is the upstream `@docusaurus/*` lockstep anchor, kept on the
             // wrapper's line by the catalog and pinned in the root `package.json` so Dependabot keeps
             // it in step as well.
-            implementation(npm("@docusaurus/theme-mermaid", libs.versions.docusaurus.get()))
+            npm("@docusaurus/theme-mermaid", libs.versions.docusaurus.get())
         }
     }
 }

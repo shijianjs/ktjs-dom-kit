@@ -306,9 +306,9 @@ Detekt 版本固定为 `2.0.0-alpha.6`（`gradle/libs.versions.toml` 的 `detekt
   与目标同名的转发成员，转发体里的调用解析回它自己，于是 `querySelector` / `append` 之类的第一次调用就
   递归到栈溢出。wrapper 侧报在 `kotlin-wrappers#2932`，编译器侧是
   [KT-91505](https://youtrack.jetbrains.com/issue/KT-91505)，**Kotlin 2.5.20-Beta1（`2.5.20-dev-4666`）
-  已修复**；受影响版本是 2.2.20、2.4.21、2.5.0-RC，本仓库编译用的 2.4.21 还在其中。所以
-  `stripBridgesFrom` 与 `CustomElementAdapter` 的删桥必须留到升级 Kotlin 之后；那时桥不再生成、删除是
-  空操作，可以连同 `defineIfMissing` 里的调用一起撤掉，元素类代码不用改。
+  已修复**；受影响版本是 2.2.20、2.4.21、2.5.0-RC（2.5.0 由 RC2 而来，同样命中），本仓库现在编译用的
+  2.5.0 仍在其中。所以 `stripBridgesFrom` 与 `CustomElementAdapter` 的删桥必须留到 **2.5.20**；那时桥不再
+  生成、删除是空操作，可以连同 `defineIfMissing` 里的调用一起撤掉，元素类代码不用改。
 - 浏览器测试使用新版测试 DSL：`@OptIn(ExperimentalJsTestDsl::class) browser { test { chromium() } }`，
   由 Playwright 驱动并按需安装浏览器。Karma 已废弃，不要新增 `testTask { useKarma { ... } }`。
 - **跨模块构造器的默认参数不要用函数字面量**（2026-11 在 Kotlin 2.4.21 实测）：development 与 production

@@ -221,7 +221,7 @@ wrapper 侧报在 [kotlin-wrappers#2932](https://github.com/JetBrains/kotlin-wra
 `= definedExternally` 的成员生成的（外部**类**的成员如 `getAttribute` 是抽象的，在 `ABSTRACT` 判断处就
 返回了），桥的名字与它自己的目标同名，于是里面的调用解析回它自己。JVM 后端对这个模式有防护
 （`isErroneousSpecialBridge`，KT-82651），JS 后端在 Kotlin **2.5.20-Beta1**（构建 `2.5.20-dev-4666`）
-拿到了同样的防护。本仓库编译用的 2.4.21 正是受影响版本之一（另两个是 2.2.20 与 2.5.0-RC），所以这个
+拿到了同样的防护。本仓库编译用的 2.5.0 正是受影响版本之一（另两个是 2.2.20 与 2.5.0-RC），所以这个
 绕法还得留着。升级工具链后编译器不再生成这些桥，删除变成空操作，那时可以把 `stripBridgesFrom` 连同
 `defineIfMissing` 里对它的调用和这个公开 API 一起撤掉，元素类的代码不用改。
 

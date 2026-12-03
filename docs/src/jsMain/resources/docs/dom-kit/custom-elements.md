@@ -256,9 +256,9 @@ members declared `= definedExternally` on external *interfaces* (a member of an 
 as `getAttribute` is abstract and stops at the `ABSTRACT` guard), it is named after its own target,
 and the call inside it therefore resolves to itself. The JVM backend has a guard against exactly this
 pattern (`isErroneousSpecialBridge`, KT-82651); the JS backend got one in Kotlin **2.5.20-Beta1**
-(build `2.5.20-dev-4666`). 2.4.21 — the version this repository compiles with — is one of the listed
+(build `2.5.20-dev-4666`). 2.5.0 — the version this repository compiles with — is one of the listed
 affected versions (alongside 2.2.20 and 2.5.0-RC), so the workaround still has to live here. Once the
-toolchain is upgraded the compiler stops emitting those bridges, deleting them becomes a no-op, and
+toolchain reaches 2.5.20 the compiler stops emitting those bridges, deleting them becomes a no-op, and
 `stripBridgesFrom` can be retired from `defineIfMissing` and the public API in one change — the
 element code itself needs no edit.
 

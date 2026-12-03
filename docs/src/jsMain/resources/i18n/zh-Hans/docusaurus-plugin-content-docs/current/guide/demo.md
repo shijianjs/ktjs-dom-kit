@@ -75,7 +75,7 @@ flowchart TB
 ### 本地运行
 
 `./gradlew :demo:jsBrowserDevelopmentRun` 起开发服务器；`:demo:jsBrowserProductionRun` 跑生产包。
-`js { }` 里必须设 `target = "es2015"`：否则 Kotlin 发射 ES5 风格的类，`HTMLElement.call(this)` 不能
+`js { }` 里必须设 `target = "es2020"`：否则 Kotlin 发射 ES5 风格的类，`HTMLElement.call(this)` 不能
 用 `new` 调用，自定义元素永远不会升级。如果运行只报 `Error occurred. See log for details`、没有别的
 信息，先关掉 Gradle daemon（`./gradlew --stop`）再试 —— 这个故障出现过一次，是 daemon 的问题，
 不是构建的问题。

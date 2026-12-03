@@ -87,7 +87,7 @@ The layout is one `vaadin-app-layout`:
 ### Running it
 
 `./gradlew :demo:jsBrowserDevelopmentRun` serves the demo on a local port; `:demo:jsBrowserProductionRun`
-serves the production bundle. The `js { }` block sets `target = "es2015"`: without it Kotlin emits
+serves the production bundle. The `js { }` block sets `target = "es2020"`: without it Kotlin emits
 ES5-style classes whose `HTMLElement.call(this)` cannot be constructed, and no custom element ever
 upgrades. If a run fails with "Error occurred. See log for details" and nothing else, stop the Gradle
 daemon (`./gradlew --stop`) and try again — that failure has been seen once and was a daemon problem,

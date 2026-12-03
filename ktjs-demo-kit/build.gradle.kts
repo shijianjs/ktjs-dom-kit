@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.ExperimentalJsTestDsl
+
 plugins {
     kotlin("multiplatform")
     id("com.google.devtools.ksp")
@@ -14,7 +16,7 @@ plugins {
  * version. Publishing, signing and the POM metadata are configured once for every published module
  * in the root build.
  *
- * The module shares the root build's KMP settings (ES2015 target, `-Xir-dce=false`, detekt) through
+ * The module shares the root build's KMP settings (ES2020 target, `-Xir-dce=false`, detekt) through
  * the `subprojects` blocks, so it needs no local copy of those workarounds.
  */
 @Suppress("UNCHECKED_CAST")
@@ -26,7 +28,15 @@ description = "Reusable Kotlin/JS building blocks for demo sites: shell, catalog
 kotlin {
     js {
         useEsModules()
-        browser()
+        browser {
+            // The Playwright runner replaces Karma, whose git dependency no longer installs under
+            // npm 11. The module's own tests are plain Kotlin, but the target keeps a browser
+            // environment.
+            @OptIn(ExperimentalJsTestDsl::class)
+            test {
+                chromium()
+            }
+        }
         binaries.library()
     }
 

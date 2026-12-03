@@ -1,10 +1,12 @@
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import dev.detekt.gradle.extensions.DetektExtension
+import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import org.gradle.api.publish.PublishingExtension
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootPlugin
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmExtension
+import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.RootPackageJsonTask
 
 // Plugin versions come from `gradle/libs.versions.toml`, like every artifact version in this build.
 // `apply false`: the modules apply what they need; Dokka and the publishing plugin are wired here.
@@ -96,6 +98,26 @@ plugins.withType<NodeJsRootPlugin> {
     extensions.getByType(NpmExtension::class.java).override("webpack", webpackVersion)
 }
 
+// Kotlin 2.5 asks every webpack compilation for `webpack-cli` as a dev dependency, but npm hoists
+// `webpack` itself to the workspace root; the launcher resolves the CLI relative to its own path, so
+// an executable fails with "CLI for webpack must be installed" unless the CLI sits at the root too.
+// The version is the one KGP 2.5.0 generates for the compilations.
+tasks.withType<RootPackageJsonTask>().configureEach {
+    doLast {
+        val rootPackageJson = rootPackageJsonFile.get().asFile
+        @Suppress("UNCHECKED_CAST")
+        val root = JsonSlurper().parse(rootPackageJson) as MutableMap<String, Any?>
+        @Suppress("UNCHECKED_CAST")
+        val devDependencies = root.getOrPut("devDependencies") {
+            linkedMapOf<String, Any?>()
+        } as MutableMap<String, Any?>
+        if (devDependencies["webpack-cli"] != "7.2.3") {
+            devDependencies["webpack-cli"] = "7.2.3"
+            rootPackageJson.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(root)))
+        }
+    }
+}
+
 // The public API must use kotlin-browser's web.* types. Kotlin/JS's own org.w3c.dom.* and
 // kotlinx.browser.* compile and run against the same objects, but the compiler treats them as
 // unrelated types, which breaks callers that use kotlin-browser. detekt.yml forbids the imports.
@@ -113,16 +135,16 @@ subprojects {
 
             // Custom elements need a real `class X extends HTMLElement`. At the default ES5 target
             // Kotlin emits `function X() { HTMLElement.call(this) }`, and a DOM constructor may only
-            // be invoked with `new` — the browser throws "Please use the 'new' operator". ES2015 is
+            // be invoked with `new` — the browser throws "Please use the 'new' operator". ES2020 is
             // the first target that can express a class.
             //
-            // It has to be set on the js target's compiler options; `-target es2015` through
+            // It has to be set on the js target's compiler options; `-target ES2020` through
             // `freeCompilerArgs` on the extension has no effect.
             targets
                 .withType(org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsTargetDsl::class.java)
                 .configureEach {
                     compilerOptions {
-                        target = "es2015"
+                        target = "es2020"
                     }
                 }
         }
