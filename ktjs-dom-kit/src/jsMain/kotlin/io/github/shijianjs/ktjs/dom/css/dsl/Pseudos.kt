@@ -1,7 +1,9 @@
 package io.github.shijianjs.ktjs.dom.css.dsl
 
-import csstype.RuleBuilder
+import js.objects.unsafeJso
 import js.reflect.unsafeCast
+import kotlin.js.JsAny
+import web.cssom.Rules
 import web.cssom.Selector
 import web.cssom.many
 
@@ -61,36 +63,35 @@ private fun String.branches(): List<String> {
 }
 
 /** One state of the enclosing rule: `pseudo(Pseudos.hover) { … }` is `&:hover`. */
-fun <T : Any> RuleBuilder<T>.pseudo(
+fun <T : JsAny> Rules<T>.pseudo(
     pseudo: Pseudo,
     block: T.() -> Unit,
 ) {
-    pseudo.attachedToParent()(block)
+    this[pseudo.attachedToParent()] = unsafeJso(block)
 }
 
 /**
  * One state of the enclosing rule, spelled like the wrappers' own helpers: `Pseudos.hover { … }`.
  *
- * The context parameter is the `RuleBuilder` in scope (`cssSheet`'s `PropertiesBuilder`), and it is
- * the scope that prefixes `&`. Requires Kotlin 2.2+ context parameters (no compiler flag in 2.4);
- * import `…css.dsl.invoke` at call sites, as with any operator extension.
+ * The context parameter is the `Rules` in scope (`cssSheet`'s `Rules<CSSObject>` receiver, or the
+ * `CSSObject` of an enclosing rule), and it is the scope that prefixes `&`. Requires Kotlin 2.2+
+ * context parameters (no compiler flag in 2.4); import `…css.dsl.invoke` at call sites, as with any
+ * operator extension.
  */
-context(builder: RuleBuilder<T>)
-operator fun <T : Any> Pseudo.invoke(
+context(rules: Rules<T>)
+operator fun <T : JsAny> Pseudo.invoke(
     block: T.() -> Unit,
 ) {
-    builder.apply {
-        this@invoke.attachedToParent()(block)
-    }
+    rules[this@invoke.attachedToParent()] = unsafeJso(block)
 }
 
 /** Several states sharing one block — each one attached to the parent rule, joined by commas. */
-fun <T : Any> RuleBuilder<T>.pseudos(
+fun <T : JsAny> Rules<T>.pseudos(
     vararg pseudos: Pseudo,
     block: T.() -> Unit,
 ) {
     val selectors = Array(pseudos.size) { index -> pseudos[index].attachedToParent() }
-    many(*selectors)(block)
+    this[many<Selector>(*selectors)] = unsafeJso(block)
 }
 
 /**

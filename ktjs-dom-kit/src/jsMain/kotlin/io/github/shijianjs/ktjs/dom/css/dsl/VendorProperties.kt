@@ -1,9 +1,9 @@
 package io.github.shijianjs.ktjs.dom.css.dsl
 
-import csstype.PropertiesBuilder
 import js.reflect.unsafeCast
 import web.cssom.BackgroundClip
 import web.cssom.PropertyName
+import web.cssom.StandardProperties
 
 /**
  * `-webkit-background-clip` as a typed property name. cssom models `background-clip` but not the
@@ -36,6 +36,6 @@ val webkitBackgroundClipName: PropertyName<BackgroundClip> = unsafeCast("-webkit
  * Add one function per missing vendor property, in this file, with the value typed — a generic
  * `putRaw(name, value)` at call sites would put the strings back that `cssSheet` exists to remove.
  */
-fun PropertiesBuilder.webkitBackgroundClip(value: BackgroundClip) {
+fun StandardProperties.webkitBackgroundClip(value: BackgroundClip) {
     asDynamic()["WebkitBackgroundClip"] = value
 }

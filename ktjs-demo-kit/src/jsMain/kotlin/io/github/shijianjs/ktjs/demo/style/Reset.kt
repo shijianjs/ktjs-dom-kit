@@ -1,6 +1,7 @@
 package io.github.shijianjs.ktjs.demo.style
 
 import io.github.shijianjs.ktjs.dom.css.cssSheet
+import io.github.shijianjs.ktjs.dom.css.dsl.invoke
 import web.cssom.BoxSizing
 import web.cssom.CSSStyleSheet
 import web.cssom.Display

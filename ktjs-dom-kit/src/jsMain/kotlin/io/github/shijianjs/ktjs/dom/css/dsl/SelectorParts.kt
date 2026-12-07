@@ -1,9 +1,11 @@
 package io.github.shijianjs.ktjs.dom.css.dsl
 
-import csstype.RuleBuilder
+import js.objects.unsafeJso
+import kotlin.js.JsAny
 import web.cssom.ClassName
 import web.cssom.HtmlAttributes
 import web.cssom.Ident
+import web.cssom.Rules
 import web.cssom.Selector
 import web.dom.TagName
 
@@ -20,7 +22,7 @@ fun tag(tagName: TagName<*>): Selector = Selector("$tagName")
 
 /**
  * `vaadin-card { … }` — the same type selector as a rule key, the shorthand `ClassName` and
- * `Selector` already have on [RuleBuilder].
+ * `Selector` already have on `web.cssom.Rules`.
  *
  * [tag] builds the value for a selector that is composed into something else; this is the call-site
  * form for a constant that is already a [TagName] — `VaadinTagName.card`, `HtmlTagName.div`, a
@@ -35,13 +37,41 @@ fun tag(tagName: TagName<*>): Selector = Selector("$tagName")
  * Like `Pseudos.hover { … }`, this needs Kotlin 2.2+ context parameters and an
  * `import …css.dsl.invoke` at the call site.
  */
-context(builder: RuleBuilder<T>)
-operator fun <T : Any> TagName<*>.invoke(
+context(rules: Rules<T>)
+operator fun <T : JsAny> TagName<*>.invoke(
     block: T.() -> Unit,
 ) {
-    builder.apply {
-        tag(this@invoke)(block)
-    }
+    rules[tag(this@invoke)] = unsafeJso(block)
+}
+
+/** `.card { … }` — a class selector as a rule key; the constant the sheet and the DOM both use. */
+context(rules: Rules<T>)
+operator fun <T : JsAny> ClassName.invoke(
+    block: T.() -> Unit,
+) {
+    rules[Selector(".$this")] = unsafeJso(block)
+}
+
+/**
+ * `":host" { … }` / `":is(.a, .b)" { … }` — a rule key spelled as raw selector text.
+ *
+ * The typed forms above cover what cssom models; this one is for selector text with no type of its
+ * own (`:host`, `@supports …` conditions the caller composed by hand). Prefer [className], [tag] and
+ * [pseudo] whenever the pieces exist.
+ */
+context(rules: Rules<T>)
+operator fun <T : JsAny> String.invoke(
+    block: T.() -> Unit,
+) {
+    rules[Selector(this)] = unsafeJso(block)
+}
+
+/** The same call for a [Selector] that was composed earlier (`selectorList(...)`). */
+context(rules: Rules<T>)
+operator fun <T : JsAny> Selector.invoke(
+    block: T.() -> Unit,
+) {
+    rules[this@invoke] = unsafeJso(block)
 }
 
 /** `.card` — a class selector; pass the constant the sheet and the DOM both use. */

@@ -56,9 +56,11 @@ kotlin {
             // serializer. `api`: this module is meant to hand out the whole DOM API to page code.
             api(project(":ktjs-wrapper-kit"))
             // `api`: the public surface exposes kotlin-browser types (`HTMLElement`, `Element`, …)
-            // and kotlin-csstype's `Properties`, the typed view of an element's inline style.
+            // and cssom's `StandardProperties`, the typed view of an element's inline style.
             api(libs.kotlin.browser)
-            api(libs.kotlin.csstype)
+            // `api`: `cssSheet`'s receiver is `Rules<CSSObject>`, and `CSSObject` is the wrappers'
+            // binding for the style object emotion serializes (`CSSProperties` + nested rules).
+            api(libs.kotlin.emotion.serialize)
             // `cssSheet` serializes csstype rules with emotion's own text pipeline: serializeStyles
             // writes declarations, stylis resolves the nested selectors. `implementation` since
             // neither type is in the public API.

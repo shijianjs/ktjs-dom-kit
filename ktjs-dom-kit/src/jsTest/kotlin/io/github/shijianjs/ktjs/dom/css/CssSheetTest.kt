@@ -1,6 +1,6 @@
 package io.github.shijianjs.ktjs.dom.css
 
-import csstype.fallback
+import web.cssom.fallback
 import io.github.shijianjs.ktjs.dom.css.dsl.Pseudo
 import io.github.shijianjs.ktjs.dom.css.dsl.Pseudos
 import io.github.shijianjs.ktjs.dom.css.dsl.RadialGradientShape
@@ -33,9 +33,10 @@ import web.cssom.atrule.maxWidth
 import web.cssom.many
 import web.cssom.pct
 import web.cssom.px
+import web.cssom.set
 import web.cssom.stop
+import web.cssom.`@media`
 import web.cssom.`var`
-import web.cssom.CustomPropertyName
 import web.html.HtmlTagName
 
 /**
@@ -66,7 +67,7 @@ class CssSheetTest {
             cardClass {
                 pseudo(Pseudos.before) { content = web.cssom.Content() }
             }
-            // csstype.RuleBuilder.@media + cssom's typed media query pieces; no "@media" literal.
+            // cssom's @media helper + its typed media query pieces; no "@media" literal.
             `@media`(MediaType.screen and maxWidth(576.px)) {
                 cardClass { display = Display.block }
             }
@@ -184,7 +185,7 @@ class CssSheetTest {
                 pointerEvents = None.none
                 background = radialGradient(
                     RadialGradientShape.Circle,
-                    colorStop(`var`(CustomPropertyName<Color>("--glow"), NamedColor.black)),
+                    colorStop(`var`(PropertyName<Color>("--glow"), NamedColor.black)),
                     stop(Color.transparent, 70.pct),
                 )
                 backgroundClip = BackgroundClip.text
@@ -216,8 +217,8 @@ class CssSheetTest {
         // no-op that bites `inlineStyle` does not exist on this path.
         val text = cssText {
             cardClass {
-                this[CustomPropertyName<Color>("--glow")] = NamedColor.red
-                color = `var`(CustomPropertyName<Color>("--glow"))
+                this[PropertyName<Color>("--glow")] = NamedColor.red
+                color = `var`(PropertyName<Color>("--glow"))
             }
         }
 

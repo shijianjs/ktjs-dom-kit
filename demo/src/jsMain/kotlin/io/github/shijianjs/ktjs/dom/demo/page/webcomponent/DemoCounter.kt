@@ -19,6 +19,7 @@ import web.dom.clickEvent
 import web.events.addHandler
 import web.html.HTMLSpanElement
 import web.html.HtmlTagName
+import io.github.shijianjs.ktjs.dom.css.dsl.invoke
 
 /**
  * `<demo-counter value="0">`: one instance of a custom element.

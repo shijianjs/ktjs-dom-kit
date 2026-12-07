@@ -20,7 +20,7 @@ import web.components.ShadowRoot
 import web.cssom.ClassName
 import web.cssom.Color
 import web.cssom.CSSStyleSheet
-import web.cssom.CustomPropertyName
+import web.cssom.PropertyName
 import web.cssom.getComputedStyle
 import web.dom.document
 import web.events.Event
@@ -63,7 +63,7 @@ class ShadowSheetsTest {
         )
         val shadow = newHost().attachShadowRoot()
 
-        val probe = HtmlTagName.div { inlineStyle.color = `var`(CustomPropertyName<Color>("--ktjs-shadow-token")) }
+        val probe = HtmlTagName.div { inlineStyle.color = `var`(PropertyName<Color>("--ktjs-shadow-token")) }
         shadow.append(probe)
 
         assertEquals("rgb(1, 2, 3)", getComputedStyle(probe).color.toString())
@@ -73,7 +73,7 @@ class ShadowSheetsTest {
     fun anAdoptedSheetCanDefineItsOwnTokensOnTheHost() {
         val shadow = newHost().attachStyledShadow(constructed(":host{--ktjs-host-token:rgb(4,5,6)}"))
 
-        val probe = HtmlTagName.div { inlineStyle.color = `var`(CustomPropertyName<Color>("--ktjs-host-token")) }
+        val probe = HtmlTagName.div { inlineStyle.color = `var`(PropertyName<Color>("--ktjs-host-token")) }
         shadow.append(probe)
 
         assertEquals("rgb(4, 5, 6)", getComputedStyle(probe).color.toString())

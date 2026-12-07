@@ -1,8 +1,10 @@
 package io.github.shijianjs.ktjs.dom.element
 
-import web.cssom.CustomPropertyName
+import web.cssom.PropertyName
 import web.cssom.Length
+import web.cssom.get
 import web.cssom.getComputedStyle
+import web.cssom.set
 import web.cssom.px
 import web.dom.document
 import web.html.HtmlTagName
@@ -10,7 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-private val PROBE: CustomPropertyName<Length> = CustomPropertyName("--probe-length")
+private val PROBE: PropertyName<Length> = PropertyName("--probe-length")
 
 /**
  * `web.cssom` models a custom property as an index access, and a `CSSStyleDeclaration` ignores

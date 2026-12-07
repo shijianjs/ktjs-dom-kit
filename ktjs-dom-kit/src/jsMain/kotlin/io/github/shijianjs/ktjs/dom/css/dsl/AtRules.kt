@@ -1,7 +1,10 @@
 package io.github.shijianjs.ktjs.dom.css.dsl
 
-import csstype.RuleBuilder
+import js.objects.unsafeJso
+import kotlin.js.JsAny
 import web.cssom.AtRules
+import web.cssom.Rules
+import web.cssom.Selector
 
 /**
  * `@supports <condition> { … }` — the one at-rule the wrappers do not wrap.
@@ -26,9 +29,9 @@ import web.cssom.AtRules
  * }
  * ```
  */
-fun <T : Any> RuleBuilder<T>.supports(
+fun <T : JsAny> Rules<T>.supports(
     query: SupportsQuery,
     block: T.() -> Unit,
 ) {
-    "${AtRules.supports} $query"(block)
+    this[Selector("${AtRules.supports} $query")] = unsafeJso(block)
 }
