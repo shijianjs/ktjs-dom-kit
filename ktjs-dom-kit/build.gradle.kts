@@ -25,7 +25,7 @@ val versionSuffix = rootProject.extra["versionSuffix"] as String
 @Suppress("UNCHECKED_CAST")
 val npmVersions = rootProject.extra["npmVersions"] as Map<String, String>
 
-version = "0.2.0$versionSuffix"
+version = "0.3.0$versionSuffix"
 description =
     "Generic Kotlin/JS DOM helpers: custom-element base class, shadow-root styles, typed inline styles, i18n binding."
 

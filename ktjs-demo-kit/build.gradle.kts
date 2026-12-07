@@ -22,7 +22,7 @@ plugins {
 @Suppress("UNCHECKED_CAST")
 val versionSuffix = rootProject.extra["versionSuffix"] as String
 
-version = "0.1.0$versionSuffix"
+version = "0.2.0$versionSuffix"
 description = "Reusable Kotlin/JS building blocks for demo sites: shell, catalog, router, pages."
 
 kotlin {
