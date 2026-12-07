@@ -61,7 +61,7 @@ kotlin {
             // `api`: `cssSheet`'s receiver is `Rules<CSSObject>`, and `CSSObject` is the wrappers'
             // binding for the style object emotion serializes (`CSSProperties` + nested rules).
             api(libs.kotlin.emotion.serialize)
-            // `cssSheet` serializes csstype rules with emotion's own text pipeline: serializeStyles
+            // `cssSheet` serializes cssom rules with emotion's own text pipeline: serializeStyles
             // writes declarations, stylis resolves the nested selectors. `implementation` since
             // neither type is in the public API.
             npm("@emotion/serialize", npmVersions.getValue("@emotion/serialize"))

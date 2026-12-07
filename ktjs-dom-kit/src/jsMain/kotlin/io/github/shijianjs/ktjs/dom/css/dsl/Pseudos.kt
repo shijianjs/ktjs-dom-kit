@@ -95,7 +95,7 @@ fun <T : JsAny> Rules<T>.pseudos(
 }
 
 /**
- * Every simple pseudo from `csstype.SimplePseudosRuleBuilder` (64 entries), plus the Web Components
+ * Every simple pseudo cssom lists (64 entries), plus the Web Components
  * ones that list omits (`:host`).
  *
  * Each constant is the plain pseudo text (`Pseudos.hover` is `:hover`); the `&` appears only when the
@@ -181,7 +181,7 @@ object Pseudos {
     val future: Pseudo = pseudoClass("future")
 
     /**
-     * `:host` — the shadow host of the element whose sheet this is. Not part of csstype's list (it is
+     * `:host` — the shadow host of the element whose sheet this is. Not part of cssom's list (it is
      * a Web Components pseudo), but without it no shadow-root rule can be written typed.
      *
      * A bare `:host` rule key is `pseudo(Pseudos.host)`; `Pseudos.host { … }` would attach `&` and

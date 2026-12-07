@@ -5,9 +5,8 @@ import web.cssom.Selector
 /*
  * A selector built from typed parts, not from a pasted string.
  *
- * The value is `web.cssom.Selector`, cssom's own opaque selector — the type `csstype.RuleBuilder`
- * keys a rule with — so a built selector is a rule key as it stands, with no conversion at the
- * boundary. The pieces are the node kinds a selector is made of (`postcss-selector-parser` names them
+ * The value is `web.cssom.Selector`, cssom's own opaque selector — the type a `Rules` map is keyed
+ * by — so a built selector is a rule key as it stands, with no conversion at the boundary. The pieces are the node kinds a selector is made of (`postcss-selector-parser` names them
  * the same way): tag, universal, class, id, attribute, pseudo, and the nesting selector `&`;
  * combinators join them.
  *

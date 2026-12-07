@@ -9,11 +9,11 @@ import web.cssom.Selector
 /**
  * `@supports <condition> { … }` — the one at-rule the wrappers do not wrap.
  *
- * `csstype.RuleBuilder` already has `@media(query) { … }` (plus `@container`, `@font-face`,
- * `@view-transition`), so those are used directly; `web.cssom.AtRules` types every at-rule keyword
- * (`media`, `supports`, `layer`, `page`, …) as an `AtRules` constant. cssom has no supports-condition
- * type, so `SupportsQuery` (in this package) mirrors `MediaQuery`: typed declarations plus
- * `and` / `or` / `not`.
+ * cssom already has `@media(query) { … }` as a context-parameter helper (plus `@container`,
+ * `@font-face`, `@view-transition`), so those are used directly; `web.cssom.AtRules` types every
+ * at-rule keyword (`media`, `supports`, `layer`, `page`, …) as an `AtRules` constant. cssom has no
+ * supports-condition type, so `SupportsQuery` (in this package) mirrors `MediaQuery`: typed
+ * declarations plus `and` / `or` / `not`.
  *
  * ```kotlin
  * cssSheet {
