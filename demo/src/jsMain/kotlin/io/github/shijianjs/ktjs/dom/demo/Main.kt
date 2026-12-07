@@ -37,7 +37,7 @@ fun main() {
             apiUrl = SiteMenu.API_URL,
             sourceUrl = SiteMenu.SOURCE_URL,
             // The same file the documentation and the README show; the demo build scales it down.
-            logoSrc = "img/ktjs-dom-kit-logo.png",
+            logoSrc = "img/ktjs-dom-kit-logo.svg",
         ),
     )
 }

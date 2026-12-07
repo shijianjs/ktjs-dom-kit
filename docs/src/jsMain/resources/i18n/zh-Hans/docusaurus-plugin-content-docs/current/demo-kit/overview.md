@@ -97,7 +97,7 @@ fun main() {
             docsUrl = SiteMenu.DOCS_URL,
             apiUrl = SiteMenu.API_URL,
             sourceUrl = SiteMenu.SOURCE_URL,
-            logoSrc = "img/ktjs-dom-kit-logo.png",
+            logoSrc = "img/ktjs-dom-kit-logo.svg",
         ),
     )
 }

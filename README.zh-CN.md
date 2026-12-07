@@ -1,6 +1,6 @@
 # ktjs-dom-kit
 
-<p align="center"><img src="docs/src/jsMain/resources/static/img/ktjs-dom-kit-logo.png" width="120" alt="ktjs-dom-kit"></p>
+<p align="center"><img src="docs/src/jsMain/resources/static/img/ktjs-dom-kit-logo.svg" width="120" alt="ktjs-dom-kit"></p>
 
 用 Kotlin/JS 手写 DOM 组件时用的辅助库：自定义元素基类、把 DOM 当作唯一状态来源的属性委托、shadow root
 样式辅助、类型化样式表（含选择器表达式引擎：`className(ROW) child attributeSelector("aria-current")`、

@@ -19,7 +19,6 @@ replay_pid*
 target
 /.idea/*
 !/.idea/icon.svg
-!/.idea/icon.png
 build
 .gradle
 .kotlin

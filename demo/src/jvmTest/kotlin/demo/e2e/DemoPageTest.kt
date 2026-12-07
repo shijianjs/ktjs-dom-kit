@@ -121,7 +121,7 @@ class DemoPageTest(private val browser: Browser) {
         // The mark is the repository logo (the same file the README and the docs site show), not an
         // Iconify glyph: if the build ever stops copying it, this fails instead of drawing a broken box.
         assertEquals("IMG", logo.evaluate("el => el.tagName"))
-        assertEquals("img/ktjs-dom-kit-logo.png", logo.getAttribute("src"))
+        assertEquals("img/ktjs-dom-kit-logo.svg", logo.getAttribute("src"))
         assertTrue((logo.evaluate("el => el.naturalWidth") as Number).toInt() > 0, "the mark was loaded")
         val logoBox = logo.boundingBox()!!
         val titleBox = page.locator("ktjs-demo-layout [slot='navbar'] .layout__title").boundingBox()!!
@@ -270,8 +270,8 @@ class DemoPageTest(private val browser: Browser) {
     }
 
     /**
-     * The tab icon is the site logo — the same PNG the docs navbar and the README use, shrunk by the
-     * `scaleLogo` build step. A `<link>` that points at a file the build never copies would leave the
+     * The tab icon is the site logo — the same SVG the docs navbar and the README use, copied by the
+     * `brandAssets` build step. A `<link>` that points at a file the build never copies would leave the
      * browser showing its default globe, so the test also fetches it and checks the bytes arrive.
      */
     /**
@@ -357,7 +357,7 @@ class DemoPageTest(private val browser: Browser) {
 
         val href = page.evaluate("document.querySelector('link[rel=\"icon\"]')?.href") as String?
         assertTrue(
-            href != null && href.endsWith("/img/ktjs-dom-kit-logo.png"),
+            href != null && href.endsWith("/img/ktjs-dom-kit-logo.svg"),
             "the tab icon does not point at the logo: $href",
         )
         val bytes = page.evaluate(
