@@ -73,7 +73,7 @@ ktjs-docusaurus = { module = "io.github.shijianjs:ktjs-docusaurus", version.ref 
 ktjs-docusaurus-kit = { module = "io.github.shijianjs:ktjs-docusaurus-kit", version.ref = "ktjs-docusaurus-kit" }
 # The kit's browser half is a klib *resource*, not a type anyone compiles against, so it is
 # resolved with `@klib` from the `-js` coordinate; that suffix cannot be expressed here.
-ktjs-docusaurus-kit-js = { module = "io.github.shijianjs:ktjs-docusaurus-kit-js", version.ref = "ktjs-docusaurus-kit" }
+ktjs-docusaurus-kit-js = { module = "io.github.shijianjs:ktjs-docusaurus-kit", version.ref = "ktjs-docusaurus-kit" }
 
 ktjs-vaadin-web-components = { module = "io.github.shijianjs:ktjs-vaadin-web-components", version.ref = "ktjs-vaadin-web-components" }
 ktjs-iconify-icon = { module = "io.github.shijianjs:ktjs-iconify-icon", version.ref = "ktjs-iconify-icon" }
