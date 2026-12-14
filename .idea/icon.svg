@@ -1,5 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 1024 1024" version="1.1" id="svg85" xmlns:svg="http://www.w3.org/2000/svg" role="img" aria-label="ktjs-dom-kit logo">
-  <title>ktjs-dom-kit logo</title>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="1024"
+   height="1024"
+   viewBox="0 0 1024 1024"
+   version="1.1"
+   id="svg85"
+   sodipodi:docname="ktjs-dom-kit-logo.png_00001_-20261209-145800.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview85"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     showgrid="false"
+     inkscape:zoom="0.7890625"
+     inkscape:cx="511.36634"
+     inkscape:cy="512"
+     inkscape:window-width="1920"
+     inkscape:window-height="1010"
+     inkscape:window-x="1913"
+     inkscape:window-y="-6"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg85" />
   <defs
      id="defs24">
     <linearGradient
@@ -196,11 +226,13 @@
        d="m 832.81188,166.74257 c 7,-19 25,-30 44,-21 L 928,151 c 21,6 36,25 30,47 l -18,63 c -6,22 -22,34 -44,29 l -72,-22 c -21,-6 -25,-22 -18,-43 z"
        fill="#a9c1d8"
        opacity="0.3"
-       id="path80" />
+       id="path80"
+       sodipodi:nodetypes="ccccccccc" />
     <path
        d="m 829.0099,161.94059 c 7,-18 25,-29 44,-20 L 928,151 c 21,6 36,25 30,47 l -18,63 c -6,22 -22,34 -44,29 l -72,-22 c -21,-6 -25,-22 -18,-43 z"
        fill="url(#floating-fill)"
-       id="path81" />
+       id="path81"
+       sodipodi:nodetypes="ccccccccc" />
   </g>
   <g
      id="rear-document">
@@ -218,7 +250,8 @@
     <path
        d="m 353,261 h 497 c 35,0 61,26 61,61 v 26 H 353 Z"
        fill="url(#rear-fill)"
-       id="path27" />
+       id="path27"
+       sodipodi:nodetypes="cssccc" />
     <path
        d="M353 702H685V744C685 754 680 760 670 760H353Z"
        fill="url(#rear-bottom)"
@@ -390,14 +423,16 @@
        d="M 196,671 339,805 H 180.59406 C 148.59406,805 137,783 137,752 c 0,-20 10,-36 27,-50 z"
        fill="url(#arrow-shadow)"
        id="path58"
-       fill-opacity="1" />
+       style="fill:#1833c1;fill-opacity:1"
+       sodipodi:nodetypes="ccsscc" />
   </g>
   <g
      id="ascending-ribbon">
     <path
        d="m 452,207 c 17,-17 35,-23 59,-23 h 92 c 21,0 37,6 45,21 7,11 4,25 -7,36 L 155,715 c -14,14 -20,29 -17,47 4,30 27,43 59,43 H 178 C 143,805 112,787 94,759 79,738 75,719 75,696 v -77 c 0,-29 17,-55 39,-74 91.79539,-88.80329 240.61714,-230.03828 338,-338 z"
        fill="url(#rising-ribbon)"
-       id="path59" />
+       id="path59"
+       sodipodi:nodetypes="csscccccscsscc" />
   </g>
   <g
      id="falling-ribbon-rear">
@@ -501,11 +536,11 @@
     <path
        d="M753 140 768 131C776 126 783 131 784 140L790 188C791 195 788 200 783 202 777 204 772 200 769 195L747 161C742 154 743 146 753 140Z"
        id="path78"
-       fill="#00a7ee" fill-opacity="1" />
+       style="fill:#00a7ee;fill-opacity:1" />
     <path
        d="M717 171C724 167 730 170 735 176L762 209C767 215 764 221 758 222 755 222 751 221 747 219L713 206C702 202 698 194 703 183 706 178 711 173 717 171Z"
        id="path79"
-       fill="#00a7ee" fill-opacity="1" />
+       style="fill:#00a7ee;fill-opacity:1" />
   </g>
   <g
      id="floating-code-symbol">
