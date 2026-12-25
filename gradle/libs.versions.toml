@@ -26,7 +26,7 @@ kotlin-wrappers = "2026.12.2"
 kotlin-wrappers-emotion = "2026.12.2-1.3.3"
 
 coroutines = "1.11.0"
-kotlinpoet = "2.4.0"
+kotlinpoet = "2.5.0"
 
 # Test stack: the browser suites, the Playwright end-to-end demo suite and its static server.
 playwright = "1.61.0"
