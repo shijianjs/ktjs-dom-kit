@@ -19,8 +19,10 @@ import web.cssom.Display
 import web.cssom.LineStyle
 import web.cssom.Padding
 import web.cssom.Selector
+import web.cssom.flex
 import web.cssom.integer
 import web.cssom.px
+import web.cssom.solid
 import web.html.HTMLSpanElement
 import web.html.HtmlTagName
 import io.github.shijianjs.ktjs.dom.css.dsl.invoke

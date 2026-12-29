@@ -5,6 +5,8 @@ import io.github.shijianjs.ktjs.dom.css.dsl.invoke
 import web.cssom.BoxSizing
 import web.cssom.CSSStyleSheet
 import web.cssom.Display
+import web.cssom.block
+import web.cssom.borderBox
 
 /**
  * The one sheet **every** shadow root of a demo site adopts: `:host { display: block }` (a custom
