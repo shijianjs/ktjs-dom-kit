@@ -12,8 +12,15 @@ import web.cssom.FontFamily
 import web.cssom.Margin
 import web.cssom.Padding
 import web.cssom.WhiteSpace
+import web.cssom.block
+import web.cssom.center
+import web.cssom.column
+import web.cssom.flex
+import web.cssom.grid
+import web.cssom.monospace
 import web.cssom.number
 import web.cssom.pct
+import web.cssom.preWrap
 import web.cssom.px
 import web.cssom.rem
 

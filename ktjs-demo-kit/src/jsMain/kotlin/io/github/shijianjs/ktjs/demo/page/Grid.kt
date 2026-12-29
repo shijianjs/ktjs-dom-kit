@@ -3,6 +3,7 @@ package io.github.shijianjs.ktjs.demo.page
 import io.github.shijianjs.ktjs.dom.element.inlineStyle
 import io.github.shijianjs.ktjs.dom.webcomponent.CustomElementAdapter
 import web.cssom.AutoRepeat
+import web.cssom.autoFill
 import web.cssom.fr
 import web.cssom.minmax
 import web.cssom.pct

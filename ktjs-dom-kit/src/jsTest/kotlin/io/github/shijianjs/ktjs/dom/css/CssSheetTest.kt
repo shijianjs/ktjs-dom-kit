@@ -1,5 +1,11 @@
 package io.github.shijianjs.ktjs.dom.css
 
+import web.cssom.absolute
+import web.cssom.backgroundClip
+import web.cssom.block
+import web.cssom.borderBox
+import web.cssom.color.transparent
+import web.cssom.constants.none
 import web.cssom.fallback
 import io.github.shijianjs.ktjs.dom.css.dsl.Pseudo
 import io.github.shijianjs.ktjs.dom.css.dsl.Pseudos
@@ -20,23 +26,30 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import web.cssom.BackgroundClip
+import web.cssom.StandardProperties
+import web.cssom.color.black
+import web.cssom.color.red
 import web.cssom.ClassName
 import web.cssom.Color
 import web.cssom.Display
-import web.cssom.NamedColor
 import web.cssom.None
 import web.cssom.Position
 import web.cssom.PropertyName
 import web.cssom.and
 import web.cssom.atrule.MediaType
 import web.cssom.atrule.maxWidth
+import web.cssom.flex
+import web.cssom.grid
 import web.cssom.many
+import web.cssom.none
 import web.cssom.pct
 import web.cssom.px
+import web.cssom.atrule.screen
 import web.cssom.set
 import web.cssom.stop
 import web.cssom.`@media`
 import web.cssom.`var`
+import web.cssom.text
 import web.html.HtmlTagName
 
 /**
@@ -182,11 +195,11 @@ class CssSheetTest {
                 // cssom types `pointer-events` as `PointerEvents?`, whose companions are the SVG
                 // keywords; `none` is typed separately as `web.cssom.None`, a subtype of both
                 // `NoneType` and `PointerEvents`.
-                pointerEvents = None.none
+                pointerEvents = none
                 background = radialGradient(
                     RadialGradientShape.Circle,
-                    colorStop(`var`(PropertyName<Color>("--glow"), NamedColor.black)),
-                    stop(Color.transparent, 70.pct),
+                    colorStop(`var`(PropertyName<Color>("--glow"), black)),
+                    stop(transparent, 70.pct),
                 )
                 backgroundClip = BackgroundClip.text
                 webkitBackgroundClip(BackgroundClip.text)
@@ -217,12 +230,12 @@ class CssSheetTest {
         // no-op that bites `inlineStyle` does not exist on this path.
         val text = cssText {
             cardClass {
-                this[PropertyName<Color>("--glow")] = NamedColor.red
+                this.unsafeCast<StandardProperties>()[PropertyName<Color>("--glow")] = red
                 color = `var`(PropertyName<Color>("--glow"))
             }
         }
 
-        // `NamedColor.red` is serialised by emotion as `#FF0000`, not as `red`; the key itself is
+        // `red` is serialised by emotion as `#FF0000`, not as `red`; the key itself is
         // untouched, which is the point.
         assertEquals(".card{--glow:#FF0000;color:var(--glow);}", text)
     }

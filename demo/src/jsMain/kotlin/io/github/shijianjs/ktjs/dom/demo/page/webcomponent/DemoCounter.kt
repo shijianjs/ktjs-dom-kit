@@ -13,6 +13,9 @@ import web.cssom.ClassName
 import web.cssom.CSSStyleSheet
 import web.cssom.Display
 import web.cssom.FontWeight
+import web.cssom.bold
+import web.cssom.center
+import web.cssom.flex
 import web.cssom.integer
 import web.cssom.px
 import web.dom.clickEvent

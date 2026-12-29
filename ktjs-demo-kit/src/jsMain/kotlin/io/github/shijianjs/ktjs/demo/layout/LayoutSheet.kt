@@ -2,6 +2,18 @@ package io.github.shijianjs.ktjs.demo.layout
 
 import io.github.shijianjs.ktjs.demo.style.Palette
 import io.github.shijianjs.ktjs.dom.css.dsl.invoke
+import web.cssom.auto
+import web.cssom.backgroundClip
+import web.cssom.block
+import web.cssom.center
+import web.cssom.clip
+import web.cssom.color.transparent
+import web.cssom.constants.auto
+import web.cssom.constants.none
+import web.cssom.flex
+import web.cssom.none
+import web.cssom.nowrap
+import web.cssom.paddingBox
 import web.cssom.set
 import io.github.shijianjs.ktjs.dom.css.cssSheet
 import io.github.shijianjs.ktjs.dom.css.dsl.className
@@ -48,6 +60,9 @@ import web.cssom.number
 import web.cssom.pct
 import web.cssom.px
 import web.cssom.rgb
+import web.cssom.solid
+import web.cssom.spaceBetween
+import web.cssom.text
 import web.cssom.unaryMinus
 import web.cssom.`var`
 import web.cssom.vh
@@ -241,7 +256,7 @@ val LAYOUT_SHEET: CSSStyleSheet = cssSheet {
         // The mark and the wordmark are one lock-up, but not one glyph pair: a small gap keeps them
         // readable as two elements of the same brand instead of a logo glued to the first letter.
         columnGap = 8.px
-        textDecorationLine = None.none
+        textDecorationLine = none
         color = Palette.text
         flexShrink = number(0.0)
     }
@@ -274,7 +289,7 @@ val LAYOUT_SHEET: CSSStyleSheet = cssSheet {
             )
             webkitBackgroundClip(BackgroundClip.text)
             backgroundClip = BackgroundClip.text
-            color = Color.transparent
+            color = transparent
             // The clip only paints inside the padding box, so a descender ("j") would be cut off.
             paddingBottom = 0.12.em
         }
@@ -307,7 +322,7 @@ val LAYOUT_SHEET: CSSStyleSheet = cssSheet {
     // highlight.
     LAYOUT_DRAWER {
         height = 100.pct
-        overflow = Auto.auto
+        overflow = auto
         padding = 4.px
     }
 
@@ -317,7 +332,7 @@ val LAYOUT_SHEET: CSSStyleSheet = cssSheet {
     // its own rhythm, and 24 was white space charged twice).
     LAYOUT_CONTENT {
         height = 100.pct
-        overflow = Auto.auto
+        overflow = auto
         set(VerticalLayoutCustomProperties.PADDING, 16.px)
     }
 
@@ -327,11 +342,11 @@ val LAYOUT_SHEET: CSSStyleSheet = cssSheet {
     // is a 4px pill inset 3px — a scroll affordance that never touches the corner arc.
     CARD_SCROLLBAR {
         width = SCROLLBAR_WIDTH
-        backgroundColor = Color.transparent
+        backgroundColor = transparent
     }
 
     CARD_SCROLLBAR_TRACK {
-        backgroundColor = Color.transparent
+        backgroundColor = transparent
         // A margin on the track *is* a margin on the scrollbar in Blink: the thumb starts and ends one
         // card radius in, so it never reaches the corner arcs even when the card is scrolled to an end.
         marginBlock = CARD_RADIUS
@@ -342,7 +357,7 @@ val LAYOUT_SHEET: CSSStyleSheet = cssSheet {
         borderRadius = 8.px
         // A transparent border is how a webkit thumb is inset: the pill is what remains of the 10px
         // strip after `background-clip` cuts the border away.
-        border = Border(3.px, LineStyle.solid, Color.transparent)
+        border = Border(3.px, LineStyle.solid, transparent)
         backgroundClip = BackgroundClip.paddingBox
     }
 
@@ -362,9 +377,9 @@ val LAYOUT_SHEET: CSSStyleSheet = cssSheet {
         // band and the controls at their own numbers.
         minHeight = 0.px
         padding = Padding(6.px, GUTTER, 6.px, GUTTER)
-        backgroundColor = Color.transparent
-        backgroundImage = None.none
-        borderBottomStyle = None.none
+        backgroundColor = transparent
+        backgroundImage = none
+        borderBottomStyle = none
     }
 
     // The drawer's gutter: the window edge on the left, the bottom edge under it, and nothing on the
@@ -374,7 +389,7 @@ val LAYOUT_SHEET: CSSStyleSheet = cssSheet {
         padding = Padding(0.px, 0.px, GUTTER, GUTTER)
         // The column is transparent — the card is the surface — and its `contrast-10pct` end hairline
         // goes with the bar's: the cards are separated by canvas, not by lines.
-        backgroundColor = Color.transparent
+        backgroundColor = transparent
         borderInlineEndWidth = 0.px
         // `clip`, not `hidden`: the column must never be a scroll container at all. `hidden` still
         // leaves it scrollable programmatically and — in Blink — able to report an overflow it does not
@@ -416,7 +431,7 @@ val LAYOUT_SHEET: CSSStyleSheet = cssSheet {
     // file, so a wide logo is not squashed into a square box.
     LAYOUT_LOGO {
         height = 28.px
-        width = Auto.auto
+        width = auto
         flexShrink = number(0.0)
     }
 

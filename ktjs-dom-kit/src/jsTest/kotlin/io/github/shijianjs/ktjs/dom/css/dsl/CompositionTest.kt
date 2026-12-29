@@ -5,12 +5,20 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import web.cssom.ClassName
+import web.cssom.`class`
 import web.cssom.Display
 import web.cssom.HtmlAttributes
 import web.cssom.Margin
 import web.cssom.Selector
+import web.cssom.block
+import web.cssom.disabled
+import web.cssom.href
 import web.cssom.ident
+import web.cssom.lang
+import web.cssom.part
 import web.cssom.px
+import web.cssom.title
+import web.cssom.type
 import web.dom.TagName
 import web.html.HtmlTagName
 

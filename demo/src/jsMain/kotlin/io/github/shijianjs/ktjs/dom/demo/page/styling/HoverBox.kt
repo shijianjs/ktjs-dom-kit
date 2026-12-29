@@ -18,8 +18,11 @@ import web.cssom.Padding
 import web.cssom.PropertyName
 import web.cssom.Transition
 import web.cssom.TransitionTimingFunction
+import web.cssom.backgroundColor
+import web.cssom.ease
 import web.cssom.ms
 import web.cssom.px
+import web.cssom.solid
 import web.html.HTMLSpanElement
 import web.html.HtmlTagName
 

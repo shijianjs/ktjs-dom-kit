@@ -5,6 +5,7 @@ import kotlin.js.JsAny
 import web.cssom.AtRules
 import web.cssom.Rules
 import web.cssom.Selector
+import web.cssom.supports
 
 /**
  * `@supports <condition> { … }` — the one at-rule the wrappers do not wrap.

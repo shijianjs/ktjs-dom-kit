@@ -4,10 +4,13 @@ import io.github.shijianjs.ktjs.dom.css.cssText
 import web.cssom.ClassName
 import web.cssom.FillRule
 import web.cssom.Round
+import web.cssom.constants.round
+import web.cssom.evenodd
 import web.cssom.pct
 import web.cssom.px
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import web.cssom.round
 
 /**
  * What the shape factories add on top of cssom's generated ones, and what the sheet then carries.
@@ -28,7 +31,7 @@ class ShapesTest {
     @Test
     fun rectCanRoundItsCorners() {
         val text = cssText {
-            cardClass { clipPath = rect(10.px, 20.px, 30.px, 40.px, Round.round, 5.px) }
+            cardClass { clipPath = rect(10.px, 20.px, 30.px, 40.px, round, 5.px) }
         }
 
         assertEquals(".card{clip-path:rect(10px 20px 30px 40px round 5px);}", text)

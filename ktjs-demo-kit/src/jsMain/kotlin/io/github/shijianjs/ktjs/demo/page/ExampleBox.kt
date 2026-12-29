@@ -10,6 +10,7 @@ import io.github.shijianjs.ktjs.vaadin.card.CardVariants
 import io.github.shijianjs.ktjs.vaadin.VaadinTagName
 import io.github.shijianjs.ktjs.vaadin.themablemixin.addTheme
 import web.cssom.Display
+import web.cssom.block
 import web.cssom.pct
 import web.dom.Node
 import web.html.HTMLElement
