@@ -30,7 +30,7 @@ import web.events.addEventHandler
 import web.html.HTMLElement
 import web.html.HTMLLinkElement
 import web.html.HtmlTagName
-import web.cssom.`var`
+import web.cssom.functions.`var`
 
 /**
  * Linking and adopting sheets into a shadow tree, against a real browser.

@@ -8,6 +8,7 @@ import web.cssom.Ident
 import web.cssom.Rules
 import web.cssom.Selector
 import web.dom.TagName
+import web.cssom.set
 
 /**
  * The simple selectors a compound is made of, plus the two pieces that have no type of their own

@@ -22,6 +22,6 @@ class PageSheetTest {
             .firstOrNull { it.selectorText == "vaadin-card" }
 
         assertNotNull(card, "the page sheet has a vaadin-card rule")
-        assertEquals("100%", card.style.width)
+        assertEquals("100%", card.style.width.toString())
     }
 }

@@ -76,6 +76,6 @@ class InlineStyleCustomPropertyTest {
     fun ordinaryDeclarationsStillGoThroughInlineStyle() {
         val element = HtmlTagName.div.createElement()
         element.inlineStyle.width = 40.px
-        assertEquals("40px", element.style.width)
+        assertEquals("40px", element.style.width.toString())
     }
 }

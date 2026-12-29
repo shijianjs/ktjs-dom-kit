@@ -5,10 +5,10 @@ import io.github.shijianjs.ktjs.dom.webcomponent.CustomElementAdapter
 import web.cssom.AutoRepeat
 import web.cssom.autoFill
 import web.cssom.fr
-import web.cssom.minmax
+import web.cssom.functions.minmax
 import web.cssom.pct
 import web.cssom.px
-import web.cssom.repeat
+import web.cssom.functions.repeat
 import web.dom.Node
 
 /**

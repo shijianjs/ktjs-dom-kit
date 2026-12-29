@@ -59,7 +59,7 @@ import web.aria.`true`
 import web.aria.link
 import web.cssom.integer
 import web.cssom.px
-import web.cssom.`var`
+import web.cssom.functions.`var`
 import web.dom.clickEvent
 import web.dom.document
 import web.events.EventHandler
@@ -278,7 +278,7 @@ class DemoLayout : CustomElementAdapter() {
         // those 8px push the shell past the viewport and the page grows a second scrollbar next to
         // the app layout's own content scroller. A document-level reset, not a component style - the
         // shell is the thing that owns the document it fills.
-        document.body.style.margin = "0"
+        document.body.style.margin = 0.px
 
         titleVersion.textContent = config.siteVersion
         titleVersion.hidden = hidden(config.siteVersion.isEmpty())

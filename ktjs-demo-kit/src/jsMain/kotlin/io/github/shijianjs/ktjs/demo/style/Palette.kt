@@ -2,8 +2,8 @@ package io.github.shijianjs.ktjs.demo.style
 
 import io.github.shijianjs.ktjs.vaadin.lumostyles.LumoCustomProperties
 import web.cssom.Color
-import web.cssom.`var`
-import web.cssom.rgb
+import web.cssom.functions.`var`
+import web.cssom.functions.rgb
 
 /**
  * The colours every sheet of the site shares.

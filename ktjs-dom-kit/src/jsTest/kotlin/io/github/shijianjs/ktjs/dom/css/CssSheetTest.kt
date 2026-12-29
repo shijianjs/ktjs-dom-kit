@@ -48,7 +48,7 @@ import web.cssom.atrule.screen
 import web.cssom.set
 import web.cssom.stop
 import web.cssom.`@media`
-import web.cssom.`var`
+import web.cssom.functions.`var`
 import web.cssom.text
 import web.html.HtmlTagName
 

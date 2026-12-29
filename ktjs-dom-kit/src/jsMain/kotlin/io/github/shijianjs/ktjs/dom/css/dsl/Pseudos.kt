@@ -6,6 +6,7 @@ import kotlin.js.JsAny
 import web.cssom.Rules
 import web.cssom.Selector
 import web.cssom.many
+import web.cssom.set
 
 /**
  * A pseudo-class or a pseudo-element, holding exactly what CSS prints: `:hover`, `::before`,

@@ -4,6 +4,7 @@ import js.reflect.unsafeCast
 import web.cssom.BackgroundClip
 import web.cssom.PropertyName
 import web.cssom.StandardProperties
+import web.cssom.set
 
 /**
  * `-webkit-background-clip` as a typed property name. cssom models `background-clip` but not the

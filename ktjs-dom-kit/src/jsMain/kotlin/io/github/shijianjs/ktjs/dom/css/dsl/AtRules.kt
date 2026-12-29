@@ -6,6 +6,7 @@ import web.cssom.AtRules
 import web.cssom.Rules
 import web.cssom.Selector
 import web.cssom.supports
+import web.cssom.set
 
 /**
  * `@supports <condition> { … }` — the one at-rule the wrappers do not wrap.

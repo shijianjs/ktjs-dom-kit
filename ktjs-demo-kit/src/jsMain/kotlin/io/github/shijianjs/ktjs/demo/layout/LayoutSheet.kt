@@ -55,16 +55,16 @@ import web.cssom.deg
 import web.cssom.em
 import web.cssom.ident
 import web.cssom.integer
-import web.cssom.linearGradient
+import web.cssom.functions.linearGradient
 import web.cssom.number
 import web.cssom.pct
 import web.cssom.px
-import web.cssom.rgb
+import web.cssom.functions.rgb
 import web.cssom.solid
 import web.cssom.spaceBetween
 import web.cssom.text
 import web.cssom.unaryMinus
-import web.cssom.`var`
+import web.cssom.functions.`var`
 import web.cssom.vh
 
 /**
