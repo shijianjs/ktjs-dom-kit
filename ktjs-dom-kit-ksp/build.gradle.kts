@@ -7,7 +7,7 @@ plugins {
 @Suppress("UNCHECKED_CAST")
 val versionSuffix = rootProject.extra["versionSuffix"] as String
 
-version = "0.1.0$versionSuffix"
+version = "0.1.1$versionSuffix"
 description =
     "KSP processor that derives the observed attribute names of a custom element from its `attr` declarations."
 

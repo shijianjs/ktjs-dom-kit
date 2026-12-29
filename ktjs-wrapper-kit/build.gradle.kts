@@ -27,7 +27,7 @@ plugins {
 @Suppress("UNCHECKED_CAST")
 val versionSuffix = rootProject.extra["versionSuffix"] as String
 
-version = "0.1.0$versionSuffix"
+version = "0.1.1$versionSuffix"
 description =
     "Typed attributes for elements owned elsewhere: attribute objects, token lists, JSON attributes, " +
         "codecs and change subscriptions."
