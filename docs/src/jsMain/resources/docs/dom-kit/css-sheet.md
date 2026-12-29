@@ -183,6 +183,7 @@ flowchart TB
   CH --> OUT[".row.is-selected > .label<br/>a web.cssom.Selector value"]
   OUT --> KEY["used as a rule key:<br/>cssSheet { selected { … } }"]
 ```
+
 | Node kind | Factory |
 | --- | --- |
 | type selector | `tag(HtmlTagName.div)` / `tag(BUTTON)` — a `TagName`, never a string; when the whole rule is keyed by that tag, use the constant alone (`VaadinTagName.card { … }`) |
