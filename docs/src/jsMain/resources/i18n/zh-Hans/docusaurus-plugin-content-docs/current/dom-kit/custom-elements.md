@@ -253,7 +253,7 @@ companion object : CustomElementReferenceAdapter<KtjsBadge>(KtjsBadge::class.js,
 
 ```mermaid
 flowchart TB
-  D["companion object : CustomElementReferenceAdapter(X::class.js, \"tag\")"] --> I["init { if (register) defineIfMissing(NAME, this) }"]
+  D["companion object : CustomElementReferenceAdapter(X::class.js, #quot;tag#quot;)"] --> I["init { if (register) defineIfMissing(NAME, this) }"]
   I --> S["stripBridgesFrom(klass)<br/>沿原型链逐层删掉转发桥，<br/>删到 HTMLElement.prototype 之前为止"]
   S --> R["customElements.define(tag, companion)"]
   R --> U["文档里已有的同类元素立即升级"]

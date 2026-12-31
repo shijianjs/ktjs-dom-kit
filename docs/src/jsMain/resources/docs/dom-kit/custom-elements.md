@@ -296,7 +296,7 @@ element's own methods are in scope inside `NAME { … }`.
 
 ```mermaid
 flowchart TB
-  D["companion object : CustomElementReferenceAdapter(X::class.js, \"tag\")"] --> I["init { if (register) defineIfMissing(NAME, this) }"]
+  D["companion object : CustomElementReferenceAdapter(X::class.js, #quot;tag#quot;)"] --> I["init { if (register) defineIfMissing(NAME, this) }"]
   I --> S["stripBridgesFrom(klass)<br/>delete the forwarding bridges on every prototype,<br/>stopping before HTMLElement.prototype"]
   S --> R["customElements.define(tag, companion)"]
   R --> U["matching markup upgrades now"]
