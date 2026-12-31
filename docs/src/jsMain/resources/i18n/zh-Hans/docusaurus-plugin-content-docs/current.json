@@ -1,0 +1,18 @@
+{
+  "sidebar.guide.category.Guide": {
+    "message": "指南",
+    "description": "The label for category 'Guide' in sidebar 'guide'"
+  },
+  "sidebar.domKit.category.DOM kit": {
+    "message": "DOM 工具箱",
+    "description": "The label for category 'DOM kit' in sidebar 'domKit'"
+  },
+  "sidebar.wrapperKit.category.Wrapper kit": {
+    "message": "Wrapper 工具箱",
+    "description": "The label for category 'Wrapper kit' in sidebar 'wrapperKit'"
+  },
+  "sidebar.demoKit.category.Demo kit": {
+    "message": "Demo 工具箱",
+    "description": "The label for category 'Demo kit' in sidebar 'demoKit'"
+  }
+}

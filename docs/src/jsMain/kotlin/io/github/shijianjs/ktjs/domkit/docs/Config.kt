@@ -17,6 +17,8 @@ import io.github.shijianjs.ktjs.docusaurus.plugins.themeclassic.ThemeClassicOpti
 import io.github.shijianjs.ktjs.docusaurus.presets.BlogOptionsOrFalse
 import io.github.shijianjs.ktjs.docusaurus.presets.DocsOptionsOrFalse
 import io.github.shijianjs.ktjs.docusaurus.presets.classicPreset
+import io.github.shijianjs.ktjs.docusaurus.sidebars.SidebarCategoryLink
+import io.github.shijianjs.ktjs.docusaurus.sidebars.SidebarCategoryLinkTypes
 import io.github.shijianjs.ktjs.docusaurus.sidebars.SidebarItem
 import io.github.shijianjs.ktjs.docusaurus.sidebars.SidebarItemTypes
 import io.github.shijianjs.ktjs.docusaurus.sidebars.SidebarsConfig
@@ -155,7 +157,7 @@ fun docusaurusConfig(): Config = unsafeJso {
                 unsafeJso<NavbarItem> {
                     type = NavbarItemTypes.docSidebar
                     sidebarId = "guide"
-                    label = "Guide"
+                    label = "User guide"
                     position = NavbarItemPositions.left
                 },
                 // Every published library gets its own section, one sidebar each; the first one is
@@ -176,6 +178,13 @@ fun docusaurusConfig(): Config = unsafeJso {
                     type = NavbarItemTypes.docSidebar
                     sidebarId = "demoKit"
                     label = "Demo kit"
+                    position = NavbarItemPositions.left
+                },
+                // How this repository is built, kept apart from how the libraries are used.
+                unsafeJso<NavbarItem> {
+                    type = NavbarItemTypes.docSidebar
+                    sidebarId = "development"
+                    label = "Development"
                     position = NavbarItemPositions.left
                 },
                 unsafeJso<NavbarItem> {
@@ -250,9 +259,10 @@ fun docusaurusConfig(): Config = unsafeJso {
  * One id-matched sidebar per section; the navbar links to each by id. Doc ids are file paths without
  * the extension (`dom-kit/overview` is `docs/dom-kit/overview.md`).
  *
- * Only the categories carry a label here. A doc keeps its own: Docusaurus labels the sidebar entry
- * and the previous/next buttons from the page's `sidebar_label` or its heading, so a translated page
- * brings its translated label along.
+ * Every content directory is a category whose label links to a `generated-index` page, so the parent
+ * directory has a landing page of its own instead of just listing its children flat. The slug is
+ * explicit because the default derives from the label, which is translated. Only categories carry a
+ * label here; docs keep their own translated labels.
  */
 @JsExport
 fun sidebars(): SidebarsConfig = unsafeJso<Sidebars> {
@@ -262,54 +272,108 @@ fun sidebars(): SidebarsConfig = unsafeJso<Sidebars> {
             id = "intro"
         },
         unsafeJso {
-            type = SidebarItemTypes.doc
-            id = "guide/getting-started"
-        },
-        unsafeJso {
-            type = SidebarItemTypes.doc
-            id = "guide/demo"
+            type = SidebarItemTypes.category
+            label = "Guide"
+            collapsed = false
+            link = unsafeJso<SidebarCategoryLink> {
+                type = SidebarCategoryLinkTypes.generatedIndex
+                slug = "category/guide"
+            }
+            items = arrayOf(
+                unsafeJso {
+                    type = SidebarItemTypes.doc
+                    id = "guide/getting-started"
+                },
+                unsafeJso {
+                    type = SidebarItemTypes.doc
+                    id = "guide/demo"
+                },
+            )
         },
     )
     domKit = arrayOf<SidebarItem>(
         unsafeJso {
-            type = SidebarItemTypes.doc
-            id = "dom-kit/overview"
-        },
-        unsafeJso {
-            type = SidebarItemTypes.doc
-            id = "dom-kit/custom-elements"
-        },
-        unsafeJso {
-            type = SidebarItemTypes.doc
-            id = "dom-kit/attributes"
-        },
-        unsafeJso {
-            type = SidebarItemTypes.doc
-            id = "dom-kit/styling"
-        },
-        unsafeJso {
-            type = SidebarItemTypes.doc
-            id = "dom-kit/css-sheet"
+            type = SidebarItemTypes.category
+            label = "DOM kit"
+            collapsed = false
+            link = unsafeJso<SidebarCategoryLink> {
+                type = SidebarCategoryLinkTypes.generatedIndex
+                slug = "category/dom-kit"
+            }
+            items = arrayOf(
+                unsafeJso {
+                    type = SidebarItemTypes.doc
+                    id = "dom-kit/overview"
+                },
+                unsafeJso {
+                    type = SidebarItemTypes.doc
+                    id = "dom-kit/elements"
+                },
+                unsafeJso {
+                    type = SidebarItemTypes.doc
+                    id = "dom-kit/custom-elements"
+                },
+                unsafeJso {
+                    type = SidebarItemTypes.doc
+                    id = "dom-kit/attributes"
+                },
+                unsafeJso {
+                    type = SidebarItemTypes.doc
+                    id = "dom-kit/styling"
+                },
+                unsafeJso {
+                    type = SidebarItemTypes.doc
+                    id = "dom-kit/css-sheet"
+                },
+            )
         },
     )
     wrapperKit = arrayOf<SidebarItem>(
         unsafeJso {
-            type = SidebarItemTypes.doc
-            id = "wrapper-kit/overview"
-        },
-        unsafeJso {
-            type = SidebarItemTypes.doc
-            id = "wrapper-kit/attributes"
+            type = SidebarItemTypes.category
+            label = "Wrapper kit"
+            collapsed = false
+            link = unsafeJso<SidebarCategoryLink> {
+                type = SidebarCategoryLinkTypes.generatedIndex
+                slug = "category/wrapper-kit"
+            }
+            items = arrayOf(
+                unsafeJso {
+                    type = SidebarItemTypes.doc
+                    id = "wrapper-kit/overview"
+                },
+                unsafeJso {
+                    type = SidebarItemTypes.doc
+                    id = "wrapper-kit/attributes"
+                },
+            )
         },
     )
     demoKit = arrayOf<SidebarItem>(
         unsafeJso {
-            type = SidebarItemTypes.doc
-            id = "demo-kit/overview"
+            type = SidebarItemTypes.category
+            label = "Demo kit"
+            collapsed = false
+            link = unsafeJso<SidebarCategoryLink> {
+                type = SidebarCategoryLinkTypes.generatedIndex
+                slug = "category/demo-kit"
+            }
+            items = arrayOf(
+                unsafeJso {
+                    type = SidebarItemTypes.doc
+                    id = "demo-kit/overview"
+                },
+                unsafeJso {
+                    type = SidebarItemTypes.doc
+                    id = "demo-kit/pages"
+                },
+            )
         },
+    )
+    development = arrayOf<SidebarItem>(
         unsafeJso {
-            type = SidebarItemTypes.doc
-            id = "demo-kit/pages"
+            type = SidebarItemTypes.autogenerated
+            dirName = "development"
         },
     )
 }.unsafeCast<SidebarsConfig>()
@@ -340,4 +404,6 @@ private external interface Sidebars {
     var wrapperKit: Array<SidebarItem>?
 
     var demoKit: Array<SidebarItem>?
+
+    var development: Array<SidebarItem>?
 }

@@ -3,13 +3,25 @@
     "message": "ktjs-dom-kit",
     "description": "The title in the navbar"
   },
-  "item.label.Guide": {
-    "message": "指南",
-    "description": "Navbar item with label Guide"
+  "item.label.User guide": {
+    "message": "用户指南",
+    "description": "Navbar item with label User guide"
   },
   "item.label.DOM kit": {
     "message": "DOM 工具箱",
     "description": "Navbar item with label DOM kit"
+  },
+  "item.label.Wrapper kit": {
+    "message": "Wrapper 工具箱",
+    "description": "Navbar item with label Wrapper kit"
+  },
+  "item.label.Demo kit": {
+    "message": "Demo 工具箱",
+    "description": "Navbar item with label Demo kit"
+  },
+  "item.label.Development": {
+    "message": "开发文档",
+    "description": "Navbar item with label Development"
   },
   "item.label.API": {
     "message": "API",

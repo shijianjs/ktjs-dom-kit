@@ -118,7 +118,7 @@ kotlin {
 //
 // The suite lives in `src/jvmTest`, so the demo stays one KMP module. It uses Playwright's official
 // JUnit 5 integration plus Hutool's `SimpleServer` for the static bundle, and reuses the Chromium
-// that `kotlinInstallPlaywrightBrowsers` installs for the library's own browser tests.
+// that `kotlinInstallPlaywrightChromium` installs for the library's own browser tests.
 // `jvmTest` is disabled so `build` and `check` stay browser-free; `e2eTest` runs the same test
 // compilation on demand.
 // -----------------------------------------------------------------------------------------------
@@ -129,7 +129,7 @@ tasks.register<Test>("e2eTest") {
     description = "Runs the Kotlin/JVM Playwright suite against the bundled demo page."
     useJUnitPlatform()
     dependsOn("jsBrowserDistribution")
-    dependsOn(":ktjs-dom-kit:kotlinInstallPlaywrightBrowsers")
+    dependsOn(":ktjs-dom-kit:kotlinInstallPlaywrightChromium")
 
     testClassesDirs = jvmE2eCompilation.output.classesDirs
     classpath = files(jvmE2eCompilation.output.allOutputs, jvmE2eCompilation.runtimeDependencyFiles)
